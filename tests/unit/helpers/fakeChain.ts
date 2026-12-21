@@ -22,7 +22,14 @@ const notSupported = (name: string) => async () => {
 /** A history provider that answers eth_getLogs from a fixed list of logs, like a real node would. */
 export function fakeHistory(
   logs: RawLog[],
-  options: { maxRange?: bigint; tamper?: (l: RawLog) => RawLog; calls?: { n: number }; blocks?: Record<string, { hash: Hex; timestamp: string }> } = {},
+  options: {
+    maxRange?: bigint;
+    tamper?: (l: RawLog) => RawLog;
+    calls?: { n: number };
+    blocks?: Record<string, { hash: Hex; timestamp: string }>;
+    /** Transaction senders; by default the last 20 bytes of the transaction hash. */
+    txs?: Record<string, { from: Address; to: Address | null }>;
+  } = {},
 ): ReadOnlyChain {
   return {
     getChainId: async () => 8453,
@@ -36,6 +43,12 @@ export function fakeHistory(
     }) as never,
     getCode: notSupported('getCode'),
     readContract: notSupported('readContract'),
+    getTransaction: (async ({ hash }: { hash: Hex }) => {
+      const l = logs.find((x) => x.transactionHash === hash);
+      if (!l) throw new Error(`fake chain: unknown transaction ${hash}`);
+      const known = options.txs?.[hash];
+      return { hash, blockNumber: BigInt(l.blockNumber), blockHash: l.blockHash, from: known?.from ?? getAddress(`0x${hash.slice(-40)}`), to: known ? known.to : getAddress(`0x${'ab'.repeat(20)}`) };
+    }) as never,
     getTransactionReceipt: notSupported('getTransactionReceipt'),
     getLogs: (async (params: { address: Address; event: AbiEvent; args?: Record<string, unknown>; fromBlock: bigint; toBlock: bigint }) => {
       if (options.calls) options.calls.n++;
@@ -59,6 +72,8 @@ export function fakeOfficial(options: {
   balances: Record<string, bigint>;
   timestamp?: (n: bigint) => bigint;
   reads?: Record<string, (blockNumber: bigint) => unknown>;
+  /** Account code by address; '0x' (a plain account) if absent. */
+  code?: Record<string, Hex>;
 }): ReadOnlyChain {
   return {
     getChainId: async () => 8453,
@@ -68,7 +83,7 @@ export function fakeOfficial(options: {
       hash: options.hash(blockNumber),
       timestamp: options.timestamp ? options.timestamp(blockNumber) : 1_000_000n + blockNumber / 5n,
     })) as never,
-    getCode: notSupported('getCode'),
+    getCode: (async ({ address }: { address: Address }) => options.code?.[getAddress(address)] ?? '0x') as never,
     readContract: (async ({ functionName, args, blockNumber }: { functionName: string; args?: [Address]; blockNumber: bigint }) => {
       if (functionName === 'balanceOf') return options.balances[getAddress(args![0])] ?? 0n;
       const read = options.reads?.[functionName];
@@ -77,6 +92,7 @@ export function fakeOfficial(options: {
       if (functionName === 'getLiquidity') return 10n ** 18n;
       throw new Error(`fake chain: readContract ${functionName} not supported`);
     }) as never,
+    getTransaction: notSupported('getTransaction'),
     getTransactionReceipt: notSupported('getTransactionReceipt'),
     getLogs: notSupported('getLogs') as never,
   } as ReadOnlyChain;

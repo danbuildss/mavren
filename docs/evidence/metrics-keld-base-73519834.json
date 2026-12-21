@@ -1,0 +1,700 @@
+{
+  "methodology": "market-metrics/1",
+  "status": "VERIFIED",
+  "market": {
+    "id": "keld-base",
+    "token": "0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC",
+    "poolId": "0x4698741c069992ea96a34df45c73ad6b9e46741cb3b8d72bbb88575837baac97"
+  },
+  "block": {
+    "number": "73519834",
+    "timestamp": "2026-12-21T23:05:42.000Z",
+    "syncedBlock": "73519834"
+  },
+  "usd": {
+    "quotePerUsdFeed": "ETH / USD",
+    "answer": "147976675853",
+    "usdPerQuote": "1479.76675853",
+    "updatedAt": "2026-12-21T23:01:07.000Z",
+    "ageSeconds": 275,
+    "fresh": true,
+    "feed": "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70"
+  },
+  "price": {
+    "quotePerToken": "0.000000007826583838",
+    "tokenPerQuote": "127769665.633866",
+    "usdPerToken": "0.000011581519",
+    "sqrtPriceX96": "895557474358912698430735190549562",
+    "tick": 186666
+  },
+  "valuation": {
+    "totalSupply": "1000000000",
+    "fdvQuote": "7.826583837712939561",
+    "fdvUsd": "11581.52"
+  },
+  "liquidity": {
+    "inRange": "52773175673615602515063",
+    "positions": [
+      {
+        "tickLower": -887200,
+        "tickUpper": 197000,
+        "liquidity": "52773175673615602515063"
+      }
+    ]
+  },
+  "depth": [
+    {
+      "move": "+2%",
+      "side": "buy",
+      "quoteGross": "0.046925487196736339",
+      "quoteTax": "0.000469254871967363",
+      "quoteNet": "0.046456232324768976",
+      "tokens": "5877216.068481",
+      "usd": "69.44",
+      "reachable": true
+    },
+    {
+      "move": "-2%",
+      "side": "sell",
+      "quoteGross": "0.046923164331746673",
+      "quoteTax": "0.000469231643317466",
+      "quoteNet": "0.046453932688429207",
+      "tokens": "6056225.146373",
+      "usd": "69.44",
+      "reachable": true
+    },
+    {
+      "move": "+5%",
+      "side": "buy",
+      "quoteGross": "0.116459395855248775",
+      "quoteTax": "0.001164593958552487",
+      "quoteNet": "0.115294801896696288",
+      "tokens": "14376157.965549",
+      "usd": "172.33",
+      "reachable": true
+    },
+    {
+      "move": "-5%",
+      "side": "sell",
+      "quoteGross": "0.118215044771919327",
+      "quoteTax": "0.001182150447719193",
+      "quoteNet": "0.117032894324200134",
+      "tokens": "15496681.482199",
+      "usd": "174.93",
+      "reachable": true
+    },
+    {
+      "move": "+10%",
+      "side": "buy",
+      "quoteGross": "0.230177418085691131",
+      "quoteTax": "0.002301774180856911",
+      "quoteNet": "0.227875643904834220",
+      "tokens": "27760630.431961",
+      "usd": "340.61",
+      "reachable": true
+    },
+    {
+      "move": "-10%",
+      "side": "sell",
+      "quoteGross": "0.239584152017806592",
+      "quoteTax": "0.002395841520178065",
+      "quoteNet": "0.237188310497628527",
+      "tokens": "32267445.898324",
+      "usd": "354.53",
+      "reachable": true
+    }
+  ],
+  "impact": [
+    {
+      "side": "buy",
+      "sizeQuote": "0.010000000000000000",
+      "tokens": "1262243.118232",
+      "quoteNet": "0.009900000000000000",
+      "impactPercent": "1.2243",
+      "poolImpactPercent": "0.2120",
+      "priceMovePercent": "0.4245",
+      "usd": "14.80"
+    },
+    {
+      "side": "sell",
+      "sizeQuote": "0.010000000000000000",
+      "tokens": "1277696.656339",
+      "quoteNet": "0.009878840440562313",
+      "impactPercent": "1.2116",
+      "poolImpactPercent": "0.2137",
+      "priceMovePercent": "-0.4270",
+      "usd": "14.80"
+    },
+    {
+      "side": "buy",
+      "sizeQuote": "0.050000000000000000",
+      "tokens": "6258245.769686",
+      "quoteNet": "0.049500000000000000",
+      "impactPercent": "2.0811",
+      "poolImpactPercent": "1.0602",
+      "priceMovePercent": "2.1317",
+      "usd": "73.99"
+    },
+    {
+      "side": "sell",
+      "sizeQuote": "0.050000000000000000",
+      "tokens": "6388483.281693",
+      "quoteNet": "0.048975495172070718",
+      "impactPercent": "2.0490",
+      "poolImpactPercent": "1.0596",
+      "priceMovePercent": "-2.1080",
+      "usd": "73.99"
+    },
+    {
+      "side": "buy",
+      "sizeQuote": "0.100000000000000000",
+      "tokens": "12386541.750824",
+      "quoteNet": "0.099000000000000000",
+      "impactPercent": "3.1520",
+      "poolImpactPercent": "2.1205",
+      "priceMovePercent": "4.2859",
+      "usd": "147.98"
+    },
+    {
+      "side": "sell",
+      "sizeQuote": "0.100000000000000000",
+      "tokens": "12776966.563387",
+      "quoteNet": "0.096923978332474845",
+      "impactPercent": "3.0760",
+      "poolImpactPercent": "2.0970",
+      "priceMovePercent": "-4.1500",
+      "usd": "147.98"
+    },
+    {
+      "side": "buy",
+      "sizeQuote": "0.500000000000000000",
+      "tokens": "57183172.569496",
+      "quoteNet": "0.495000000000000000",
+      "impactPercent": "11.7196",
+      "poolImpactPercent": "10.6024",
+      "priceMovePercent": "22.3290",
+      "usd": "739.88"
+    },
+    {
+      "side": "sell",
+      "sizeQuote": "0.500000000000000000",
+      "tokens": "63884832.816933",
+      "quoteNet": "0.447115955817026107",
+      "impactPercent": "10.5768",
+      "poolImpactPercent": "9.6735",
+      "priceMovePercent": "-18.4113",
+      "usd": "739.88"
+    },
+    {
+      "side": "buy",
+      "sizeQuote": "1.000000000000000000",
+      "tokens": "104362107.922267",
+      "quoteNet": "0.990000000000000000",
+      "impactPercent": "22.4292",
+      "poolImpactPercent": "21.2049",
+      "priceMovePercent": "46.9062",
+      "usd": "1479.77"
+    },
+    {
+      "side": "sell",
+      "sizeQuote": "1.000000000000000000",
+      "tokens": "127769665.633866",
+      "quoteNet": "0.815357903776716333",
+      "impactPercent": "18.4642",
+      "poolImpactPercent": "17.6406",
+      "priceMovePercent": "-32.1693",
+      "usd": "1479.77"
+    }
+  ],
+  "sellCeiling": {
+    "quoteGross": "1.883728284468656518",
+    "quoteNet": "1.864891001623969953",
+    "usd": "2787.48",
+    "tokensNeeded": "403477116.970201",
+    "netQuoteInflow": "1.883728284468656828",
+    "roundingRemainder": "310"
+  },
+  "replay": {
+    "swaps": 1428,
+    "exact": 1428,
+    "exactInput": 1428,
+    "exactOutput": 0
+  },
+  "reserves": {
+    "quote": "1.883728284468656518",
+    "token": "596522883.029799",
+    "usd": "9696.12",
+    "poolManagerTokenBalance": "596629746.073664",
+    "tokenNotInThisPool": "106863.043865"
+  },
+  "volume": [
+    {
+      "window": "24h",
+      "from": "2026-12-20T23:05:42.000Z",
+      "trades": 49,
+      "buys": 25,
+      "sells": 24,
+      "quoteGross": "2.337208875762152300",
+      "quoteNet": "2.313836787004530801",
+      "quoteTax": "0.023372088757621499",
+      "buyQuoteGross": "1.525012194990389547",
+      "sellQuoteGross": "0.812196680771762753",
+      "usdGross": "3488.69",
+      "uniqueSenders": 37,
+      "uniqueWallets": 24,
+      "missingSenders": 0
+    },
+    {
+      "window": "7d",
+      "from": "2026-12-14T23:05:42.000Z",
+      "trades": 146,
+      "buys": 86,
+      "sells": 60,
+      "quoteGross": "8.814464620153210500",
+      "quoteNet": "8.726319973951678447",
+      "quoteTax": "0.088144646201532053",
+      "buyQuoteGross": "5.138694411125539909",
+      "sellQuoteGross": "3.675770209027670591",
+      "usdGross": "13050.90",
+      "uniqueSenders": 79,
+      "uniqueWallets": 51,
+      "missingSenders": 0
+    },
+    {
+      "window": "30d",
+      "from": "2026-11-21T23:05:42.000Z",
+      "trades": 1428,
+      "buys": 799,
+      "sells": 629,
+      "quoteGross": "88.507736820094738463",
+      "quoteNet": "87.622659451893791586",
+      "quoteTax": "0.885077368200946877",
+      "buyQuoteGross": "45.422846786212761358",
+      "sellQuoteGross": "43.084890033881977105",
+      "usdGross": "127846.51",
+      "uniqueSenders": 357,
+      "uniqueWallets": 371,
+      "missingSenders": 0
+    },
+    {
+      "window": "all",
+      "from": null,
+      "trades": 1428,
+      "buys": 799,
+      "sells": 629,
+      "quoteGross": "88.507736820094738463",
+      "quoteNet": "87.622659451893791586",
+      "quoteTax": "0.885077368200946877",
+      "buyQuoteGross": "45.422846786212761358",
+      "sellQuoteGross": "43.084890033881977105",
+      "usdGross": "127846.51",
+      "uniqueSenders": 357,
+      "uniqueWallets": 371,
+      "missingSenders": 0
+    }
+  ],
+  "volatility": [
+    {
+      "bucket": "hour",
+      "window": "7d",
+      "returns": 168,
+      "stdevPercent": "4.8333",
+      "annualisedPercent": "452.3755",
+      "emptyBuckets": 118
+    },
+    {
+      "bucket": "hour",
+      "window": "30d",
+      "returns": 316,
+      "stdevPercent": "4.4522",
+      "annualisedPercent": "416.7010",
+      "emptyBuckets": 213
+    },
+    {
+      "bucket": "day",
+      "window": "30d",
+      "returns": 13,
+      "stdevPercent": "17.7260",
+      "annualisedPercent": "338.6549",
+      "emptyBuckets": 0
+    },
+    {
+      "bucket": "day",
+      "window": "all",
+      "returns": 13,
+      "stdevPercent": "17.7260",
+      "annualisedPercent": "338.6549",
+      "emptyBuckets": 0
+    }
+  ],
+  "markouts": [
+    {
+      "horizon": "5m",
+      "side": "buy",
+      "trades": 799,
+      "weightedMeanPercent": "27.0775",
+      "medianPercent": "-3.8338",
+      "positiveShare": "37.42"
+    },
+    {
+      "horizon": "5m",
+      "side": "sell",
+      "trades": 629,
+      "weightedMeanPercent": "7.7317",
+      "medianPercent": "1.8678",
+      "positiveShare": "58.03"
+    },
+    {
+      "horizon": "5m",
+      "side": "all",
+      "trades": 1428,
+      "weightedMeanPercent": "17.6601",
+      "medianPercent": "-0.5098",
+      "positiveShare": "46.50"
+    },
+    {
+      "horizon": "1h",
+      "side": "buy",
+      "trades": 799,
+      "weightedMeanPercent": "-43.5926",
+      "medianPercent": "-55.7879",
+      "positiveShare": "14.27"
+    },
+    {
+      "horizon": "1h",
+      "side": "sell",
+      "trades": 629,
+      "weightedMeanPercent": "50.0444",
+      "medianPercent": "54.0817",
+      "positiveShare": "85.69"
+    },
+    {
+      "horizon": "1h",
+      "side": "all",
+      "trades": 1428,
+      "weightedMeanPercent": "1.9891",
+      "medianPercent": "-0.9761",
+      "positiveShare": "45.73"
+    },
+    {
+      "horizon": "24h",
+      "side": "buy",
+      "trades": 774,
+      "weightedMeanPercent": "-64.1229",
+      "medianPercent": "-75.7115",
+      "positiveShare": "4.91"
+    },
+    {
+      "horizon": "24h",
+      "side": "sell",
+      "trades": 605,
+      "weightedMeanPercent": "66.6722",
+      "medianPercent": "75.3573",
+      "positiveShare": "96.03"
+    },
+    {
+      "horizon": "24h",
+      "side": "all",
+      "trades": 1379,
+      "weightedMeanPercent": "0.0413",
+      "medianPercent": "-13.7714",
+      "positiveShare": "44.89"
+    }
+  ],
+  "holders": {
+    "block": "73519834",
+    "codeKindsAtBlock": "73519834",
+    "totalHolders": 70,
+    "protocol": [
+      {
+        "address": "0x5E320eA6278107968C119942E57d876c5F922AcC",
+        "label": "Clanker V5 hook",
+        "balance": "0.000000",
+        "percentOfSupply": "0.0000"
+      },
+      {
+        "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+        "label": "Uniswap V4 PoolManager (pool reserves; shared by every V4 pool holding the token)",
+        "balance": "596629746.073664",
+        "percentOfSupply": "59.6630"
+      }
+    ],
+    "counts": {
+      "holders": 68,
+      "accounts": 30,
+      "delegated": 16,
+      "contracts": 22,
+      "unknown": 0
+    },
+    "circulating": "403370253.926336",
+    "top1PercentOfCirculating": "23.8802",
+    "top10PercentOfCirculating": "76.5011",
+    "top10PercentOfSupply": "30.8583",
+    "top10": [
+      {
+        "address": "0x40b816Ee8cF3d5a0Defc82c01881604aea948f9F",
+        "kind": "contract",
+        "balance": "96325445.649405",
+        "percentOfCirculating": "23.8802",
+        "percentOfSupply": "9.6325"
+      },
+      {
+        "address": "0x7cE6Fa050433781A82F62396f1e6559a1E3e5276",
+        "kind": "account",
+        "balance": "35720446.569059",
+        "percentOfCirculating": "8.8555",
+        "percentOfSupply": "3.5720"
+      },
+      {
+        "address": "0x78D9C4060Be7A54fB6443aBd3fD48cEa2F6777d6",
+        "kind": "delegated",
+        "balance": "35720446.569059",
+        "percentOfCirculating": "8.8555",
+        "percentOfSupply": "3.5720"
+      },
+      {
+        "address": "0x1B9e3324ee51e8e9be68D6EE5fdbfc525dd5f292",
+        "kind": "delegated",
+        "balance": "25615975.574974",
+        "percentOfCirculating": "6.3505",
+        "percentOfSupply": "2.5616"
+      },
+      {
+        "address": "0xD028B1f8A2e842A1e403d29E7A5f6DAb368E3733",
+        "kind": "account",
+        "balance": "24977876.481683",
+        "percentOfCirculating": "6.1923",
+        "percentOfSupply": "2.4978"
+      },
+      {
+        "address": "0xe52281E69269eDE85666c35eaE5C61E7966BE785",
+        "kind": "account",
+        "balance": "22149910.698408",
+        "percentOfCirculating": "5.4912",
+        "percentOfSupply": "2.2150"
+      },
+      {
+        "address": "0x9e1bdAac72d9eC5c65Cf2a05D06dF071e2A0a831",
+        "kind": "delegated",
+        "balance": "18503771.907694",
+        "percentOfCirculating": "4.5873",
+        "percentOfSupply": "1.8504"
+      },
+      {
+        "address": "0xD3202E216f9DA45d5f2B11A0034AFb94CDD5C729",
+        "kind": "account",
+        "balance": "18407210.256333",
+        "percentOfCirculating": "4.5634",
+        "percentOfSupply": "1.8407"
+      },
+      {
+        "address": "0x4213Ecf42A829B3357b86dE56CD70a40Fa218528",
+        "kind": "account",
+        "balance": "15723460.839208",
+        "percentOfCirculating": "3.8980",
+        "percentOfSupply": "1.5723"
+      },
+      {
+        "address": "0xc45550188138E74DAA2fE6fdd12070A2DC13Fa5C",
+        "kind": "account",
+        "balance": "15438181.205955",
+        "percentOfCirculating": "3.8273",
+        "percentOfSupply": "1.5438"
+      }
+    ]
+  },
+  "holderFacts": {
+    "launchWindow": {
+      "seconds": 60,
+      "buys": 1,
+      "wallets": 1,
+      "tokensBought": "34327227.099859",
+      "percentOfSupply": "3.4327",
+      "walletsStillHolding": 0,
+      "tokensHeldNow": "0.000000"
+    },
+    "receivedByTransfer": [
+      {
+        "address": "0x78D9C4060Be7A54fB6443aBd3fD48cEa2F6777d6",
+        "kind": "delegated",
+        "balance": "35720446.569059",
+        "percentOfCirculating": "8.8555",
+        "receivedByTransfer": "35720446.569059",
+        "receivedInTrades": "0.000000",
+        "mainSender": "0x7cE6Fa050433781A82F62396f1e6559a1E3e5276"
+      }
+    ],
+    "largeHolders": [
+      {
+        "address": "0x40b816Ee8cF3d5a0Defc82c01881604aea948f9F",
+        "percentOfCirculating": "23.8802"
+      },
+      {
+        "address": "0x7cE6Fa050433781A82F62396f1e6559a1E3e5276",
+        "percentOfCirculating": "8.8555"
+      },
+      {
+        "address": "0x78D9C4060Be7A54fB6443aBd3fD48cEa2F6777d6",
+        "percentOfCirculating": "8.8555"
+      },
+      {
+        "address": "0x1B9e3324ee51e8e9be68D6EE5fdbfc525dd5f292",
+        "percentOfCirculating": "6.3505"
+      },
+      {
+        "address": "0xD028B1f8A2e842A1e403d29E7A5f6DAb368E3733",
+        "percentOfCirculating": "6.1923"
+      },
+      {
+        "address": "0xe52281E69269eDE85666c35eaE5C61E7966BE785",
+        "percentOfCirculating": "5.4912"
+      }
+    ],
+    "sameBlockRoundTrips": {
+      "wallets": 0,
+      "blocks": 0
+    }
+  },
+  "crossCheck": {
+    "source": "geckoterminal",
+    "fetchedAt": "2026-12-21T23:23:19.343Z",
+    "secondsAfterBlock": 1057,
+    "ok": true,
+    "rows": [
+      {
+        "item": "price (ETH per token), Mavren mid price",
+        "mavren": "0.000000007826583838",
+        "geckoterminal": "0.000000007902178698",
+        "differencePercent": "0.97"
+      },
+      {
+        "item": "price (ETH per token), Mavren last trade incl. tax",
+        "mavren": "0.000000007823156911",
+        "geckoterminal": "0.000000007902178698",
+        "differencePercent": "1.01"
+      },
+      {
+        "item": "ETH/USD",
+        "mavren": "1479.76675853",
+        "geckoterminal": "1471.99",
+        "differencePercent": "-0.53"
+      },
+      {
+        "item": "price (USD per token)",
+        "mavren": "0.000011581519",
+        "geckoterminal": "0.0000116319280217523",
+        "differencePercent": "0.44"
+      },
+      {
+        "item": "pool reserves (USD)",
+        "mavren": "9696.12",
+        "geckoterminal": "9797.304",
+        "differencePercent": "1.04"
+      },
+      {
+        "item": "volume 24h (USD), Mavren gross incl. tax",
+        "mavren": "3488.69",
+        "geckoterminal": "3466.7071448305",
+        "differencePercent": "-0.63"
+      },
+      {
+        "item": "trades 24h",
+        "mavren": "49",
+        "geckoterminal": "49",
+        "differencePercent": "0.00"
+      },
+      {
+        "item": "buys 24h",
+        "mavren": "25",
+        "geckoterminal": "25",
+        "differencePercent": "0.00"
+      },
+      {
+        "item": "sells 24h",
+        "mavren": "24",
+        "geckoterminal": "24",
+        "differencePercent": "0.00"
+      },
+      {
+        "item": "unique traders 24h, Mavren tx senders",
+        "mavren": "37",
+        "geckoterminal": "37",
+        "differencePercent": "0.00"
+      },
+      {
+        "item": "unique traders 24h, Mavren wallets by token flow",
+        "mavren": "24",
+        "geckoterminal": "37",
+        "differencePercent": "54.17"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "pool-replay-exact",
+      "description": "Replaying every stored swap through the pool model reproduces its amounts, price, tick and liquidity exactly",
+      "status": "pass",
+      "detail": "1428/1428 exact"
+    },
+    {
+      "id": "liquidity-unchanged",
+      "description": "The model uses one liquidity layout for the whole history, so no liquidity may change after launch",
+      "status": "pass",
+      "detail": "1 position change(s), 0 after launch"
+    },
+    {
+      "id": "sell-ceiling-matches-flows",
+      "description": "The sell ceiling equals the net quote paid into the pool, less Uniswap rounding (at most 2 wei per swap, always in the pool’s favour)",
+      "status": "pass",
+      "detail": "inflow 1.883728284468656828, ceiling 1.883728284468656518, remainder 310 wei over 1428 swaps"
+    },
+    {
+      "id": "trade-senders",
+      "description": "Every trade transaction has its sender (tx.from), read from the chain with the block hash checked",
+      "status": "pass",
+      "detail": "1428/1428 trades"
+    },
+    {
+      "id": "reserves-within-poolmanager",
+      "description": "The PoolManager holds at least this pool's modelled token reserve",
+      "status": "pass",
+      "detail": "PoolManager 596629746.073664, pool reserve 596522883.029799"
+    },
+    {
+      "id": "trade-timestamps",
+      "description": "Every block with a trade has a stored timestamp whose block hash matched its logs",
+      "status": "pass",
+      "detail": "1187/1187 trade blocks"
+    },
+    {
+      "id": "pool-state-matches-chain",
+      "description": "The pool's price, tick and liquidity onchain equal the state after the last stored swap",
+      "status": "pass",
+      "detail": "onchain tick 186666, history tick 186666"
+    },
+    {
+      "id": "block-time-matches-chain",
+      "description": "The stored timestamp of the synced block equals the official RPC",
+      "status": "pass",
+      "detail": "1797894342 vs 1797894342"
+    },
+    {
+      "id": "holder-kinds-known",
+      "description": "The code kind (account, EIP-7702 delegated or contract) of every holder was read at the synced block",
+      "status": "pass",
+      "detail": "68/68 holders"
+    },
+    {
+      "id": "usd-feed-consistent",
+      "description": "The stored USD price equals the feed's latestRoundData, from the expected aggregator, description and decimals",
+      "status": "pass",
+      "detail": "answer 147976675853, aggregator 0x05c84a58FE042275b37db038bAAcD15F410c7bB0"
+    },
+    {
+      "id": "usd-price-fresh",
+      "description": "The USD price is no older than the feed's heartbeat",
+      "status": "pass",
+      "detail": "age 275 s, heartbeat 1200 s"
+    }
+  ]
+}

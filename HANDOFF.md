@@ -47,13 +47,19 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 - 8/8 checks pass at block 73508227. 109 offline and 3 live tests pass.
 - Method: `docs/methodology/market-metrics.md`. Evidence: `docs/evidence/2026-12-21-m3-metrics.md`.
 
-**Next:** M3 part B on the same branch after part A's pull request (volume windows, unique traders via `tx.from`, volatility, holder classification and concentration, markouts, holder anomalies as facts, GeckoTerminal cross-check). Then a pull request, the completion report, and **stop**.
+**M3 part B built:**
+- Volume windows, two trader counts, volatility, markouts, holders and concentration, holder facts, and the GeckoTerminal cross-check.
+- 11/11 checks at block 73519834. 122 offline and 3 live tests pass.
+- Evidence: `docs/evidence/2026-12-21-m3b-activity-holders.md`.
+
+**M3 is complete. Stop and wait for the founder's review of both pull requests.** Recommended next milestone: M4 (creator fee accounting), per `PLAN.md`. Do not start it without approval.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.
 - The PoolManager `Swap` event excludes the tax on buys and includes it on sells (confirmed). Join with the hook's `Trade` event.
 - The public Base RPC refuses `eth_getLogs`. History comes from publicnode (chosen by test in M2, D-014).
-- Holder counts include contracts (PoolManager, routers, escrow) until M3 part B separates them.
+- Protocol addresses are separated from holders since M3 part B. `contract` holders include smart-contract wallets.
+- tx.from is not the trader for bundled smart-wallet trades or multi-address operators; use the token-flow wallet count for people, and the sender count only to compare with GeckoTerminal.
 - **Base blocks are not 2 seconds apart** (about 0.2 s at KELD's launch, and variable). Never compute a time from block numbers; use the `blocks` table.
 - The fixture `keld-history-67823431-67825500.json` now also holds real block timestamps and the StateView pool state at its last block. A fixture regenerated from a sync must keep them.
 - The pool model assumes liquidity never changed after launch; the `liquidity-unchanged` check fails closed if that stops being true.

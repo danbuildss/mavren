@@ -66,3 +66,17 @@ Result:       PASS / FAIL / PARTIAL, with notes
   - GeckoTerminal's price is 0.17% away.
   - A hand-checked depth example matches within 2 wei.
 - **Result:** PASS. Limitations: no support for pools whose liquidity changes; depth and impact are for one trade against the current state.
+
+### Market metrics, part B (M3) — 2026-12-21
+- **Command:** `node dist/cli/index.js sync --db data/fresh.sqlite` (from empty, 8 min 12 s), then `sync` and `metrics` on the main database
+- **Block:** 73519834
+- **Output:** `Status: VERIFIED`, 11/11 checks.
+  - 24h: 49 trades, 2.3372 ETH, $3,488.69. All time: 1,428 trades, 88.5077 ETH, $127,846.51.
+  - Volatility 17.73% per day.
+  - 68 holders; top 10 hold 76.50% of circulating supply.
+  - See [`docs/evidence/2026-12-21-m3b-activity-holders.md`](docs/evidence/2026-12-21-m3b-activity-holders.md) and the JSON next to it.
+- **Independent checks:**
+  - GeckoTerminal: 24h trades, buys and sells identical; 24h USD volume 0.63% apart; unique traders equal to Mavren's sender count.
+  - Transaction senders' block hashes match their swap logs.
+  - Formulas are unit-tested on hand-worked examples.
+- **Result:** PASS. Limitations as listed in the evidence file.

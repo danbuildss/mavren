@@ -6,4 +6,4 @@ How each number Mavren reports is calculated. Every output records the methodolo
 |---|---|---|---|
 | [Market passport](market-passport.md) | `market-passport/1` | `mavren verify` | M1 |
 | [Trade history](trade-history.md) | `trade-history/1` | `mavren sync`, `mavren stats` | M2 |
-| [Market metrics](market-metrics.md) | `market-metrics/1` | `mavren metrics` | M3 (part A) |
+| [Market metrics](market-metrics.md) | `market-metrics/1` | `mavren metrics` | M3 (parts A and B) |

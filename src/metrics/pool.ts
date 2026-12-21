@@ -1,6 +1,6 @@
 import { stateFromHistory } from '../indexer/onlineChecks.js';
 import type { IndexPlan } from '../indexer/plan.js';
-import { MAX_SQRT_PRICE, MIN_SQRT_PRICE } from '../protocols/uniswap-v4/math.js';
+import { getAmount0Delta, getAmount1Delta, getSqrtPriceAtTick, MAX_SQRT_PRICE, MIN_SQRT_PRICE } from '../protocols/uniswap-v4/math.js';
 import { liquidityAtTick, liquidityMapFrom, simulateSwap, type LiquidityMap, type PoolState, type SwapResult } from '../protocols/uniswap-v4/swap.js';
 import type { Db } from '../store/db.js';
 import { isqrt } from '../util/decimal.js';
@@ -190,4 +190,23 @@ export function replaySwaps(db: Db, plan: IndexPlan, toBlock: number): ReplayRes
     state = after;
   }
   return result;
+}
+
+/** What the pool holds for its positions at the current price (rounded down, as owed to liquidity providers). */
+export function poolReserves(model: PoolModel): { quote: bigint; token: bigint } {
+  let a0 = 0n;
+  let a1 = 0n;
+  const s = model.state.sqrtPriceX96;
+  for (const p of model.positions) {
+    if (p.liquidityDelta <= 0n) continue;
+    const sa = getSqrtPriceAtTick(p.tickLower);
+    const sb = getSqrtPriceAtTick(p.tickUpper);
+    if (s <= sa) a0 += getAmount0Delta(sa, sb, p.liquidityDelta, false);
+    else if (s >= sb) a1 += getAmount1Delta(sa, sb, p.liquidityDelta, false);
+    else {
+      a0 += getAmount0Delta(s, sb, p.liquidityDelta, false);
+      a1 += getAmount1Delta(sa, s, p.liquidityDelta, false);
+    }
+  }
+  return model.plan.tokenIsCurrency0 ? { token: a0, quote: a1 } : { quote: a0, token: a1 };
 }

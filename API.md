@@ -24,12 +24,12 @@ Used by `mavren verify` since M1 (VERIFIED live at blocks 73300293 and 73493405)
 | Provider | Endpoint | Auth | Used for | Status |
 |---|---|---|---|---|
 | Official Base RPC | env `MAVREN_RPC_URL`, default `https://mainnet.base.org` | none (a custom URL may hold a key: secret) | contract reads, finalized block, checkpoint hashes, `balanceOf` checks | VERIFIED (M1, M2). `eth_getLogs` refused (429) |
-| History RPC | env `MAVREN_HISTORY_RPC_URL`, default `https://base-rpc.publicnode.com` | none | `eth_getLogs` only | VERIFIED 2026-12-21: 50,000 blocks per query; block tags inconsistent across its servers, so not used for them |
+| History RPC | env `MAVREN_HISTORY_RPC_URL`, default `https://base-rpc.publicnode.com` | none | `eth_getLogs`, block timestamps, trade transaction senders (M3) | VERIFIED 2026-12-21: 50,000 blocks per query; block tags inconsistent across its servers, so not used for them |
 | dRPC (cross-check) | `https://base.drpc.org` | none | independent history check | VERIFIED 2026-12-21: 100 blocks per query on the free plan |
 | Bankr Wallet API | `https://api.bankr.bot/wallet/me`, `/wallet/portfolio` | `X-API-Key`, **read-only key** | optional portfolio view (D-009) | DOCUMENTED (Bankr skill docs) |
 | Bankr LLM Gateway | `https://llm.bankr.bot` | separate key, prepaid credits | optional narrative (D-010) | DOCUMENTED |
 | Chainlink ETH/USD on Base | proxy `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70`, read onchain through the official RPC; aggregator `0x05c84a58FE042275b37db038bAAcD15F410c7bB0` | none | dollar values (D-017): `aggregator`, `decimals`, `description`, `latestRoundData`; aggregator event `AnswerUpdated` | VERIFIED 2026-12-21: the standard (non-SVR) `eth-usd` proxy in Chainlink's official directory (`reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json`, listed as the `secondaryProxyAddress` of entry `eth-usd-shared-svr-2`); onchain description "ETH / USD", 8 decimals; documented heartbeat 1,200 s |
-| GeckoTerminal public API | `https://api.geckoterminal.com/api/v2/networks/base/tokens/<address>` | none | cross-check only, never an input (D-018) | Reachable 2026-12-21; price cross-checked by hand in M3 part A; automated in part B |
+| GeckoTerminal public API | `https://api.geckoterminal.com/api/v2/networks/base/pools/<pool id>` | none | cross-check only, never an input (D-018); one request per sync, skip with `MAVREN_CROSSCHECK=off` | VERIFIED 2026-12-21 (M3 part B). Returned HTTP 429 once; recorded, not fatal |
 | Clanker public API | `https://www.clanker.world/api/…` | none | optional cross-check only | DOCUMENTED |
 | Telegram Bot API | `https://api.telegram.org` | bot token (secret) | M6 alerts | Not yet researched |
 

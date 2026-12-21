@@ -39,4 +39,11 @@
 | 2026-12-21 | M3a | Live sync + `mavren metrics` | VERIFIED, 8/8 checks | Block 73508227; see `BACKEND_PROOF.md` |
 | 2026-12-21 | M3a | `npm audit` | 0 vulnerabilities | No new dependencies |
 
+| 2026-12-21 | M3b | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-21 | M3b | `npm test` | **122/122 passed** (12 files) | Adds 13 tests: account code kinds (EIP-7702), fail-closed sender block check, USD lookup, volume windows with per-trade USD, log price, carried-forward closes, a hand-worked volatility (alternating ×2/÷2 ⇒ ln 2·√(48/47)), hand-worked markouts for buys and sells including horizon cut-off, the GeckoTerminal adapter (success, HTTP error, wrong shape, wrong pool, unknown chain, network error), and on real KELD data: all checks pass, senders, protocol separation, concentration, launch-window fact, cross-check never changing a metric |
+| 2026-12-21 | M3b | `npm run test:live` | **3/3 passed** | The live run now also fetches senders and holder code |
+| 2026-12-21 | M3b | Full sync from an empty database | VERIFIED in 8 min 12 s | GeckoTerminal answered 429 on that run; recorded, sync continued |
+| 2026-12-21 | M3b | `mavren metrics` | VERIFIED, 11/11 | Block 73519834 |
+| 2026-12-21 | M3b | `npm audit` | 0 vulnerabilities | No new dependencies |
+
 M1 note: GitHub Actions CI passed on PR #3.

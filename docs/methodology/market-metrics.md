@@ -1,10 +1,10 @@
-# Methodology: market metrics, part A (`market-metrics/1`)
+# Methodology: market metrics (`market-metrics/1`)
 
 **Purpose:** what it costs to trade the market right now, and how much quote currency (ETH) the pool can pay out, calculated from the pool's own state with Uniswap's exact integer math, not estimated.
 
 **Implementation:** `src/protocols/uniswap-v4/math.ts` (ported Uniswap math), `src/protocols/uniswap-v4/swap.ts` (swap simulation), `src/metrics/pool.ts` (pool model, tax, depth, ceiling, replay), `src/metrics/usd.ts` (dollar values), `src/metrics/market.ts` (report and checks).
 **Command:** `mavren metrics` (offline, from the database `mavren sync` builds). Options: `--to <block>`, `--sizes 0.01,0.05,...`, `--json`.
-**Version:** `market-metrics/1` (in every output). Part B (volume, traders, volatility, holders, markouts) will extend it.
+**Version:** `market-metrics/1` (in every output). Part A: price, depth, impact, ceiling, dollar values. Part B: volume, traders, volatility, markouts, holders, holder facts, the GeckoTerminal cross-check (see the end of this file). Part B code: `src/metrics/flow.ts`, `src/indexer/enrich.ts`, `src/crosscheck/geckoterminal.ts`.
 
 ## Inputs
 
@@ -92,3 +92,87 @@ From `mavren metrics --json`:
 - Hooks other than Clanker V5's static tax are not modelled.
 - Depth and impact are for one trade against the current state. They are not a forecast of how the price will behave.
 - The ceiling assumes nothing else changes (no new liquidity, no fee claims that touch the pool).
+
+---
+
+# Part B: activity, traders, holders
+
+## Extra inputs (read by `sync`)
+
+- **Transaction senders:** `getTransaction` for every trade transaction, from the history provider. The transaction's block number and hash must equal the swap log's, or the sync stops. Stored in table `txs`.
+- **Account code at the synced block:** `getCode` for every holder, from the official RPC. Each holder is classified:
+  - `account`: no code
+  - `delegated`: EIP-7702, code `0xef0100` + 20-byte address
+  - `contract`: any other code. This includes smart-contract wallets, which Mavren cannot tell apart from other contracts.
+
+  Stored in table `accounts`. Re-read on every sync.
+- **GeckoTerminal snapshot:** one request to `api.geckoterminal.com/api/v2/networks/base/pools/<pool id>` after each sync, stored with its fetch time. It is a cross-check only (D-018) and never enters a metric. A failure (such as HTTP 429, seen once in testing) is recorded, not fatal. Set `MAVREN_CROSSCHECK=off` to skip it.
+
+## Volume windows
+
+- **Windows:** 24h, 7d, 30d and all time, ending at the report block's timestamp. A trade counts if its block timestamp is strictly later than the window start.
+- **Volume:** gross ETH (what buyers paid, and what the pool paid sellers, tax included). Net and tax are also reported.
+- **USD volume:** each trade's gross ETH × the Chainlink ETH/USD answer in force at that trade's block, summed exactly. It is not today's ETH price applied to the total.
+
+## Traders: two counts, both reported
+
+- **Senders:** distinct `tx.from`. This is what GeckoTerminal calls unique traders; the two counts were identical, 37 in 24h. It overcounts one operator who sends from many addresses, and undercounts smart wallets whose transactions a bundler sends.
+- **Wallets by token flow:** for each trade transaction, the address whose token balance changed most, excluding the PoolManager, the hook, the token contract and every router that executed a trade. This is whose tokens actually moved.
+  - Example from KELD: contract `0x87E4…3110` received or sold tokens in trades sent by at least eight different addresses in one day.
+  - Example: smart wallet `0x40b8…`, the largest holder, trades through a bundler.
+
+  In the 24h to block 73,519,834 there were 37 senders but 24 wallets.
+
+## Volatility
+
+- **Price series:** the mid price after each swap. The log price is ln(ETH per token) = −2·ln(sqrtPriceX96 / 2^96) for a token that is currency1.
+- **Buckets:** hourly and daily buckets ending at the report time. The close is the last price in the bucket; an empty bucket carries the previous close forward, so its return is 0 (the count of such buckets is reported).
+- **Result:** the sample standard deviation of log returns, per bucket, as a percentage. It is also annualised for 24/7 trading (×√8760 hourly, ×√365 daily).
+- **Precision:** computed in float64. It is a statistic, not an amount, and is reported to 4 decimals.
+
+## Markouts ("toxic flow")
+
+- **Own price:** the price the trader actually got, tax included: buys pay gross ETH ÷ tokens; sells receive net ETH ÷ tokens.
+- **Later price:** the pool's mid price after the last swap at or before t + h, for h = 5 minutes, 1 hour and 24 hours. A trade is skipped if t + h is after the report time.
+- **Markout:**
+  - buy: (mid(t+h) − own price) / own price
+  - sell: (own price − mid(t+h)) / own price
+
+  Positive means the trader was ahead and the pool, the other side of every trade, was behind. A sell's markout is at most +100%.
+- **Reported:** the ETH-weighted mean, the median and the share of positive trades, for buys, for sells and for all.
+
+**KELD reading:**
+- 623 buys and 72 ETH of volume (82% of all-time volume) happened in the first hour, while the price peaked and then fell.
+- So the median buy was 55.8% behind one hour later, and the median sell 54.1% ahead.
+
+This describes what happened. It is not a verdict on any trader.
+
+## Holders and concentration
+
+- **Balances:** from every `Transfer` event (M2), at the report block.
+- **Protocol addresses** (from the verified plan): the Uniswap V4 PoolManager, the Clanker hook, the fee escrow, the token itself, and the zero and dead addresses. They hold tokens for the protocol, not for a person, so they are listed separately.
+- **Circulating** = total supply − protocol-held tokens.
+- **Concentration:** top 1 and top 10 holders as a share of circulating supply and of total supply.
+- **Shared PoolManager:** it holds KELD for every V4 pool containing KELD, not only this one. Mavren shows this pool's modelled reserve next to the PoolManager's balance and requires the balance to be at least the reserve (check `reserves-within-poolmanager`). On KELD the PoolManager holds about 106,863 KELD more than this pool's reserve. Whose they are is not attributed.
+
+## Holder facts (facts only)
+
+- **Launch window:** buys within 60 seconds of the launch block's timestamp, the wallets behind them (by token flow), what they bought, and what they hold now.
+- **Large holders:** non-protocol holders with 5% or more of circulating supply.
+- **Received by transfer:** holders with 1% or more of circulating supply whose tokens arrived mostly (over half) in transactions with no trade. The main sender is shown.
+- **Same-block round trips:** wallets that bought and sold in the same block.
+
+These are observations from public data, with addresses shown in full so anyone can check them. They are not accusations, and Mavren does not label wallets.
+
+## GeckoTerminal cross-check (D-018)
+
+Shown side by side, never used. Known reasons for differences, observed on KELD:
+
+| Item | Observed difference | Reason |
+|---|---|---|
+| Price in ETH | GeckoTerminal ~1% higher than the mid price | Its price matched the last trade's price within about 1%, consistent with it using a trade price that includes the 1% tax; Mavren reports the pool's mid price |
+| ETH/USD | up to ~1% | GeckoTerminal does not publish its ETH/USD source; Mavren uses Chainlink |
+| Price in USD | under 0.5% | The two effects above partly cancel |
+| Reserves in USD | ~1% | Mavren values this pool's own reserve at the mid price and Chainlink ETH/USD |
+| 24h volume, trades, buys, sells | volume within 0.63%; counts identical at block 73,519,834 | Windows end at different moments (the block vs the fetch time, reported in seconds) |
+| Unique traders | identical to Mavren's sender count | Both count `tx.from`; Mavren's wallet count is lower for the reasons above |
