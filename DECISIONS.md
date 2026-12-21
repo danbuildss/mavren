@@ -13,7 +13,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-001 | Project name "Mavren" (working name) | APPROVED |
 | D-002 | Phase 1 is strictly read-only | APPROVED |
 | D-003 | Repository operating system and workflow | APPROVED |
-| D-004 | First research market: KELD on Base | APPROVED |
+| D-004 | First research market: KELD on Base | VERIFIED |
 | D-005 | Core stack: TypeScript + viem + Vitest | PROPOSED |
 | D-006 | Storage: SQLite first, Postgres later, no Supabase in v0.1 | PROPOSED |
 | D-007 | Notes.MD in a public repository | OPEN |
@@ -46,9 +46,9 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Consequences:** See `CLAUDE.md` and `WORKFLOW.md`.
 
 ### D-004 — First research market: KELD on Base
-- **Date:** 2026-12-21 · **Status:** APPROVED
+- **Date:** 2026-12-21 · **Status:** VERIFIED (V5 status confirmed onchain at block 73300293)
 - **Decision:** Keldrin ($KELD), `0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC`, Base 8453, stated to be Clanker V5.
-- **Consequences:** The founder states that this is a Clanker V5 token; M1 verifies it onchain. If it is not V5, this decision needs review.
+- **Evidence:** `isLaunchToken(KELD)` = true on the Base V5 factory at block 73300293 (`docs/evidence/2026-12-21-keld-config-spotcheck.md`).
 
 ### D-005 — Core stack: TypeScript + viem + Vitest
 - **Date:** 2026-12-21 · **Status:** PROPOSED

@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-21
 - **Author:** Claude (engineering)
-- **Status:** Documentation and source code reviewed. **No live onchain query has been run yet.** This session's network blocks Base RPC endpoints, so every KELD-specific fact below is still UNVERIFIED onchain.
+- **Status:** Documentation and source code reviewed. A read-only onchain spot-check of KELD's configuration was run at Base block 73300293 (`docs/evidence/2026-12-21-keld-config-spotcheck.md`). Items in §3 are marked accordingly.
 
 ## Sources read
 
@@ -73,15 +73,17 @@ The SDK ships ABIs for all of these (`src/abi/v5/`, MIT licensed), so we can reu
 
 ## 3. Things still UNVERIFIED (must be checked onchain in M1)
 
-1. That `isLaunchToken(KELD)` is true on the Base V5 factory. KELD could instead be a V4 token or a migrated token; the docs mention a "v5 Tax migration contract".
-2. KELD's actual poolId, quote currency (native ETH or other), tax rates, split, dividend settings, fee slots and recipients.
-3. Launch block, which is the start point for indexing.
+1. ~~That `isLaunchToken(KELD)` is true.~~ **VERIFIED** at block 73300293: true.
+2. ~~PoolId, quote currency, tax, split, dividends, fee slots and recipients.~~ **VERIFIED** at block 73300293: poolId `0x4698741c…baac97`, native ETH pair, 1%/1% tax, 100% of the creator share to one reward slot, no dividend contract.
+3. Launch **block** (launch **time** verified: 2026-12-08 18:37:41 UTC). Still to find the exact block in M1.
 4. Whether the PoolManager `Swap` amounts include or exclude the hook's tax. The hook uses return deltas, so the trader's real amounts may differ from `Swap`. This must be checked against a real transaction trace before any volume number is trusted.
 5. Holder count, price and every market figure in earlier messages. All of them came from snapshots.
 
 ## 4. The structural finding: where can Mavren make markets?
 
 Because the launch pool is locked, "market making for KELD" can only mean one of these:
+
+Verified for KELD: 1% tax each way, so 0.5% of every trade goes to Clanker and 0.5% to KELD's single reward recipient.
 
 | Option | What it is | Problems |
 |---|---|---|

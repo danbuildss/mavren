@@ -8,6 +8,7 @@
 - [x] Research Clanker V5, Uniswap V4 and Bankr from official sources → `docs/research/2026-12-21-protocol-research.md`
 - [x] Review Bankr's and Jackie's recommendations → `docs/research/2026-12-21-input-review.md`
 - [x] Create the Markdown operating system
+- [x] Onchain spot-check of KELD's V5 configuration → `docs/evidence/2026-12-21-keld-config-spotcheck.md`
 - [ ] **Founder:** review the documents
 - [ ] **Founder:** decide D-007 (Notes.MD in a public repo) before the first push
 - [ ] **Founder:** approve the push of this branch
@@ -16,7 +17,7 @@
 
 ## Next — M1 (awaiting approval)
 
-- [ ] Allow a Base RPC host in the build environment
+- [x] Allow a Base RPC host in the build environment (personal `mavren` environment, 2026-12-21)
 - [ ] Scaffold TypeScript project (only what M1 needs)
 - [ ] Vendor V5 ABIs (factory, hook, escrow) and record source version
 - [ ] Implement `mavren verify` and the market passport
@@ -29,4 +30,4 @@ See `PLAN.md` (M2–M8).
 ## Open questions for the founder
 
 1. Do you have access to the Keldrin codebase? It may contain reusable indexer or provenance code. I won't change it, only read it.
-2. Which wallet addresses receive KELD creator rewards? M1 will read them onchain; tell me if you expect something different.
+2. Onchain, KELD has one reward recipient (`0x0AC6…9726`) and a different creator/admin address (`0x783f…2b2e`). Is that what you expect?

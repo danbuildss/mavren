@@ -15,6 +15,8 @@ Addresses and functions are **DOCUMENTED** (Clanker DOCS commit `6ce7191d` and c
 | Uniswap V4 StateView | `0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71` | `getSlot0`, `getLiquidity`, `getTickInfo`, `getTickBitmap` |
 | KELD token | `0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC` | ERC-20 `totalSupply`, `balanceOf`, `decimals`; event `Transfer` |
 
+Spot-checked live at block 73300293: factory `isLaunchToken`/`creatorRights`/`dividendOf`, hook `poolConfig`/`poolFeeSlots`/`effectiveFeeRates`, StateView `getSlot0`/`getLiquidity`, and the KELD ERC-20 reads all returned valid data with the SDK ABIs. Events not yet tested.
+
 ## 2. Off-chain providers
 
 | Provider | Endpoint | Auth | Used for | Status |

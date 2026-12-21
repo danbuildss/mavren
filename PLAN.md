@@ -29,4 +29,4 @@ Risk and accounting engine, multi-token configuration, other venues (Uniswap V4/
 
 **M1 — market discovery and verification for KELD.** Everything else depends on knowing the real pool ID, quote currency, tax configuration and launch block. It is also the cheapest way to settle the open protocol questions (`docs/research/2026-12-21-protocol-research.md` §3).
 
-It needs: a Base RPC endpoint reachable from the build environment (public `mainnet.base.org` is enough for M1; no paid service).
+It needs: a Base RPC endpoint (public `mainnet.base.org` is now reachable; no paid service). A research spot-check already confirmed the core reads work (`docs/evidence/2026-12-21-keld-config-spotcheck.md`). M1 turns that into tested, reproducible code.
