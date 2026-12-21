@@ -3,7 +3,7 @@ import { formatEther, type Address, type Hex } from 'viem';
 import type { Check } from '../discovery/passport.js';
 import { getMeta, type Db } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
-import type { IndexPlan } from './plan.js';
+import { planFromJson, type IndexPlan } from './plan.js';
 import { computeBalances, type HolderCheck } from './sync.js';
 import { joinTrades } from './trades.js';
 
@@ -30,8 +30,7 @@ export interface HistoryStats {
 export function loadPlan(db: Db): IndexPlan {
   const raw = getMeta(db, 'plan');
   if (!raw) throw new MavrenError('STORE_ERROR', 'the database has not completed a sync yet; run mavren sync first');
-  const p = JSON.parse(raw) as Omit<IndexPlan, 'launchBlock'> & { launchBlock: string };
-  return { ...p, launchBlock: BigInt(p.launchBlock) };
+  return planFromJson(raw);
 }
 
 export function computeStats(db: Db, options: { toBlock?: bigint } = {}): HistoryStats {

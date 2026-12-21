@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getAddress, type Hex } from 'viem';
 import { planFromPassport } from '../../src/indexer/plan.js';
@@ -6,6 +5,7 @@ import { computeStats } from '../../src/indexer/stats.js';
 import { sync, type SyncOptions } from '../../src/indexer/sync.js';
 import { openDb, type Db } from '../../src/store/db.js';
 import { BALANCES, blockHash, fakeHistory, fakeOfficial, LogBuilder, PLAN, SUPPLY, syntheticMarket, TARGET, ZERO, type RawLog } from './helpers/fakeChain.js';
+import { fixture, KELD_PLAN, syncFixture } from './helpers/keldFixture.js';
 
 function run(db: Db, logs: RawLog[], extra: Partial<SyncOptions> = {}) {
   return sync({
@@ -138,7 +138,7 @@ describe('history sync fails closed on bad provider data', () => {
   });
 
   it('refuses to index a market whose passport did not verify', () => {
-    expect(() => planFromPassport({ status: 'FAILED', market: { id: 'x' }, block: { number: 1n } } as never, { poolManager: PLAN.poolManager, hook: PLAN.hook, feeEscrow: PLAN.feeEscrow })).toThrow(/refusing to index/);
+    expect(() => planFromPassport({ status: 'FAILED', market: { id: 'x' }, block: { number: 1n } } as never, { poolManager: PLAN.poolManager, stateView: PLAN.stateView, hook: PLAN.hook, feeEscrow: PLAN.feeEscrow })).toThrow(/refusing to index/);
   });
 });
 
@@ -189,39 +189,6 @@ describe('history checks catch data problems', () => {
 });
 
 describe('history sync on real KELD data (recorded)', () => {
-  const fixture = JSON.parse(readFileSync('tests/fixtures/keld-history-67823431-67825500.json', 'utf8')) as {
-    target: { number: string; hash: Hex };
-    totalSupply: string;
-    balanceOf: Record<string, string>;
-    logs: RawLog[];
-  };
-  const KELD_PLAN = {
-    marketId: 'keld-base',
-    chainId: 8453,
-    poolId: '0x4698741c069992ea96a34df45c73ad6b9e46741cb3b8d72bbb88575837baac97' as Hex,
-    launchBlock: 67823431n,
-    token: getAddress('0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC'),
-    tokenIsCurrency0: false,
-    quoteCurrency: getAddress('0x0000000000000000000000000000000000000000'),
-    poolManager: getAddress('0x498581fF718922c3f8e6A244956aF099B2652b2b'),
-    hook: getAddress('0x5E320eA6278107968C119942E57d876c5F922AcC'),
-    feeEscrow: getAddress('0x5dd237d1f716C65426CCd2FAe82B95109825FA61'),
-  };
-
-  async function syncFixture(db: Db) {
-    return sync({
-      db,
-      history: fakeHistory(fixture.logs),
-      official: fakeOfficial({
-        hash: (n) => (n === BigInt(fixture.target.number) ? fixture.target.hash : blockHash(n)),
-        balances: Object.fromEntries(Object.entries(fixture.balanceOf).map(([k, v]) => [getAddress(k), BigInt(v)])),
-      }),
-      plan: KELD_PLAN,
-      target: { number: BigInt(fixture.target.number), hash: fixture.target.hash },
-      totalSupply: BigInt(fixture.totalSupply),
-    });
-  }
-
   it('passes every check, including balanceOf on the chain for the top 10 holders', async () => {
     const db = openDb(':memory:');
     await syncFixture(db);

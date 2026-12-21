@@ -27,6 +27,19 @@ export const marketConfigSchema = z
         uniswapStateView: address,
       })
       .strict(),
+    /**
+     * Optional Chainlink price feed for the quote currency in USD (D-017), e.g. ETH / USD on Base.
+     * The proxy address must come from Chainlink's official directory; Mavren checks description and decimals onchain.
+     */
+    usdFeed: z
+      .object({
+        proxy: address,
+        description: z.string().min(1),
+        heartbeatSeconds: z.number().int().positive(),
+        source: z.string().url(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

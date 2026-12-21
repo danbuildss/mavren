@@ -37,10 +37,23 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 
 **M2 practical notes:** the `mavren` environment now also allows `base-rpc.publicnode.com`, `base.drpc.org` and `base.llamarpc.com` (the last is broken: HTTP 525). Never take the finalized block from publicnode: its servers disagree. The real-data fixture `tests/fixtures/keld-history-67823431-67825500.json` was exported from a live sync; regenerate it only from a verified sync, with balances read from the official RPC.
 
-**Next agent should:** run the startup procedure, check `DECISIONS.md`, and wait for the founder's review of M2. Recommended next milestone: M3 market metrics.
+**M2 merged** (PR #4). **M3 approved (2026-12-21)** with dollar values from Chainlink (D-017) and GeckoTerminal as a cross-check only (D-018). Delivered in two pull requests.
+
+**M3 part A built:**
+- `mavren metrics`: price, ETH/USD, FDV, depth, price impact and sell ceiling.
+- Uniswap math ported from v4-core's MIT libraries (`src/protocols/uniswap-v4/math.ts`), tested against Uniswap's own test values.
+- Mavren's own swap loop (`swap.ts`), which replays all 1,428 KELD swaps to the wei.
+- `sync` now also indexes Chainlink ETH/USD updates and block timestamps, and checks the pool state and the feed against the chain.
+- 8/8 checks pass at block 73508227. 109 offline and 3 live tests pass.
+- Method: `docs/methodology/market-metrics.md`. Evidence: `docs/evidence/2026-12-21-m3-metrics.md`.
+
+**Next:** M3 part B on the same branch after part A's pull request (volume windows, unique traders via `tx.from`, volatility, holder classification and concentration, markouts, holder anomalies as facts, GeckoTerminal cross-check). Then a pull request, the completion report, and **stop**.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.
 - The PoolManager `Swap` event excludes the tax on buys and includes it on sells (confirmed). Join with the hook's `Trade` event.
 - The public Base RPC refuses `eth_getLogs`. History comes from publicnode (chosen by test in M2, D-014).
-- Holder counts include contracts (PoolManager, routers, escrow) until M3 separates them.
+- Holder counts include contracts (PoolManager, routers, escrow) until M3 part B separates them.
+- **Base blocks are not 2 seconds apart** (about 0.2 s at KELD's launch, and variable). Never compute a time from block numbers; use the `blocks` table.
+- The fixture `keld-history-67823431-67825500.json` now also holds real block timestamps and the StateView pool state at its last block. A fixture regenerated from a sync must keep them.
+- The pool model assumes liquidity never changed after launch; the `liquidity-unchanged` check fails closed if that stops being true.

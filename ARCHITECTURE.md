@@ -52,17 +52,18 @@ mavren/
 │   ├── chain/                 read-only RPC adapter (adds getLogs in M2), request spacing, record/replay
 │   ├── protocols/
 │   │   ├── clanker-v5/        ABIs (vendored from clanker-sdk, MIT), reads, decoders
-│   │   └── uniswap-v4/        PoolKey/poolId, StateView reads, tick math
+│   │   ├── uniswap-v4/        PoolKey/poolId, StateView reads, exact swap math (M3)
+│   │   └── chainlink/         price-feed ABIs (M3)
 │   ├── discovery/             token → pool verification ("market passport")
 │   ├── indexer/               streams, resumable chunked sync, reorg guard, tax-aware trades, stats and checks (M2)
 │   ├── store/                 SQLite (node:sqlite) schema and helpers (M2)
-│   ├── metrics/               pure functions
+│   ├── metrics/               pool model, depth, impact, sell ceiling, USD (M3)
 │   ├── accounting/            pure functions
 │   ├── simulation/            (v0.2)
 │   ├── reports/
 │   ├── notify/                (M6)
 │   ├── adapters/              wallet/, llm/ interfaces + implementations (later)
-│   └── cli/                   `mavren verify | sync | report`
+│   └── cli/                   `mavren verify | sync | stats | metrics`
 ├── tests/
 │   ├── unit/
 │   ├── fixtures/              recorded onchain responses with block numbers
@@ -115,3 +116,15 @@ What each capability needs, and whether that need is confirmed today.
 - **Atomic progress.** Each chunk's logs and its stream cursor are written in one SQLite transaction, so a crash resumes cleanly. Derived tables (`trades`) are rebuilt from logs on every sync, so they are deterministic.
 - **Schema** (`src/store/db.ts`, version 1): `meta`, `cursors`, `checkpoints`, `logs` (raw log plus decoded args, bigints as decimal text) and `trades`.
 - Method and checks: `docs/methodology/trade-history.md`.
+
+## M3 part A as built: pool model and metrics
+
+- **Exact math, proven by replay.** `src/protocols/uniswap-v4/math.ts` ports Uniswap's MIT math libraries to TypeScript bigint, including rounding and overflow behaviour. `swap.ts` is Mavren's own swap loop (Pool.sol is BUSL-1.1 and was not copied). The model is trusted only because it reproduces every real swap to the wei (`pool-replay-exact`).
+- **Offline metrics, online checks.** `mavren metrics` reads only the database. Everything that needs the chain happens in `sync` and is stored in `meta.online_checks`:
+  - the pool state vs StateView
+  - the USD feed vs `latestRoundData`
+  - the synced block's timestamp
+- **Dollar values (D-017).** The sync resolves the configured Chainlink proxy to its aggregator (description must match, fail closed) and indexes the aggregator's `AnswerUpdated` events as stream `usd:AnswerUpdated`. The price at a block is the last update at or before it. Staleness beyond the heartbeat gives DEGRADED, never a silent number.
+- **Timestamps are read, not computed.** New table `blocks` (block, hash, timestamp) for every block with a swap, transfer or liquidity change. Base's block interval is not constant. The table is additive (`CREATE TABLE IF NOT EXISTS`), so the schema stays version 1. Existing databases fill it on their next sync. A database whose stored plan predates M3 asks for a re-sync.
+- **Plan.** `IndexPlan` now also carries the tick spacing, launch price and tick, decimals, exact tax rates, the StateView address and the resolved USD feed. All of these come from the verified passport and the chain.
+

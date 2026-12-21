@@ -9,5 +9,11 @@
     "clankerHook": "0x5E320eA6278107968C119942E57d876c5F922AcC",
     "uniswapPoolManager": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
     "uniswapStateView": "0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71"
+  },
+  "usdFeed": {
+    "proxy": "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70",
+    "description": "ETH / USD",
+    "heartbeatSeconds": 1200,
+    "source": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json"
   }
 }

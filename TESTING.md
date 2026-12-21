@@ -33,4 +33,10 @@
 | 2026-12-21 | M2 | Live cross-provider test | Pass | Blocks 67823431–67835430 via dRPC (100-block chunks) and publicnode (50,000): identical digest `d846349b…` (1,005 swaps, 1,388 transfers) |
 | 2026-12-21 | M2 | `npm audit` | 0 vulnerabilities | No new dependencies (SQLite is built into Node) |
 
+| 2026-12-21 | M3a | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-21 | M3a | `npm test` | **109/109 passed** (11 files) | Adds 13 tests with Uniswap v4-core's own expected values (TickMath, SqrtPriceMath, SwapMath, TickBitmap, including revert cases) and 19 metrics tests: exact square root, decimals and parsing; tax and gross-for-net; a hand-checkable pool (depth = L(√1.04 − 1), constant-product buy, tick crossing, sell ceiling, no round-trip profit); real KELD data (64 swaps replayed exactly, model state equals StateView onchain, all checks pass, a tampered swap fails the replay check, out-of-range blocks refused); USD lookup ordering, staleness by heartbeat and DEGRADED status. The recorded fixture now carries real block timestamps and pool state |
+| 2026-12-21 | M3a | `npm run test:live` | **3/3 passed** | Adds: the live plan equals the offline test constants, live metrics VERIFIED, and the Chainlink feed resolves to the expected aggregator with a fresh answer |
+| 2026-12-21 | M3a | Live sync + `mavren metrics` | VERIFIED, 8/8 checks | Block 73508227; see `BACKEND_PROOF.md` |
+| 2026-12-21 | M3a | `npm audit` | 0 vulnerabilities | No new dependencies |
+
 M1 note: GitHub Actions CI passed on PR #3.

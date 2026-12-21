@@ -1,3 +1,3 @@
 # docs/evidence
 
-Empty until the milestone that needs it is approved. See PLAN.md.
+Raw outputs and summaries of executed runs, linked from `BACKEND_PROOF.md`.
