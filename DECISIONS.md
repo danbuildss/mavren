@@ -25,6 +25,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-013 | Vendor V5 ABIs; port tick math with Uniswap test vectors | PROPOSED |
 | D-014 | RPC behind an adapter; provider chosen by test in M2 | PROPOSED |
 | D-015 | Mavren tracks fee claims but never claims in v0.x | PROPOSED |
+| D-016 | Open-source license | PROPOSED |
 
 ---
 
@@ -113,3 +114,10 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Context:** Bankr's roadmap proposed automated fee claims (`FeeEscrow.claimFor`) in its first phase.
 - **Recommendation:** v0.x only reads claimable balances and claim history and reports them. A claim is a transaction, which D-002 forbids. Dan claims manually on clanker.world. Automated claims could be considered in the gated execution track.
 - **Related:** D-002, D-012.
+
+### D-016 — Open-source license
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Context:** The founder confirmed Mavren is an open-source product. The repository has no license yet, and without one nobody may legally reuse the code.
+- **Options:** MIT (shortest, most permissive) · Apache-2.0 (permissive, plus an explicit patent grant and contribution terms) · GPL-3.0 (forks must stay open source).
+- **Evidence:** The ABIs Mavren plans to reuse come from `clanker-sdk`, which is MIT; that is compatible with all three.
+- **Recommendation:** Apache-2.0. It is as permissive as MIT for operators who fork Mavren, and its patent grant and clear contribution terms suit financial software that others will build on. Add a `LICENSE` file once approved.
