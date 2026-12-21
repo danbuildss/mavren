@@ -1,0 +1,31 @@
+# HANDOFF
+
+Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite this file at the end of every session.
+
+## Last session — 2026-12-21 (Claude)
+
+**Did:** inspected the empty repository, researched Clanker V5, Uniswap V4 and Bankr from official sources, and created the Markdown operating system. No code.
+
+**Key finding:** Clanker V5 blocks all liquidity changes on KELD's launch pool. Mavren cannot LP there. D-008 is OPEN.
+
+**Verified onchain (one-off script, block 73300293):** KELD is a V5 launch token. Its poolId, ETH pair, 1%/1% tax and single reward slot are recorded in `docs/evidence/2026-12-21-keld-config-spotcheck.md`.
+
+**Environment:** this session now runs on a personal `mavren` cloud environment (Base RPC, Blockscout, and the Bankr, Uniswap and Clanker docs allowed). Node's built-in fetch needs `NODE_USE_ENV_PROXY=1` behind the session proxy.
+
+**State of git:** branch `claude/affectionate-davinci-xnnkkd` pushed to GitHub with founder approval (2026-12-21). Not merged into `main`; that needs its own approval. The repository is public (D-007).
+
+**Waiting on the founder:**
+1. Review the documents.
+2. Approve or amend the PROPOSED decisions, especially D-008.
+3. Approve M1.
+
+**Later the same day:** wrote the full end-to-end roadmap (Versions 1–4, M1–M18) into `PLAN.md` as PROPOSED, and a research request for Bankr in `docs/research/prompts/`. The founder plans to start building the week after 2026-12-21 and will share Bankr's research for comparison first.
+
+**Then:** the founder shared Bankr's research. Its key onchain claims were re-checked and mostly confirmed (launch block, PoolKey, the tax quirk in `Swap`). Swap and holder totals were not reproduced (no history-capable RPC here). The plan was updated, and D-015 (no automated fee claims) added. See `docs/research/2026-12-21-bankr-research-review.md`.
+
+**Next agent should:** run the startup procedure, check `DECISIONS.md` for new approvals, and only then start M1. The RPC host is now allowed.
+
+**Watch out for:**
+- Market figures in earlier chats are old snapshots. Do not reuse them.
+- The PoolManager `Swap` event excludes the tax on buys and includes it on sells (confirmed). Join with the hook's `Trade` event.
+- The public Base RPC refuses `eth_getLogs`. Choose a history provider at the start of M2 (D-014).

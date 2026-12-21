@@ -1,0 +1,38 @@
+# TASKS
+
+> Only tasks inside an approved milestone may be worked on.
+
+## Now — M0 Operating system and research (in progress)
+
+- [x] Inspect repository: empty, no commits, public, default branch `main` (2026-12-21)
+- [x] Research Clanker V5, Uniswap V4 and Bankr from official sources → `docs/research/2026-12-21-protocol-research.md`
+- [x] Review Bankr's and Jackie's recommendations → `docs/research/2026-12-21-input-review.md`
+- [x] Create the Markdown operating system
+- [x] Onchain spot-check of KELD's V5 configuration → `docs/evidence/2026-12-21-keld-config-spotcheck.md`
+- [x] Write end-to-end roadmap, Versions 1–4 → `PLAN.md` (PROPOSED, 2026-12-21)
+- [x] Draft research request for Bankr → `docs/research/prompts/2026-12-21-bankr-research-request.md`
+- [x] **Founder:** send the research request to Bankr and share the reply
+- [x] **Claude:** compare Bankr's reply with `PLAN.md` and research notes → `docs/research/2026-12-21-bankr-research-review.md`; plan updated
+- [ ] **Founder:** review the documents
+- [x] **Founder:** decide D-007: keep public (2026-12-21)
+- [x] **Founder:** approve the push of this branch (2026-12-21)
+- [ ] **Founder:** approve or amend PROPOSED decisions D-005, D-006 and D-009 to D-015
+- [ ] **Founder:** approve M1 as the first engineering task (planned start: Monday 2026-12-28)
+- [ ] **Founder:** choose the open-source license (D-016)
+
+## Next — M1 (awaiting approval)
+
+- [x] Allow a Base RPC host in the build environment (personal `mavren` environment, 2026-12-21)
+- [ ] Scaffold TypeScript project (only what M1 needs)
+- [ ] Vendor V5 ABIs (factory, hook, escrow) and record source version
+- [ ] Implement `mavren verify` and the market passport
+- [ ] Record fixtures and unit tests; one live run → `BACKEND_PROOF.md`
+
+## Later
+
+See `PLAN.md` (M2–M18, Versions 1–4).
+
+## Open questions for the founder
+
+1. Do you have access to the Keldrin codebase? It may contain reusable indexer or provenance code. I won't change it, only read it.
+2. Onchain, KELD has one reward recipient (`0x0AC6…9726`) and a different creator/admin address (`0x783f…2b2e`). Is that what you expect?
