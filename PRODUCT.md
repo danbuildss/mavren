@@ -6,7 +6,7 @@
 
 | Field | Value | Verified onchain? |
 |---|---|---|
-| Token | Keldrin ($KELD) | No |
+| Token | Keldrin ($KELD); onchain name "keldrin", symbol "KELD" | Yes (spot-check) |
 | Chain | Base (8453) | — |
 | Contract | `0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC` | Yes (spot-check, block 73300293) |
 | Launch protocol | Clanker V5 (`isLaunchToken` = true) | Yes (spot-check) |
