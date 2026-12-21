@@ -26,6 +26,8 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-014 | RPC behind an adapter; provider chosen by test in M2 | APPROVED |
 | D-015 | Mavren tracks fee claims but never claims in v0.x | PROPOSED |
 | D-016 | Open-source license: Apache-2.0 | APPROVED |
+| D-017 | Dollar values from the Chainlink ETH/USD feed on Base | APPROVED |
+| D-018 | GeckoTerminal public API as a cross-check only | APPROVED |
 
 ---
 
@@ -127,3 +129,15 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Evidence:** The ABIs Mavren plans to reuse come from `clanker-sdk`, which is MIT; that is compatible with all three.
 - **Recommendation:** Apache-2.0. It is as permissive as MIT for operators who fork Mavren, and its patent grant and clear contribution terms suit financial software that others will build on.
 - **Approved decision:** Apache-2.0, approved by the founder in chat on 2026-12-21. `LICENSE` holds the unmodified Apache License 2.0 text (sha256 `c71d239d…0ab4`). Vendored third-party code (e.g. MIT-licensed `clanker-sdk` ABIs) keeps its own license notice next to it.
+
+### D-017 — Dollar values from the Chainlink ETH/USD feed on Base
+- **Date:** 2026-12-21 · **Status:** APPROVED
+- **Context:** KELD trades against ETH, so every onchain amount is in ETH. Dollar values need an ETH/USD price.
+- **Recommendation:** Read Chainlink's ETH/USD price feed on Base onchain (free, no key, onchain evidence), at the same block as the metric. Confirm the feed address from Chainlink's official documentation and check its `description()` and `decimals()` onchain. If the feed is stale beyond its documented heartbeat, report dollar values as DEGRADED instead of guessing. ETH values remain the primary figures.
+- **Approved:** by the founder in chat on 2026-12-21, together with M3.
+
+### D-018 — GeckoTerminal public API as a cross-check only
+- **Date:** 2026-12-21 · **Status:** APPROVED
+- **Context:** M3 needs an independent source to spot-check price and volume.
+- **Recommendation:** Use GeckoTerminal's free public API (no account, no key) only to compare against Mavren's own figures, and explain any differences. Mavren never takes a number from it into a metric (onchain evidence first).
+- **Approved:** by the founder in chat on 2026-12-21, together with M3.

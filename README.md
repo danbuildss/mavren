@@ -68,6 +68,14 @@ node dist/cli/index.js stats --to 73303570
 
 History comes from a free public provider (`MAVREN_HISTORY_RPC_URL`, default publicnode). The database is a cache of public data: delete it any time and sync again.
 
+See the market's price, depth, price impact and sell ceiling (offline, from the database), in ETH and in dollars (Chainlink ETH/USD):
+
+```bash
+node dist/cli/index.js metrics
+```
+
+Every number comes from Uniswap's exact pool math, checked by replaying every real swap. Options: `--to <block>`, `--sizes 0.01,0.1,1` (trade sizes in ETH), `--json`. How each number is calculated: `docs/methodology/market-metrics.md`.
+
 Run the tests (offline):
 
 ```bash

@@ -3,13 +3,14 @@
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
 - **Last updated:** 2026-12-21
-- **Phase:** M2 — trade history (built, awaiting founder review). M1 merged (PR #3).
+- **Phase:** M3 — market metrics, part A built (pull request awaiting founder review); part B in progress. M1 (PR #3) and M2 (PR #4) merged.
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
 
 - **`mavren verify`** (M1): builds a market passport for KELD from chain data at a pinned or latest block. 12 checks, all passing on 2026-12-21. Offline tests replay recorded chain data. See `BACKEND_PROOF.md`.
 - **`mavren sync` / `mavren stats`** (M2): download KELD's full history since launch into a local SQLite database, update it incrementally, and check it. The history includes swaps (tax-aware), hook tax credits, liquidity changes, transfers and fee-escrow credits and claims. 9 checks, all passing at block 73500518 on 2026-12-21. A full backfill takes about 3 minutes; an update takes about 20 seconds. See `BACKEND_PROOF.md`.
+- **`mavren metrics`** (M3 part A): price, ETH/USD, FDV, depth (±2/5/10%), price impact for 0.01–1 ETH buys and sells (with and without the 1% tax) and the sell ceiling, all from Uniswap's exact integer math, offline from the database. 8 checks, all passing at block 73508227 on 2026-12-21. Every one of KELD's 1,428 swaps is reproduced to the wei. `sync` now also stores Chainlink ETH/USD updates and block timestamps, and checks the pool state and the feed against the chain. See `BACKEND_PROOF.md` and `docs/methodology/market-metrics.md`.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
@@ -25,17 +26,24 @@
   - **Liquidity:** no liquidity has been added or removed since the launch block (proven from full event history).
   - Balances: holder balances rebuilt from all transfers add up exactly to the 1B supply, and the top 10 match `balanceOf`.
   - The launch period was downloaded independently through two providers, and the results are identical.
+- **KELD market metrics (M3 part A, block 73508227, `docs/evidence/2026-12-21-m3-metrics.md`):**
+  - Price: 0.000000007826583838 ETH ($0.0000116122 at Chainlink ETH/USD $1,483.68). GeckoTerminal showed $0.0000116319 (0.17% apart).
+  - Moving the price 2% takes about 0.047 ETH either way, and 10% about 0.23–0.24 ETH.
+  - A 1 ETH buy costs 22.4% over the mid price (21.2% of that is the pool, the rest the tax).
+  - **Sell ceiling:** 1.8837 ETH (about $2,795) before tax is all that sellers together could take out of the pool. It equals the net ETH paid in, less 310 wei of Uniswap rounding.
+  - The pool model reproduces all 1,428 swaps exactly and equals the onchain pool state.
+- **Base block time** is not a fixed 2 seconds (about 0.2 seconds at KELD's launch, varying), so timestamps are read from the chain, never computed.
 - **History provider:** publicnode (free) chosen by test; dRPC as cross-check (`docs/research/2026-12-21-history-provider-test.md`).
 - **Also confirmed 2026-12-21 (re-checking Bankr's research):** launch block 67823431; PoolKey (ETH, KELD, fee 0, tickSpacing 200, Clanker hook) hashes to the pool ID; the PoolManager `Swap` event excludes the tax on buys and includes it on sells; the public Base RPC refuses history (`getLogs`) queries.
 
 ## What is NOT verified
 
 - **Holder count:** 66 addresses held KELD at block 73303570. That count includes contracts such as the PoolManager. Bankr reported 65 at an unstated block and with an unstated definition; the difference has not been investigated. M3 separates protocol contracts from real holders.
-- **Depth, price impact, volatility, unique traders:** not built (M3).
+- **Volume windows, unique traders, volatility, holder classification, markouts:** not built yet (M3 part B).
 - **Alchemy limits:** not checked; not needed now.
 
 ## Blockers
 
 1. ~~Base RPC blocked.~~ Resolved: a personal `mavren` cloud environment now allows `mainnet.base.org`, `base.blockscout.com` and the Bankr, Uniswap and Clanker docs.
 2. ~~D-007~~ Decided: public repo, Notes.MD in git. Branch pushed 2026-12-21.
-3. Founder review of the M2 pull request.
+3. Founder review of the M3 part A pull request.

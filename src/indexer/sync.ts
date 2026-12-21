@@ -3,7 +3,8 @@ import type { ReadOnlyChain } from '../chain/readOnlyChain.js';
 import { balanceOfAbi } from '../protocols/uniswap-v4/abis.js';
 import { getMeta, setMeta, transaction, type Db } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
-import { baseStreams, escrowStreams, type IndexPlan, type StreamDef } from './plan.js';
+import { runOnlineChecks } from './onlineChecks.js';
+import { baseStreams, escrowStreams, planToJson, type IndexPlan, type StreamDef } from './plan.js';
 import { rebuildTrades } from './trades.js';
 
 export const DEFAULT_CHUNK = 50_000n;
@@ -83,6 +84,8 @@ export async function sync(options: SyncOptions): Promise<SyncResult> {
     throw err;
   }
 
+  await fetchBlockTimestamps(db, options.history, target, log);
+
   const inconsistent = db
     .prepare('SELECT block_number FROM logs GROUP BY block_number HAVING COUNT(DISTINCT block_hash) > 1 LIMIT 1')
     .get() as { block_number: number } | undefined;
@@ -100,11 +103,12 @@ export async function sync(options: SyncOptions): Promise<SyncResult> {
     setMeta(db, 'synced_block', target.number.toString());
     setMeta(db, 'synced_block_hash', target.hash);
     setMeta(db, 'total_supply', options.totalSupply.toString());
-    setMeta(db, 'plan', JSON.stringify(plan, (_k, v: unknown) => (typeof v === 'bigint' ? v.toString() : v)));
+    setMeta(db, 'plan', planToJson(plan));
   });
 
   const holderCheck = await checkTopHolders(db, options.official, plan.token, target.number, options.holderSpotChecks ?? 10);
   setMeta(db, 'holder_check', JSON.stringify(holderCheck));
+  setMeta(db, 'online_checks', JSON.stringify(await runOnlineChecks(db, options.official, plan, target.number)));
 
   return { syncedTo: target.number, newLogs, streams: countStreams(db), rolledBackTo, interrupted: false, holderCheck };
 }
@@ -255,10 +259,46 @@ async function checkReorg(db: Db, official: ReadOnlyChain, log: (m: string) => v
     const keep = Number(rollbackTo);
     db.prepare('DELETE FROM logs WHERE block_number > ?').run(keep);
     db.prepare('DELETE FROM checkpoints WHERE block_number > ?').run(keep);
+    db.prepare('DELETE FROM blocks WHERE block_number > ?').run(keep);
     db.prepare('UPDATE cursors SET synced_to = MAX(from_block - 1, MIN(synced_to, ?))').run(keep);
     db.prepare('DELETE FROM meta WHERE key IN (?, ?)').run('synced_block', 'synced_block_hash');
   });
   return rollbackTo;
+}
+
+/**
+ * Timestamps for every block that holds a swap, transfer or liquidity change. Base's block interval is not
+ * fixed (it is about 0.2 s, with small variations), so timestamps are read, never computed from block numbers.
+ * Each block's hash must equal the hash its logs carry. Saved in batches, so an interruption loses little.
+ */
+async function fetchBlockTimestamps(db: Db, chain: ReadOnlyChain, target: { number: bigint; hash: Hex }, log: (m: string) => void): Promise<void> {
+  const missing = db
+    .prepare(
+      `SELECT DISTINCT l.block_number AS b, l.block_hash AS h FROM logs l LEFT JOIN blocks k ON k.block_number = l.block_number
+       WHERE k.block_number IS NULL AND l.block_number <= ? AND l.stream IN ('pm:Swap', 'token:Transfer', 'pm:ModifyLiquidity')
+       ORDER BY l.block_number`,
+    )
+    .all(Number(target.number)) as { b: number; h: string }[];
+  if (missing.length > 0) log(`block timestamps: ${missing.length} block(s)`);
+  const insert = db.prepare('INSERT INTO blocks (block_number, block_hash, timestamp) VALUES (?, ?, ?)');
+  for (let i = 0; i < missing.length; i += 100) {
+    const batch = missing.slice(i, i + 100);
+    const rows: [number, string, number][] = [];
+    for (const { b, h } of batch) {
+      const block = await chain.getBlock({ blockNumber: BigInt(b) });
+      if (block.hash !== h) throw new MavrenError('SYNC_ERROR', `block ${b} has hash ${block.hash} but its logs carry ${h}`);
+      rows.push([b, h, Number(block.timestamp)]);
+    }
+    transaction(db, () => {
+      for (const r of rows) insert.run(...r);
+    });
+  }
+  const t = Number(target.number);
+  if (!db.prepare('SELECT 1 FROM blocks WHERE block_number = ?').get(t)) {
+    const block = await chain.getBlock({ blockNumber: target.number });
+    if (block.hash !== target.hash) throw new MavrenError('SYNC_ERROR', `history provider has a different block ${t} (hash ${block.hash}, expected ${target.hash})`);
+    insert.run(t, target.hash, Number(block.timestamp));
+  }
 }
 
 function creatorRecipients(db: Db): Address[] {

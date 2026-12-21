@@ -8,8 +8,10 @@ import { recordingChain, saveFixture } from '../chain/recording.js';
 import { loadMarketConfig } from '../config/market.js';
 import { buildPassport } from '../discovery/passport.js';
 import { renderPassport } from '../discovery/render.js';
+import { resolveUsdFeed } from '../indexer/onlineChecks.js';
 import { planFromPassport } from '../indexer/plan.js';
 import { computeStats, renderStats } from '../indexer/stats.js';
+import { computeMetrics, DEFAULT_SIZES, renderMetrics } from '../metrics/market.js';
 import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
 import { clankerV5HookAbi } from '../protocols/clanker-v5/abis.js';
 import { openDb } from '../store/db.js';
@@ -24,11 +26,13 @@ const DEFAULT_MARKET = 'config/markets/keld-base.json';
 const USAGE = `Usage: mavren verify [options]
        mavren sync [options]
        mavren stats [options]
+       mavren metrics [options]
 
 Commands:
   verify   Read the chain and prove a token's pool configuration (market passport)
   sync     Download the market's trade, tax and transfer history into a local database, or update it
   stats    Summarise the local history and run consistency checks (offline)
+  metrics  Price, depth, price impact and sell ceiling from the local history (offline)
 
 Common options:
   --market <file>   Market config (default: ${DEFAULT_MARKET})
@@ -40,18 +44,19 @@ verify options:
   --out <dir>       Where to write the passport JSON (default: data/passports)
   --record <file>   Also save every chain response as a replay fixture
 
-sync and stats options:
+sync, stats and metrics options:
   --db <file>       Database file (default: data/<market id>.sqlite)
   --to <number>     sync: stop at this block (default: latest finalized block)
-                    stats: report up to this block (default: last synced block)
+                    stats, metrics: report up to this block (default: last synced block)
   --chunk <blocks>  sync: blocks per history request (default: ${DEFAULT_CHUNK})
+  --sizes <list>    metrics: trade sizes in ETH for price impact (default: ${DEFAULT_SIZES.join(',')})
 
 Environment:
   MAVREN_RPC_URL          Official JSON-RPC endpoint (default: ${DEFAULT_RPC})
   MAVREN_HISTORY_RPC_URL  Endpoint for log history (default: ${DEFAULT_HISTORY_RPC})
   Both are treated as secrets: never printed in full.
 
-Exit codes: 0 verified · 2 a check failed · 1 error`;
+Exit codes: 0 verified (metrics: also DEGRADED, when only the USD price is stale) · 2 a check failed · 1 error`;
 
 export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
@@ -69,6 +74,7 @@ export async function main(argv: string[]): Promise<number> {
       db: { type: 'string' },
       to: { type: 'string' },
       chunk: { type: 'string' },
+      sizes: { type: 'string' },
       json: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
@@ -82,12 +88,13 @@ export async function main(argv: string[]): Promise<number> {
     verify: ['block', 'out', 'record'],
     sync: ['db', 'to', 'chunk'],
     stats: ['db', 'to'],
+    metrics: ['db', 'to', 'sizes'],
   };
   if (!(command in allowed)) {
     console.error(`Unknown command "${command}".\n\n${USAGE}`);
     return 1;
   }
-  for (const key of ['block', 'record', 'db', 'to', 'chunk'] as const) {
+  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes'] as const) {
     if (values[key] !== undefined && !allowed[command]!.includes(key)) throw new MavrenError('USAGE', `--${key} does not apply to ${command}`);
   }
 
@@ -98,6 +105,18 @@ export async function main(argv: string[]): Promise<number> {
 
   const market = await loadMarketConfig(values.market);
   const dbPath = values.db ?? join('data', `${market.id}.sqlite`);
+
+  if (command === 'metrics') {
+    const sizes = values.sizes?.split(',').map((s) => s.trim());
+    const db = openDb(dbPath);
+    try {
+      const metrics = computeMetrics(db, { ...(to === undefined ? {} : { toBlock: to }), ...(sizes ? { sizes } : {}) });
+      console.log(values.json ? toReportJson(metrics) : renderMetrics(metrics));
+      return metrics.status === 'FAILED' ? 2 : 0;
+    } finally {
+      db.close();
+    }
+  }
 
   if (command === 'stats') {
     const db = openDb(dbPath);
@@ -153,7 +172,12 @@ export async function main(argv: string[]): Promise<number> {
     functionName: 'feeEscrow',
     blockNumber: target.number,
   })) as Address;
-  const plan = planFromPassport(passport, { poolManager: market.contracts.uniswapPoolManager, hook: market.contracts.clankerHook, feeEscrow });
+  const usdFeed = market.usdFeed ? await resolveUsdFeed(official, market.usdFeed, target.number) : undefined;
+  const plan = planFromPassport(
+    passport,
+    { poolManager: market.contracts.uniswapPoolManager, stateView: market.contracts.uniswapStateView, hook: market.contracts.clankerHook, feeEscrow },
+    usdFeed,
+  );
 
   console.error(`Downloading history via ${describeRpcUrl(historyUrl)} into ${dbPath} …`);
   const db = openDb(dbPath);

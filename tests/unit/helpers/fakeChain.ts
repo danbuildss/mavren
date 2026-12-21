@@ -20,11 +20,20 @@ const notSupported = (name: string) => async () => {
 };
 
 /** A history provider that answers eth_getLogs from a fixed list of logs, like a real node would. */
-export function fakeHistory(logs: RawLog[], options: { maxRange?: bigint; tamper?: (l: RawLog) => RawLog; calls?: { n: number } } = {}): ReadOnlyChain {
+export function fakeHistory(
+  logs: RawLog[],
+  options: { maxRange?: bigint; tamper?: (l: RawLog) => RawLog; calls?: { n: number }; blocks?: Record<string, { hash: Hex; timestamp: string }> } = {},
+): ReadOnlyChain {
   return {
     getChainId: async () => 8453,
     getBlockNumber: notSupported('getBlockNumber'),
-    getBlock: notSupported('getBlock'),
+    // Block hashes come from the logs (or a supplied table); timestamps default to 1,000,000 + n/5 (0.2 s blocks).
+    getBlock: (async ({ blockNumber }: { blockNumber: bigint }) => {
+      const known = options.blocks?.[blockNumber.toString()];
+      if (known) return { number: blockNumber, hash: known.hash, timestamp: BigInt(known.timestamp) };
+      const fromLog = logs.find((l) => l.blockNumber === blockNumber.toString());
+      return { number: blockNumber, hash: fromLog?.blockHash ?? blockHash(blockNumber), timestamp: 1_000_000n + blockNumber / 5n };
+    }) as never,
     getCode: notSupported('getCode'),
     readContract: notSupported('readContract'),
     getTransactionReceipt: notSupported('getTransactionReceipt'),
@@ -44,14 +53,30 @@ export function fakeHistory(logs: RawLog[], options: { maxRange?: bigint; tamper
   } as ReadOnlyChain;
 }
 
-/** The official provider: block hashes and balanceOf. */
-export function fakeOfficial(options: { hash: (n: bigint) => Hex; balances: Record<string, bigint> }): ReadOnlyChain {
+/** The official provider: block hashes and timestamps, balanceOf, pool state and USD feed reads. */
+export function fakeOfficial(options: {
+  hash: (n: bigint) => Hex;
+  balances: Record<string, bigint>;
+  timestamp?: (n: bigint) => bigint;
+  reads?: Record<string, (blockNumber: bigint) => unknown>;
+}): ReadOnlyChain {
   return {
     getChainId: async () => 8453,
     getBlockNumber: notSupported('getBlockNumber'),
-    getBlock: (async ({ blockNumber }: { blockNumber: bigint }) => ({ number: blockNumber, hash: options.hash(blockNumber) })) as never,
+    getBlock: (async ({ blockNumber }: { blockNumber: bigint }) => ({
+      number: blockNumber,
+      hash: options.hash(blockNumber),
+      timestamp: options.timestamp ? options.timestamp(blockNumber) : 1_000_000n + blockNumber / 5n,
+    })) as never,
     getCode: notSupported('getCode'),
-    readContract: (async ({ args }: { args: [Address] }) => options.balances[getAddress(args[0])] ?? 0n) as never,
+    readContract: (async ({ functionName, args, blockNumber }: { functionName: string; args?: [Address]; blockNumber: bigint }) => {
+      if (functionName === 'balanceOf') return options.balances[getAddress(args![0])] ?? 0n;
+      const read = options.reads?.[functionName];
+      if (read) return read(blockNumber);
+      if (functionName === 'getSlot0') return [2n ** 96n, 0, 0, 0];
+      if (functionName === 'getLiquidity') return 10n ** 18n;
+      throw new Error(`fake chain: readContract ${functionName} not supported`);
+    }) as never,
     getTransactionReceipt: notSupported('getTransactionReceipt'),
     getLogs: notSupported('getLogs') as never,
   } as ReadOnlyChain;
@@ -71,8 +96,17 @@ export const PLAN: IndexPlan = {
   tokenIsCurrency0: false,
   quoteCurrency: addr(0),
   poolManager: addr(0x91),
+  stateView: addr(0x94),
   hook: addr(0x92),
   feeEscrow: addr(0x93),
+  tickSpacing: 200,
+  initialSqrtPriceX96: 2n ** 96n,
+  initialTick: 0,
+  tokenDecimals: 18,
+  quoteDecimals: 18,
+  buyTaxRate: 1_000_000n,
+  sellTaxRate: 1_000_000n,
+  taxScale: 100_000_000n,
 };
 export const ALICE = addr(0xa1);
 export const BOB = addr(0xb0);

@@ -1,5 +1,5 @@
 {
- "description": "Real KELD logs (all 11 indexer streams) from launch block 67823431 to 67825500, downloaded from base-rpc.publicnode.com; block hash, totalSupply and top-10 balanceOf read from mainnet.base.org at block 67825500.",
+ "description": "Real KELD logs (all 11 indexer streams) from launch block 67823431 to 67825500, downloaded from base-rpc.publicnode.com; block hash, totalSupply and top-10 balanceOf read from mainnet.base.org at block 67825500. Block timestamps (for every block with a pool-manager or token log, plus the target) read from base-rpc.publicnode.com with hashes checked against the logs; pool state (StateView getSlot0/getLiquidity) and the target timestamp read from mainnet.base.org.",
  "recordedAt": "2026-12-21T22:17:47.760Z",
  "target": {
   "number": "67825500",
@@ -17,6 +17,213 @@
   "0x1B9e3324ee51e8e9be68D6EE5fdbfc525dd5f292": "22040365616470982485040874",
   "0x67C7772CEf7dC1F1c026A053b7E88f6632121C18": "21838750533862120601640434",
   "0xAaF79e3Aa46d79F565dDEd3CC15303c527c6cA9C": "18193421031973174847340019"
+ },
+ "blocks": {
+  "67823431": {
+   "hash": "0x5357097f0ea2805a8d7453b94f1d76eb6d28918e61eebeaf06bc7fca0cd6f4a3",
+   "timestamp": "1796755061"
+  },
+  "67823527": {
+   "hash": "0xb0e2564381595476363bf2b92437d580fa810b1d774cc569b008f9525909e79d",
+   "timestamp": "1796755081"
+  },
+  "67823564": {
+   "hash": "0x367d059a90fa14df83e8e69fb5def09f36fcc3f34986568ce1c4baea7f2ce845",
+   "timestamp": "1796755088"
+  },
+  "67823864": {
+   "hash": "0xe9e85004287470e79af3e9463b15a444dd8828e6109853e8b282b778a9b9b579",
+   "timestamp": "1796755148"
+  },
+  "67824163": {
+   "hash": "0xb9316e92792891ae38331fa75ec9c7068a5d839ab1d59ab55f0865f6ef38b89c",
+   "timestamp": "1796755208"
+  },
+  "67824298": {
+   "hash": "0x8dbab6d83b1d2ddc6cc4979f3d73eb2b3334b0dd785620b0784c1729e7b4fc2f",
+   "timestamp": "1796755235"
+  },
+  "67824930": {
+   "hash": "0x11593e4098fdb625330f979800c3f84c76d2b0e8c00c38c60b678870407e5cd7",
+   "timestamp": "1796755361"
+  },
+  "67824987": {
+   "hash": "0x17d16c0c5a183535dc111bf0facc618e2fbed42cea362b54a3a4a85cc2052676",
+   "timestamp": "1796755373"
+  },
+  "67825006": {
+   "hash": "0xf27d655fcc0010323a4ac0827392ce49b802a96088344c94905834296af48d5d",
+   "timestamp": "1796755376"
+  },
+  "67825022": {
+   "hash": "0x4350fe78bed0dee3778e1ff4b7fd3b5634ae409f15b1158be7d1c6cfe44f04ff",
+   "timestamp": "1796755380"
+  },
+  "67825025": {
+   "hash": "0x59992e4760c9d46cd36ebdc28e48e15d6c5ff0e1c76969f1ed1a004141aada7f",
+   "timestamp": "1796755380"
+  },
+  "67825031": {
+   "hash": "0xd5662368aecd33e283b5e0c318819aa592bdb918617b5726502dd821d6abc441",
+   "timestamp": "1796755381"
+  },
+  "67825049": {
+   "hash": "0x407690791ccbcf6d60a1db52ddf5c1ef3aee126e1621ed77a47b3f3b4ba815ba",
+   "timestamp": "1796755385"
+  },
+  "67825055": {
+   "hash": "0x7e1a46a254e443e8c61c4de4615aefb802758fb7cc41c923519b1e62fd69b9c3",
+   "timestamp": "1796755386"
+  },
+  "67825056": {
+   "hash": "0x9218c10d986d9d07b4990d7542132c9906ef5580fbaeb065f3ebd42ffcb77617",
+   "timestamp": "1796755386"
+  },
+  "67825065": {
+   "hash": "0x990aa6531e09c3ab5c91a8177ea04ecefd2d04d2db6fe75847b1eecf94d204dc",
+   "timestamp": "1796755388"
+  },
+  "67825075": {
+   "hash": "0x363a07d83c3eb489f6eda1d15f3cc1b44b158d9d33db7acb0cde14eb3bc0df8c",
+   "timestamp": "1796755390"
+  },
+  "67825087": {
+   "hash": "0xcff3e8a01ced369906b93f90ad1affd434633308350a2beade2109860d4dcf9e",
+   "timestamp": "1796755393"
+  },
+  "67825101": {
+   "hash": "0x98e79d2e9ab472003fe09b0887d21ab0e342e620e6244d89cccd817c656f6472",
+   "timestamp": "1796755395"
+  },
+  "67825125": {
+   "hash": "0xcfcf8ecb8d44b7d5aa351abd3b41dc89e3e7f89d438d871699b617348e12aa19",
+   "timestamp": "1796755400"
+  },
+  "67825145": {
+   "hash": "0xe1de96944c755729d2b0a5b423049034165f8dc080c9d81fcaa28fc33cce955b",
+   "timestamp": "1796755404"
+  },
+  "67825167": {
+   "hash": "0xd954765c4cba9b68a8c5353055aac35e1e0b71b3ffea2ac777090dd36ed6d1f6",
+   "timestamp": "1796755409"
+  },
+  "67825190": {
+   "hash": "0xfc5e36c0d5913e0e520da870d915e19bb5ae15aeaa124b1755bb4e337af55d08",
+   "timestamp": "1796755413"
+  },
+  "67825205": {
+   "hash": "0xee867a3fd58eda5e4e2fef66170f9b3a402e9a2c8b535592a3b241d7c54fdefc",
+   "timestamp": "1796755416"
+  },
+  "67825208": {
+   "hash": "0x7e55fe7e3a3dc41a2d05c8eebfa366a428ada1e019afffd1c9d8970ededd0123",
+   "timestamp": "1796755417"
+  },
+  "67825212": {
+   "hash": "0xcf6ad2fa73504441482662947e60fe74f5620968104824c79f4338528508a0ad",
+   "timestamp": "1796755418"
+  },
+  "67825213": {
+   "hash": "0x19ef32c65f58bbb8965cb3ebbf3298fb36b8a98108ce62749eb564587074a4c2",
+   "timestamp": "1796755418"
+  },
+  "67825216": {
+   "hash": "0x4bed419ac01095f8c65ad8c20b0b7ef631985f5ec820da4800d3284046119365",
+   "timestamp": "1796755418"
+  },
+  "67825218": {
+   "hash": "0x0785f26d6235940cb2367d7a9c05e494c471293b2b3684ffa4a083e4d4b37fa6",
+   "timestamp": "1796755419"
+  },
+  "67825307": {
+   "hash": "0x0c59d846db65b9591bc6f9c9d97fdbaac57bc6de34a97a1480d377790f51d6ca",
+   "timestamp": "1796755437"
+  },
+  "67825392": {
+   "hash": "0x95c1d0b22b0aed61796b4df22fc7d007074afb0c219f8e129194ff9d9eb0542e",
+   "timestamp": "1796755454"
+  },
+  "67825404": {
+   "hash": "0xdf255f1894b1e9226afcf66571059c756782af5e90c048ecbe5a87ae5b0bcfa7",
+   "timestamp": "1796755456"
+  },
+  "67825417": {
+   "hash": "0x1843e9234daeb1c0264b46503d843a1262b62092b08d7f9cd76ed694c31bcfb9",
+   "timestamp": "1796755459"
+  },
+  "67825429": {
+   "hash": "0x1a0b2cc376678a19db28d990e87039a91215c2f818e0507cdefaa828f3edc654",
+   "timestamp": "1796755461"
+  },
+  "67825433": {
+   "hash": "0x25ee9f516ed0277b080589b6e6fbedc993525bdd3bbc8a32afd7eeb85de01ca4",
+   "timestamp": "1796755462"
+  },
+  "67825435": {
+   "hash": "0xac765d7034e19ec1be07ada1db898f4042b778cdfa3129512e5eb470b1b3f491",
+   "timestamp": "1796755462"
+  },
+  "67825437": {
+   "hash": "0x697d15fe43c2c228ceae043f8aa4a832e918c23b65d631849f17af83b041be00",
+   "timestamp": "1796755463"
+  },
+  "67825443": {
+   "hash": "0x3e93e540b71d8243958f541491e5157471681cbf6f6c2d57eec5fcaaf52c5351",
+   "timestamp": "1796755464"
+  },
+  "67825447": {
+   "hash": "0x6384397a07122205534a90fcc38b681d8e6b08ea9821a8d944a1b214280b4f23",
+   "timestamp": "1796755465"
+  },
+  "67825456": {
+   "hash": "0x28307d7bb45aafb67ee22049ca72b7bdf9bcd64cb1980216e791a22daafeb4f3",
+   "timestamp": "1796755466"
+  },
+  "67825457": {
+   "hash": "0xf8c3a403ce321cc4c6406bf6151fa36989b437bf5f5d35fe575a4186ef4497b6",
+   "timestamp": "1796755467"
+  },
+  "67825458": {
+   "hash": "0x1744e90e709b461ae18341cf8447484bc6e611342e6e75a89ad8db7ca7753dc8",
+   "timestamp": "1796755467"
+  },
+  "67825459": {
+   "hash": "0xd24cf7c7983e5d7b1588ba337f6ecdce92ea8b1b62ac3194ae927f1eb64d0031",
+   "timestamp": "1796755467"
+  },
+  "67825466": {
+   "hash": "0x4f3f87c7a7ad455267907e35873377c2f50332392fc788e4a60064d2c99167bc",
+   "timestamp": "1796755468"
+  },
+  "67825468": {
+   "hash": "0xa07d42edb70cadbd3591c6ff2bb2ce7dcd3de0ff93d6217f435c8f3db30cdb10",
+   "timestamp": "1796755469"
+  },
+  "67825474": {
+   "hash": "0x208036f49a764f58ce83c600da2569b5c020b3576640292d596d3d2b3551fcf0",
+   "timestamp": "1796755470"
+  },
+  "67825490": {
+   "hash": "0xf85aa28bf67f8ec8df042979203fed9bc5434d15bfced8a4b4c657ab968da25c",
+   "timestamp": "1796755473"
+  },
+  "67825497": {
+   "hash": "0x40973aa7d5ea4a3cff407c2e3a6c23fc2a855481d5b1aa3e131634dcf4528bfc",
+   "timestamp": "1796755475"
+  },
+  "67825499": {
+   "hash": "0xfed86f0600f69048da77c8270dc1f3034b1c0efad84141b8a872f78b9680212b",
+   "timestamp": "1796755475"
+  },
+  "67825500": {
+   "hash": "0xe46ca6a4fa0d967242ca61b54f71de44779bb58177ca472c03bcc1a151b79c36",
+   "timestamp": "1796755475"
+  }
+ },
+ "poolState": {
+  "sqrtPriceX96": "677052175718898961572934362007070",
+  "tick": 181072,
+  "liquidity": "52773175673615602515063"
  },
  "logs": [
   {

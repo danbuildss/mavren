@@ -52,6 +52,13 @@ CREATE TABLE IF NOT EXISTS logs (
 CREATE INDEX IF NOT EXISTS logs_by_event ON logs (event, block_number, log_index);
 CREATE INDEX IF NOT EXISTS logs_by_tx ON logs (tx_hash);
 
+-- Timestamps of blocks that hold trades, transfers or liquidity changes (M3). The hash must equal the logs' block hash.
+CREATE TABLE IF NOT EXISTS blocks (
+  block_number INTEGER PRIMARY KEY,
+  block_hash   TEXT NOT NULL,
+  timestamp    INTEGER NOT NULL
+);
+
 -- Derived from logs on every sync (deterministic). One row per swap in the pool, tax-aware.
 CREATE TABLE IF NOT EXISTS trades (
   block_number   INTEGER NOT NULL,

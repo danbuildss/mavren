@@ -12,7 +12,7 @@ Addresses and functions are **DOCUMENTED** (Clanker DOCS commit `6ce7191d` and c
 | Clanker V5 Hook | `0x5E320eA6278107968C119942E57d876c5F922AcC` | `poolConfig`, `poolFeeSlots`, `effectiveFeeRates`, `feeEscrow`; events `Trade`, `*TaxCredited`, `FeeSlot*` |
 | Clanker FeeEscrow | `0x5dd237d1f716C65426CCd2FAe82B95109825FA61` | `owed`; events `Credited`, `Claimed` |
 | Uniswap V4 PoolManager | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | event `Swap` (signature VERIFIED in v4-core source) |
-| Uniswap V4 StateView | `0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71` | `getSlot0`, `getLiquidity`, `getTickInfo`, `getTickBitmap` |
+| Uniswap V4 StateView | `0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71` | `getSlot0`, `getLiquidity` (M1; and every sync since M3, to check the pool model), `getTickInfo`, `getTickBitmap` |
 | KELD token | `0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC` | ERC-20 `totalSupply`, `balanceOf`, `decimals`; event `Transfer` |
 
 Used by `mavren verify` since M1 (VERIFIED live at blocks 73300293 and 73493405); see `docs/methodology/market-passport.md`. Earlier spot-check at block 73300293: factory `isLaunchToken`/`creatorRights`/`dividendOf`, hook `poolConfig`/`poolFeeSlots`/`effectiveFeeRates`, StateView `getSlot0`/`getLiquidity`, and the KELD ERC-20 reads all returned valid data with the SDK ABIs.
@@ -28,9 +28,11 @@ Used by `mavren verify` since M1 (VERIFIED live at blocks 73300293 and 73493405)
 | dRPC (cross-check) | `https://base.drpc.org` | none | independent history check | VERIFIED 2026-12-21: 100 blocks per query on the free plan |
 | Bankr Wallet API | `https://api.bankr.bot/wallet/me`, `/wallet/portfolio` | `X-API-Key`, **read-only key** | optional portfolio view (D-009) | DOCUMENTED (Bankr skill docs) |
 | Bankr LLM Gateway | `https://llm.bankr.bot` | separate key, prepaid credits | optional narrative (D-010) | DOCUMENTED |
+| Chainlink ETH/USD on Base | proxy `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70`, read onchain through the official RPC; aggregator `0x05c84a58FE042275b37db038bAAcD15F410c7bB0` | none | dollar values (D-017): `aggregator`, `decimals`, `description`, `latestRoundData`; aggregator event `AnswerUpdated` | VERIFIED 2026-12-21: the standard (non-SVR) `eth-usd` proxy in Chainlink's official directory (`reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json`, listed as the `secondaryProxyAddress` of entry `eth-usd-shared-svr-2`); onchain description "ETH / USD", 8 decimals; documented heartbeat 1,200 s |
+| GeckoTerminal public API | `https://api.geckoterminal.com/api/v2/networks/base/tokens/<address>` | none | cross-check only, never an input (D-018) | Reachable 2026-12-21; price cross-checked by hand in M3 part A; automated in part B |
 | Clanker public API | `https://www.clanker.world/api/…` | none | optional cross-check only | DOCUMENTED |
 | Telegram Bot API | `https://api.telegram.org` | bot token (secret) | M6 alerts | Not yet researched |
 
 ## 3. Interfaces Mavren will expose
 
-None in v0.1 except the CLI (`mavren verify | sync | stats`, later `report`) and report files. The JSON report schema will be defined and versioned in M5.
+None in v0.1 except the CLI (`mavren verify | sync | stats | metrics`, later `report`) and report files. The JSON report schema will be defined and versioned in M5.

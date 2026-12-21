@@ -47,3 +47,22 @@ Result:       PASS / FAIL / PARTIAL, with notes
   - The two hand-checked trades from the Bankr review are reproduced to the wei.
 - **Restart and determinism:** killing a sync mid-run and resuming it with another chunk size gives the same digest.
 - **Result:** PASS. Limitations: holder count includes contracts (M3); escrow totals are per recipient across all their tokens (M4).
+
+### Market metrics, part A (M3) — 2026-12-21
+- **Command:** `node dist/cli/index.js sync`, then `node dist/cli/index.js metrics` (and `--json`)
+- **Environment:** Node 22.23.5, viem 2.58.14. Official RPC `mainnet.base.org`; history RPC `base-rpc.publicnode.com`. ETH/USD: Chainlink proxy `0x71041ddd…Bb70` on Base.
+- **Block:** 73508227 (latest finalized at run time)
+- **Output:** `Status: VERIFIED`, 8/8 checks.
+  - Price 0.000000007826583838 ETH per KELD; ETH/USD $1,483.68 (55 s old), so $0.000011612161.
+  - Depth ±2%: about 0.047 ETH; ±10%: 0.230 ETH (buy) and 0.240 ETH (sell).
+  - Impact: 1.22% for 0.01 ETH and 22.4% for 1 ETH (buys, tax included).
+  - Sell ceiling 1.883728 ETH before tax.
+  - See [`docs/evidence/2026-12-21-m3-metrics.md`](docs/evidence/2026-12-21-m3-metrics.md) and the JSON next to it.
+- **Independent checks:**
+  - All 1,428 real swaps are replayed to the wei.
+  - The ported math passes Uniswap's own test values.
+  - The model state equals StateView onchain.
+  - The sell ceiling equals the net ETH paid in, less 310 wei of rounding.
+  - GeckoTerminal's price is 0.17% away.
+  - A hand-checked depth example matches within 2 wei.
+- **Result:** PASS. Limitations: no support for pools whose liquidity changes; depth and impact are for one trade against the current state.
