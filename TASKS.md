@@ -18,7 +18,7 @@
 - [x] **Founder:** approve the push of this branch (2026-12-21)
 - [ ] **Founder:** approve or amend PROPOSED decisions D-005, D-006 and D-009 to D-015
 - [ ] **Founder:** approve M1 as the first engineering task (planned start: Monday 2026-12-28)
-- [ ] **Founder:** choose the open-source license (D-016)
+- [x] **Founder:** choose the open-source license → Apache-2.0 (D-016, 2026-12-21)
 
 ## Next — M1 (awaiting approval)
 

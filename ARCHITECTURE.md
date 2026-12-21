@@ -78,7 +78,7 @@ Directories are created only when the milestone that needs them is approved. The
 |---|---|---|---|
 | Language | TypeScript, Node 22 LTS | Founder brief; viem ecosystem | — |
 | Chain client | viem 2.x | Typed ABI decoding; peer dependency of the Clanker SDK | ethers |
-| V5 ABIs | Vendor the needed ABIs from `clanker-sdk` (MIT), with attribution | The full SDK pulls in deploy and CLI dependencies we don't need | Depend on `clanker-sdk` |
+| V5 ABIs | Vendor the needed ABIs from `clanker-sdk` (MIT, compatible with Mavren's Apache-2.0), keeping its license notice | The full SDK pulls in deploy and CLI dependencies we don't need | Depend on `clanker-sdk` |
 | Tick math | Small bigint port of Uniswap TickMath/SqrtPriceMath, tested against Uniswap's own test vectors | Exact integer math, no JSBI, few dependencies | `@uniswap/v4-sdk` |
 | Validation | zod | Config and API response validation | — |
 | Storage | SQLite (`better-sqlite3`, or `node:sqlite` once stable) | Self-hostable, zero ops, reproducible | Postgres later (D-006) |
