@@ -12,14 +12,12 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 
 **Environment:** this session now runs on a personal `mavren` cloud environment (Base RPC, Blockscout, and the Bankr, Uniswap and Clanker docs allowed). Node's built-in fetch needs `NODE_USE_ENV_PROXY=1` behind the session proxy.
 
-**State of git:** all files committed locally on branch `claude/affectionate-davinci-xnnkkd`. **Not pushed.** The push waits on founder approval, and on D-007 because the repository is public.
+**State of git:** branch `claude/affectionate-davinci-xnnkkd` pushed to GitHub with founder approval (2026-12-21). Not merged into `main`; that needs its own approval. The repository is public (D-007).
 
 **Waiting on the founder:**
 1. Review the documents.
-2. Decide D-007 (Notes.MD and repository visibility).
-3. Approve the push.
-4. Approve or amend the PROPOSED decisions.
-5. Approve M1.
+2. Approve or amend the PROPOSED decisions, especially D-008.
+3. Approve M1.
 
 **Next agent should:** run the startup procedure, check `DECISIONS.md` for new approvals, and only then start M1. The RPC host is now allowed.
 

@@ -52,4 +52,4 @@ The LLM may only explain numbers that deterministic code has already produced. I
 
 ## 7. Repository visibility
 
-The repository is public (D-007 OPEN). Founder-private notes, operational details and wallet labels that should stay private must not be committed while it is public.
+The repository is public, and Notes.MD is committed to it (D-007 APPROVED). Founder-private notes, operational details and wallet labels that should stay private must not be committed anywhere in it.

@@ -26,5 +26,5 @@ Nothing executable exists yet. The repository contains documentation only.
 ## Blockers
 
 1. ~~Base RPC blocked.~~ Resolved: a personal `mavren` cloud environment now allows `mainnet.base.org`, `base.blockscout.com` and the Bankr, Uniswap and Clanker docs.
-2. D-007 must be decided before the first push.
+2. ~~D-007~~ Decided: public repo, Notes.MD in git. Branch pushed 2026-12-21.
 3. Founder approval is needed for M1.

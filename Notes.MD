@@ -4,7 +4,7 @@ This file belongs to Dan. Write anything here: ideas, questions, market observat
 
 Agents read this file in full at the start of every session. **Nothing here counts as an approved decision or a task.** Approvals live only in `DECISIONS.md`. Agents never edit, reorganise or delete this file.
 
-> Open question for Dan (D-007 in `DECISIONS.md`): this repository is **public**. If this file is pushed, everyone can read it. Decide before the first push whether it stays in the repo.
+> **This repository is public (D-007).** Everything written here can be read by anyone. Don't put private information or secrets here.
 
 ---
 

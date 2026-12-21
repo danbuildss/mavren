@@ -16,7 +16,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-004 | First research market: KELD on Base | VERIFIED |
 | D-005 | Core stack: TypeScript + viem + Vitest | PROPOSED |
 | D-006 | Storage: SQLite first, Postgres later, no Supabase in v0.1 | PROPOSED |
-| D-007 | Notes.MD in a public repository | OPEN |
+| D-007 | Notes.MD in a public repository | APPROVED |
 | D-008 | Where Mavren may ever make markets for KELD | OPEN |
 | D-009 | Bankr wallet integration deferred to after v0.1 | PROPOSED |
 | D-010 | LLM narrative off by default; numbers never from the LLM | PROPOSED |
@@ -62,14 +62,15 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Recommendation:** SQLite for v0.1, so anyone can fork and run it with zero infrastructure. Keep SQL portable so Postgres (which Supabase is) can be added when there is a persistent deployment. Supabase adds an account, a cost path and a hosted dependency without a v0.1 need.
 
 ### D-007 — Notes.MD in a public repository
-- **Date:** 2026-12-21 · **Status:** OPEN
+- **Date:** 2026-12-21 · **Status:** APPROVED (option 2)
 - **Context:** `danbuildss/mavren` is **public**. The workflow needs agents to read `Notes.MD` from the repository. The founder's rules also say to keep founder-private notes out of anything published.
 - **Options:**
   1. Make the repository private until v1.0. Notes.MD stays in git.
   2. Keep the repository public and Notes.MD in git. Write only things you're happy to publish.
   3. Keep the repository public; add Notes.MD to `.gitignore` and keep it somewhere private. Agents can then only read it when you provide it.
 - **Recommendation:** Option 1. It keeps the workflow intact and loses nothing; we can open-source the code when it is ready.
-- **Needed from founder:** a choice, **before the first push**.
+- **Approved decision:** Option 2. The repository stays public and Notes.MD stays in git. Approved by the founder in chat on 2026-12-21 ("Keep public and push"). Claude recommended option 1.
+- **Consequences:** Everything in Notes.MD and the other documents is public. Write nothing there that should stay private. Secrets never go in the repository (`SECURITY.md` §3).
 
 ### D-008 — Where Mavren may ever make markets for KELD
 - **Date:** 2026-12-21 · **Status:** OPEN

@@ -10,8 +10,8 @@
 - [x] Create the Markdown operating system
 - [x] Onchain spot-check of KELD's V5 configuration → `docs/evidence/2026-12-21-keld-config-spotcheck.md`
 - [ ] **Founder:** review the documents
-- [ ] **Founder:** decide D-007 (Notes.MD in a public repo) before the first push
-- [ ] **Founder:** approve the push of this branch
+- [x] **Founder:** decide D-007: keep public (2026-12-21)
+- [x] **Founder:** approve the push of this branch (2026-12-21)
 - [ ] **Founder:** approve or amend PROPOSED decisions D-005, D-006 and D-009 to D-014
 - [ ] **Founder:** approve M1 as the first engineering task
 
