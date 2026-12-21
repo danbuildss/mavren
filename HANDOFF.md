@@ -19,6 +19,8 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 2. Approve or amend the PROPOSED decisions, especially D-008.
 3. Approve M1.
 
+**Later the same day:** wrote the full end-to-end roadmap (Versions 1–4, M1–M18) into `PLAN.md` as PROPOSED, and a research request for Bankr in `docs/research/prompts/`. The founder plans to start building the week after 2026-12-21 and will share Bankr's research for comparison first.
+
 **Next agent should:** run the startup procedure, check `DECISIONS.md` for new approvals, and only then start M1. The RPC host is now allowed.
 
 **Watch out for:**

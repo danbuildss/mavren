@@ -9,6 +9,10 @@
 - [x] Review Bankr's and Jackie's recommendations → `docs/research/2026-12-21-input-review.md`
 - [x] Create the Markdown operating system
 - [x] Onchain spot-check of KELD's V5 configuration → `docs/evidence/2026-12-21-keld-config-spotcheck.md`
+- [x] Write end-to-end roadmap, Versions 1–4 → `PLAN.md` (PROPOSED, 2026-12-21)
+- [x] Draft research request for Bankr → `docs/research/prompts/2026-12-21-bankr-research-request.md`
+- [ ] **Founder:** send the research request to Bankr and share the reply
+- [ ] **Claude:** compare Bankr's reply with `PLAN.md` and research notes; propose changes
 - [ ] **Founder:** review the documents
 - [x] **Founder:** decide D-007: keep public (2026-12-21)
 - [x] **Founder:** approve the push of this branch (2026-12-21)
@@ -25,7 +29,7 @@
 
 ## Later
 
-See `PLAN.md` (M2–M8).
+See `PLAN.md` (M2–M18, Versions 1–4).
 
 ## Open questions for the founder
 
