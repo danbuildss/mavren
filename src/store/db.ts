@@ -59,6 +59,22 @@ CREATE TABLE IF NOT EXISTS blocks (
   timestamp    INTEGER NOT NULL
 );
 
+-- Sender of every trade transaction (M3 part B). The block hash must equal the swap log's.
+CREATE TABLE IF NOT EXISTS txs (
+  tx_hash      TEXT PRIMARY KEY,
+  block_number INTEGER NOT NULL,
+  block_hash   TEXT NOT NULL,
+  from_address TEXT NOT NULL,
+  to_address   TEXT
+);
+
+-- Code kind of every holder at the last synced block: account, delegated (EIP-7702) or contract.
+CREATE TABLE IF NOT EXISTS accounts (
+  address      TEXT PRIMARY KEY,
+  code_kind    TEXT NOT NULL CHECK (code_kind IN ('account', 'delegated', 'contract')),
+  block_number INTEGER NOT NULL
+);
+
 -- Derived from logs on every sync (deterministic). One row per swap in the pool, tax-aware.
 CREATE TABLE IF NOT EXISTS trades (
   block_number   INTEGER NOT NULL,

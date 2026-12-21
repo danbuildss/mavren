@@ -14,8 +14,9 @@ import { computeStats, renderStats } from '../indexer/stats.js';
 import { computeMetrics, DEFAULT_SIZES, renderMetrics } from '../metrics/market.js';
 import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
 import { clankerV5HookAbi } from '../protocols/clanker-v5/abis.js';
-import { openDb } from '../store/db.js';
+import { openDb, setMeta } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
+import { fetchGeckoTerminalPool } from '../crosscheck/geckoterminal.js';
 import { toReportJson } from '../util/json.js';
 
 const DEFAULT_RPC = 'https://mainnet.base.org';
@@ -55,6 +56,7 @@ Environment:
   MAVREN_RPC_URL          Official JSON-RPC endpoint (default: ${DEFAULT_RPC})
   MAVREN_HISTORY_RPC_URL  Endpoint for log history (default: ${DEFAULT_HISTORY_RPC})
   Both are treated as secrets: never printed in full.
+  MAVREN_CROSSCHECK=off   sync: skip the GeckoTerminal snapshot (cross-check only, D-018)
 
 Exit codes: 0 verified (metrics: also DEGRADED, when only the USD price is stale) · 2 a check failed · 1 error`;
 
@@ -193,6 +195,12 @@ export async function main(argv: string[]): Promise<number> {
       log: (m) => console.error(`  ${m}`),
     });
     console.error(`Synced to block ${result.syncedTo}: ${result.newLogs} new log(s) across ${result.streams} stream(s).`);
+    if (!result.interrupted && process.env.MAVREN_CROSSCHECK !== 'off') {
+      // Third-party figures for comparison only (D-018); never used in a metric, never fatal.
+      const snapshot = await fetchGeckoTerminalPool(market.chainId, plan.poolId);
+      setMeta(db, 'crosscheck_geckoterminal', JSON.stringify(snapshot));
+      console.error(`  cross-check: GeckoTerminal ${snapshot.ok ? 'snapshot saved' : `unavailable (${snapshot.error})`}`);
+    }
     const stats = computeStats(db);
     console.log(values.json ? toReportJson(stats) : renderStats(stats));
     return stats.status === 'VERIFIED' ? 0 : 2;

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { getAddress, type Hex } from 'viem';
+import { getAddress, type Address, type Hex } from 'viem';
 import type { IndexPlan } from '../../../src/indexer/plan.js';
 import { sync } from '../../../src/indexer/sync.js';
 import type { Db } from '../../../src/store/db.js';
@@ -12,6 +12,8 @@ export const fixture = JSON.parse(readFileSync('tests/fixtures/keld-history-6782
   balanceOf: Record<string, string>;
   blocks: Record<string, { hash: Hex; timestamp: string }>;
   poolState: { sqrtPriceX96: string; tick: number; liquidity: string };
+  txs: Record<string, { from: Address; to: Address | null }>;
+  code: Record<string, Hex>;
   logs: RawLog[];
 };
 
@@ -42,11 +44,12 @@ export async function syncFixture(db: Db) {
   const ps = fixture.poolState;
   return sync({
     db,
-    history: fakeHistory(fixture.logs, { blocks: fixture.blocks }),
+    history: fakeHistory(fixture.logs, { blocks: fixture.blocks, txs: fixture.txs }),
     official: fakeOfficial({
       hash: (n) => fixture.blocks[n.toString()]?.hash ?? blockHash(n),
       timestamp: (n) => BigInt(fixture.blocks[n.toString()]?.timestamp ?? '0'),
       balances: Object.fromEntries(Object.entries(fixture.balanceOf).map(([k, v]) => [getAddress(k), BigInt(v)])),
+      code: fixture.code,
       reads: { getSlot0: () => [BigInt(ps.sqrtPriceX96), ps.tick, 0, 0], getLiquidity: () => BigInt(ps.liquidity) },
     }),
     plan: KELD_PLAN,

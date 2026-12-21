@@ -49,7 +49,8 @@
 - [x] Allow `docs.chain.link`, `reference-data-directory.vercel.app` and `api.geckoterminal.com` in the `mavren` environment (2026-12-21)
 - [x] Part A: Uniswap V4 swap math (tested against Uniswap's own test values), replay of every real KELD swap, price, depth, price impact, sell ceiling, ETH/USD from Chainlink; pull request
 - [ ] **Founder:** review and merge the M3 part A pull request
-- [ ] Part B: volume windows, unique traders, volatility, holder classification and concentration, toxic flow, holder anomalies, GeckoTerminal cross-check; pull request
+- [x] Part B: volume windows, unique traders, volatility, holder classification and concentration, toxic flow, holder anomalies, GeckoTerminal cross-check; pull request
+- [ ] **Founder:** review and merge the M3 part B pull request
 
 ## Later
 

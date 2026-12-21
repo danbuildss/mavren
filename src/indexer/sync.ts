@@ -3,6 +3,7 @@ import type { ReadOnlyChain } from '../chain/readOnlyChain.js';
 import { balanceOfAbi } from '../protocols/uniswap-v4/abis.js';
 import { getMeta, setMeta, transaction, type Db } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
+import { classifyHolders, fetchTradeSenders } from './enrich.js';
 import { runOnlineChecks } from './onlineChecks.js';
 import { baseStreams, escrowStreams, planToJson, type IndexPlan, type StreamDef } from './plan.js';
 import { rebuildTrades } from './trades.js';
@@ -105,6 +106,9 @@ export async function sync(options: SyncOptions): Promise<SyncResult> {
     setMeta(db, 'total_supply', options.totalSupply.toString());
     setMeta(db, 'plan', planToJson(plan));
   });
+
+  await fetchTradeSenders(db, options.history, log);
+  await classifyHolders(db, options.official, target.number, log);
 
   const holderCheck = await checkTopHolders(db, options.official, plan.token, target.number, options.holderSpotChecks ?? 10);
   setMeta(db, 'holder_check', JSON.stringify(holderCheck));
@@ -260,6 +264,8 @@ async function checkReorg(db: Db, official: ReadOnlyChain, log: (m: string) => v
     db.prepare('DELETE FROM logs WHERE block_number > ?').run(keep);
     db.prepare('DELETE FROM checkpoints WHERE block_number > ?').run(keep);
     db.prepare('DELETE FROM blocks WHERE block_number > ?').run(keep);
+    db.prepare('DELETE FROM txs WHERE block_number > ?').run(keep);
+    db.prepare('DELETE FROM accounts').run();
     db.prepare('UPDATE cursors SET synced_to = MAX(from_block - 1, MIN(synced_to, ?))').run(keep);
     db.prepare('DELETE FROM meta WHERE key IN (?, ?)').run('synced_block', 'synced_block_hash');
   });
@@ -283,12 +289,14 @@ async function fetchBlockTimestamps(db: Db, chain: ReadOnlyChain, target: { numb
   const insert = db.prepare('INSERT INTO blocks (block_number, block_hash, timestamp) VALUES (?, ?, ?)');
   for (let i = 0; i < missing.length; i += 100) {
     const batch = missing.slice(i, i + 100);
-    const rows: [number, string, number][] = [];
-    for (const { b, h } of batch) {
-      const block = await chain.getBlock({ blockNumber: BigInt(b) });
-      if (block.hash !== h) throw new MavrenError('SYNC_ERROR', `block ${b} has hash ${block.hash} but its logs carry ${h}`);
-      rows.push([b, h, Number(block.timestamp)]);
-    }
+    // Concurrent within a batch; the chain adapter still spaces the requests.
+    const rows = await Promise.all(
+      batch.map(async ({ b, h }): Promise<[number, string, number]> => {
+        const block = await chain.getBlock({ blockNumber: BigInt(b) });
+        if (block.hash !== h) throw new MavrenError('SYNC_ERROR', `block ${b} has hash ${block.hash} but its logs carry ${h}`);
+        return [b, h, Number(block.timestamp)];
+      }),
+    );
     transaction(db, () => {
       for (const r of rows) insert.run(...r);
     });

@@ -128,3 +128,11 @@ What each capability needs, and whether that need is confirmed today.
 - **Timestamps are read, not computed.** New table `blocks` (block, hash, timestamp) for every block with a swap, transfer or liquidity change. Base's block interval is not constant. The table is additive (`CREATE TABLE IF NOT EXISTS`), so the schema stays version 1. Existing databases fill it on their next sync. A database whose stored plan predates M3 asks for a re-sync.
 - **Plan.** `IndexPlan` now also carries the tick spacing, launch price and tick, decimals, exact tax rates, the StateView address and the resolved USD feed. All of these come from the verified passport and the chain.
 
+## M3 part B as built: activity, traders, holders
+
+- **New read method:** `getTransaction` joins the read-only allowlist (`src/chain/readOnlyChain.ts`). It is a read; nothing can sign or send.
+- **New tables:** `txs` (sender of every trade transaction, block hash checked) and `accounts` (code kind of every holder at the synced block). Both are additive, so the schema stays version 1.
+- **`src/metrics/flow.ts`:** volume windows, traders (senders and wallets by token flow), volatility, markouts, holders and holder facts, as pure functions over the database.
+- **`src/crosscheck/geckoterminal.ts`:** a validated, fail-soft adapter. The CLI stores one snapshot after each sync. Metrics show it side by side; it never changes a number or the status (D-018).
+- **Concurrency:** batched reads (timestamps, senders, code) run concurrently while the adapter keeps them spaced. A full sync from empty takes about 8 minutes.
+

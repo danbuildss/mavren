@@ -11,6 +11,7 @@ export const READ_METHODS = [
   'getBlock',
   'getCode',
   'readContract',
+  'getTransaction',
   'getTransactionReceipt',
   'getLogs',
 ] as const;
