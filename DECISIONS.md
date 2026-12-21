@@ -1,0 +1,107 @@
+# DECISIONS
+
+The project's commitment register. **Only entries marked APPROVED (or VERIFIED) commit the project.** `Notes.MD` is never an approval.
+
+Statuses: **OPEN** (unresolved) · **PROPOSED** (recommendation awaiting approval) · **APPROVED** (explicitly approved by the founder) · **VERIFIED** (approved and backed by evidence) · **SUPERSEDED** (replaced, with a link to the replacement).
+
+IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
+
+## Index
+
+| ID | Title | Status |
+|---|---|---|
+| D-001 | Project name "Mavren" (working name) | APPROVED |
+| D-002 | Phase 1 is strictly read-only | APPROVED |
+| D-003 | Repository operating system and workflow | APPROVED |
+| D-004 | First research market: KELD on Base | APPROVED |
+| D-005 | Core stack: TypeScript + viem + Vitest | PROPOSED |
+| D-006 | Storage: SQLite first, Postgres later, no Supabase in v0.1 | PROPOSED |
+| D-007 | Notes.MD in a public repository | OPEN |
+| D-008 | Where Mavren may ever make markets for KELD | OPEN |
+| D-009 | Bankr wallet integration deferred to after v0.1 | PROPOSED |
+| D-010 | LLM narrative off by default; numbers never from the LLM | PROPOSED |
+| D-011 | No capital, funded wallet or new pool before simulation evidence | PROPOSED |
+| D-012 | Creator-fee attribution method | PROPOSED |
+| D-013 | Vendor V5 ABIs; port tick math with Uniswap test vectors | PROPOSED |
+| D-014 | RPC behind an adapter; Alchemy preferred, not required | PROPOSED |
+
+---
+
+### D-001 — Project name "Mavren" (working name)
+- **Date:** 2026-12-21 · **Status:** APPROVED
+- **Context:** The founder's instructions and repository use the name Mavren.
+- **Decision:** Use "Mavren" as the working name.
+- **Evidence:** Founder operating instructions, 2026-12-21.
+- **Consequences:** Trademark, domain and X handle availability are **not checked**. Revisit before any public launch.
+
+### D-002 — Phase 1 is strictly read-only
+- **Date:** 2026-12-21 · **Status:** APPROVED
+- **Context:** Founder instructions §11 and the brief's security requirements.
+- **Decision:** No signing, submitting, swapping, claiming, transferring, approving or liquidity changes. No private keys. Future execution interfaces are disabled by default and need a separately approved scope.
+- **Consequences:** See `SECURITY.md`.
+
+### D-003 — Repository operating system and workflow
+- **Date:** 2026-12-21 · **Status:** APPROVED
+- **Decision:** Use the Markdown operating system and the READ → … → STOP cycle in the founder's instructions.
+- **Consequences:** See `CLAUDE.md` and `WORKFLOW.md`.
+
+### D-004 — First research market: KELD on Base
+- **Date:** 2026-12-21 · **Status:** APPROVED
+- **Decision:** Keldrin ($KELD), `0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC`, Base 8453, stated to be Clanker V5.
+- **Consequences:** The founder states that this is a Clanker V5 token; M1 verifies it onchain. If it is not V5, this decision needs review.
+
+### D-005 — Core stack: TypeScript + viem + Vitest
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Options:** TypeScript/viem (brief) · TypeScript/ethers · Python/web3.py.
+- **Evidence:** The Clanker SDK is TypeScript with viem as a peer dependency (v5.1.1), and its V5 ABIs can be reused. viem 2.58.x and Vitest 5.1.x are current on npm (checked 2026-12-21).
+- **Recommendation:** TypeScript on Node 22 LTS, viem, zod, Vitest. Minimal other dependencies.
+
+### D-006 — Storage: SQLite first, Postgres later, no Supabase in v0.1
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Context:** The brief says SQLite plus optional Postgres. A later message suggested Supabase.
+- **Recommendation:** SQLite for v0.1, so anyone can fork and run it with zero infrastructure. Keep SQL portable so Postgres (which Supabase is) can be added when there is a persistent deployment. Supabase adds an account, a cost path and a hosted dependency without a v0.1 need.
+
+### D-007 — Notes.MD in a public repository
+- **Date:** 2026-12-21 · **Status:** OPEN
+- **Context:** `danbuildss/mavren` is **public**. The workflow needs agents to read `Notes.MD` from the repository. The founder's rules also say to keep founder-private notes out of anything published.
+- **Options:**
+  1. Make the repository private until v1.0. Notes.MD stays in git.
+  2. Keep the repository public and Notes.MD in git. Write only things you're happy to publish.
+  3. Keep the repository public; add Notes.MD to `.gitignore` and keep it somewhere private. Agents can then only read it when you provide it.
+- **Recommendation:** Option 1. It keeps the workflow intact and loses nothing; we can open-source the code when it is ready.
+- **Needed from founder:** a choice, **before the first push**.
+
+### D-008 — Where Mavren may ever make markets for KELD
+- **Date:** 2026-12-21 · **Status:** OPEN
+- **Context:** Clanker V5's hook blocks every liquidity add and removal on KELD's launch pool (`docs/research/2026-12-21-protocol-research.md` §4).
+- **Options:** (A) a separate pool on another venue · (B) inventory trading through the taxed pool · (C) intelligence only for KELD; liquidity engine built for venues where LP is possible.
+- **Evidence and risks:** A fragments liquidity, competes with creator tax income and needs capital and a new pool. B pays 1% per trade, partly back to the creator, which resembles wash trading and may be refused by Bankr.
+- **Recommendation:** C for v0.x. Use the v0.2 simulator to quantify A. Treat B as out of scope unless a legal review says otherwise.
+
+### D-009 — Bankr wallet integration deferred to after v0.1
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Evidence:** Read-only Bankr keys can call `/wallet/me` and `/wallet/portfolio` (Bankr skill docs, 2026-12-20). Everything v0.1 needs (balances, escrow `owed`) is readable directly onchain.
+- **Recommendation:** Define the wallet-adapter interface in v0.1. Implement the Bankr read-only adapter after v0.1, using a read-only key with an IP allowlist.
+
+### D-010 — LLM narrative off by default; numbers never from the LLM
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Evidence:** Bankr LLM gateway credits start at $0 and need prepaid top-ups.
+- **Recommendation:** v0.1 reports are fully deterministic. A later optional narrative layer receives the locked JSON and may only explain it. A post-check rejects any narrative that contains a number not present in the JSON. Spending on credits needs approval.
+
+### D-011 — No capital, funded wallet or new pool before simulation evidence
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Context:** Bankr suggested committing $300–$500. A later message suggested giving Mavren its own wallet from day one.
+- **Recommendation:** No funds, no signing wallet and no new pool until v0.2 simulations show a positive expected result after tax, gas and impermanent loss, and the founder approves an execution scope. A **watch-only** address list in config is fine.
+
+### D-012 — Creator-fee attribution method
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Recommendation:** Per-token accrual = sum of hook `CreatorTaxCredited` events for KELD's poolId per recipient and currency (exact). Claims pay a multi-token balance, so attribute each `Claimed` amount to tokens **pro rata to their unclaimed accruals at the claim block**. Document this as methodology v1, show both the raw and attributed figures, and verify that totals reconcile with the escrow `owed` balance.
+
+### D-013 — Vendor V5 ABIs; port tick math with Uniswap test vectors
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Recommendation:** Copy only the needed ABIs from `clanker-sdk` (MIT, with attribution and the source version recorded). Implement tick and sqrt-price math in bigint and test it against vectors from Uniswap's own test suite.
+
+### D-014 — RPC behind an adapter; Alchemy preferred, not required
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Context:** Alchemy's free-tier log-range limits are **not verified** (docs blocked from this session).
+- **Recommendation:** Any JSON-RPC URL, set in an environment variable. Adaptive `eth_getLogs` paging. Alchemy free tier for development; record its real limits in M2. Spending needs approval.

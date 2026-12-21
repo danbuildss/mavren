@@ -1,0 +1,32 @@
+# TASKS
+
+> Only tasks inside an approved milestone may be worked on.
+
+## Now — M0 Operating system and research (in progress)
+
+- [x] Inspect repository: empty, no commits, public, default branch `main` (2026-12-21)
+- [x] Research Clanker V5, Uniswap V4 and Bankr from official sources → `docs/research/2026-12-21-protocol-research.md`
+- [x] Review Bankr's and Jackie's recommendations → `docs/research/2026-12-21-input-review.md`
+- [x] Create the Markdown operating system
+- [ ] **Founder:** review the documents
+- [ ] **Founder:** decide D-007 (Notes.MD in a public repo) before the first push
+- [ ] **Founder:** approve the push of this branch
+- [ ] **Founder:** approve or amend PROPOSED decisions D-005, D-006 and D-009 to D-014
+- [ ] **Founder:** approve M1 as the first engineering task
+
+## Next — M1 (awaiting approval)
+
+- [ ] Allow a Base RPC host in the build environment
+- [ ] Scaffold TypeScript project (only what M1 needs)
+- [ ] Vendor V5 ABIs (factory, hook, escrow) and record source version
+- [ ] Implement `mavren verify` and the market passport
+- [ ] Record fixtures and unit tests; one live run → `BACKEND_PROOF.md`
+
+## Later
+
+See `PLAN.md` (M2–M8).
+
+## Open questions for the founder
+
+1. Do you have access to the Keldrin codebase? It may contain reusable indexer or provenance code. I won't change it, only read it.
+2. Which wallet addresses receive KELD creator rewards? M1 will read them onchain; tell me if you expect something different.
