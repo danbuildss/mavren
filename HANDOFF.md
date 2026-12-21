@@ -23,6 +23,10 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 
 **Then:** the founder shared Bankr's research. Its key onchain claims were re-checked and mostly confirmed (launch block, PoolKey, the tax quirk in `Swap`). Swap and holder totals were not reproduced (no history-capable RPC here). The plan was updated, and D-015 (no automated fee claims) added. See `docs/research/2026-12-21-bankr-research-review.md`.
 
+**M1 built (2026-12-21, after founder approval):** `mavren verify` builds a market passport. 12 checks pass for KELD. 53 offline tests pass plus 1 live test. Methodology in `docs/methodology/market-passport.md`; evidence in `BACKEND_PROOF.md`. Delivered as a pull request; **stop and wait for review before M2.**
+
+**Practical notes:** run live commands with `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt` in this cloud session (Node's fetch ignores the proxy otherwise). The public RPC allows about 5 requests per second; the chain adapter spaces calls 250 ms apart. Re-record the fixture with `node dist/cli/index.js verify --block 73300293 --record tests/fixtures/keld-base-73300293.json`.
+
 **Next agent should:** run the startup procedure, check `DECISIONS.md` for new approvals, and only then start M1. The RPC host is now allowed.
 
 **Watch out for:**

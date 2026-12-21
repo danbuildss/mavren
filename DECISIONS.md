@@ -14,7 +14,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-002 | Phase 1 is strictly read-only | APPROVED |
 | D-003 | Repository operating system and workflow | APPROVED |
 | D-004 | First research market: KELD on Base | VERIFIED |
-| D-005 | Core stack: TypeScript + viem + Vitest | PROPOSED |
+| D-005 | Core stack: TypeScript + viem + Vitest | APPROVED |
 | D-006 | Storage: SQLite first, Postgres later, no Supabase in v0.1 | PROPOSED |
 | D-007 | Notes.MD in a public repository | APPROVED |
 | D-008 | Where Mavren may ever make markets for KELD | OPEN |
@@ -22,8 +22,8 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-010 | LLM narrative off by default; numbers never from the LLM | PROPOSED |
 | D-011 | No capital, funded wallet or new pool before simulation evidence | PROPOSED |
 | D-012 | Creator-fee attribution method | PROPOSED |
-| D-013 | Vendor V5 ABIs; port tick math with Uniswap test vectors | PROPOSED |
-| D-014 | RPC behind an adapter; provider chosen by test in M2 | PROPOSED |
+| D-013 | Vendor V5 ABIs; port tick math with Uniswap test vectors | APPROVED |
+| D-014 | RPC behind an adapter; provider chosen by test in M2 | APPROVED |
 | D-015 | Mavren tracks fee claims but never claims in v0.x | PROPOSED |
 | D-016 | Open-source license: Apache-2.0 | APPROVED |
 
@@ -53,10 +53,11 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Evidence:** `isLaunchToken(KELD)` = true on the Base V5 factory at block 73300293 (`docs/evidence/2026-12-21-keld-config-spotcheck.md`).
 
 ### D-005 — Core stack: TypeScript + viem + Vitest
-- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Date:** 2026-12-21 · **Status:** APPROVED
 - **Options:** TypeScript/viem (brief) · TypeScript/ethers · Python/web3.py.
 - **Evidence:** The Clanker SDK is TypeScript with viem as a peer dependency (v5.1.1), and its V5 ABIs can be reused. viem 2.58.x and Vitest 5.1.x are current on npm (checked 2026-12-21).
 - **Recommendation:** TypeScript on Node 22 LTS, viem, zod, Vitest. Minimal other dependencies.
+- **Approved:** by the founder in chat on 2026-12-21, together with M1 ("Approve M1").
 
 ### D-006 — Storage: SQLite first, Postgres later, no Supabase in v0.1
 - **Date:** 2026-12-21 · **Status:** PROPOSED
@@ -101,13 +102,15 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Recommendation:** Per-token accrual = sum of hook `CreatorTaxCredited` events for KELD's poolId per recipient and currency (exact). Claims pay a multi-token balance, so attribute each `Claimed` amount to tokens **pro rata to their unclaimed accruals at the claim block**. Document this as methodology v1, show both the raw and attributed figures, and verify that totals reconcile with the escrow `owed` balance.
 
 ### D-013 — Vendor V5 ABIs; port tick math with Uniswap test vectors
-- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Date:** 2026-12-21 · **Status:** APPROVED
 - **Recommendation:** Copy only the needed ABIs from `clanker-sdk` (MIT, with attribution and the source version recorded). Implement tick and sqrt-price math in bigint and test it against vectors from Uniswap's own test suite.
+- **Approved:** by the founder in chat on 2026-12-21, together with M1.
 
 ### D-014 — RPC behind an adapter; Alchemy preferred, not required
-- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Date:** 2026-12-21 · **Status:** APPROVED
 - **Context:** The public Base RPC returns HTTP 429 for `eth_getLogs` even on a 10-block range (tested 2026-12-21). Bankr reports Alchemy's free tier allows only 10 blocks per `eth_getLogs` on Base (not re-checked) and that publicnode served 50,000-block ranges (not re-checked). See `docs/research/2026-12-21-bankr-research-review.md`.
 - **Recommendation:** Any JSON-RPC URL, set in an environment variable, with adaptive `eth_getLogs` paging. At the start of M2, test free providers (publicnode first) and measure the cost of a paid provider for the backfill and daily sync. Spending needs approval.
+- **Approved:** the adapter approach, by the founder in chat on 2026-12-21, together with M1. The provider choice itself is still made in M2.
 
 ### D-015 — Mavren tracks fee claims but never claims in v0.x
 - **Date:** 2026-12-21 · **Status:** PROPOSED

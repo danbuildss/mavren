@@ -24,7 +24,7 @@ Read-only. Each requirement must be backed by evidence in `BACKEND_PROOF.md`.
 
 | ID | Requirement |
 |---|---|
-| R1 | **Discovery and verification.** From a token address, find and verify the pool ID, currencies, hook, tax configuration, fee recipients and locked-liquidity status. Every field is read onchain and stamped with a block number. |
+| R1 | **Discovery and verification.** *(Built in M1: `mavren verify`.)* From a token address, find and verify the pool ID, currencies, hook, tax configuration, fee recipients and locked-liquidity status. Every field is read onchain and stamped with a block number. |
 | R2 | **Swap indexer.** Index every KELD trade from the launch block. Sync incrementally, survive restarts and handle reorgs. |
 | R3 | **Market metrics.** Price, depth and price impact (±2/5/10%), volume, trade count, unique traders and volatility. Each has a written, versioned method in `docs/methodology/`. |
 | R4 | **Holder distribution.** Balances from Transfer events, with protocol contracts (PoolManager, hook, escrow, burn, dividend contract) separated from ordinary holders. |
