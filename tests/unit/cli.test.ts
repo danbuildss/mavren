@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { main } from '../../src/cli/index.js';
 
 afterEach(() => vi.restoreAllMocks());
@@ -22,6 +25,21 @@ describe('cli', () => {
 
   it('rejects a non-numeric --block before touching the network', async () => {
     await expect(main(['verify', '--block', 'latest'])).rejects.toMatchObject({ code: 'USAGE' });
+  });
+
+  it('rejects options that belong to another command', async () => {
+    await expect(main(['sync', '--block', '1'])).rejects.toMatchObject({ code: 'USAGE' });
+    await expect(main(['stats', '--chunk', '10'])).rejects.toMatchObject({ code: 'USAGE' });
+  });
+
+  it('rejects a non-numeric --to or a zero --chunk before touching the network', async () => {
+    await expect(main(['sync', '--to', 'finalized'])).rejects.toMatchObject({ code: 'USAGE' });
+    await expect(main(['sync', '--chunk', '0'])).rejects.toMatchObject({ code: 'USAGE' });
+  });
+
+  it('stats on a database that has never synced explains what to do', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mavren-'));
+    await expect(main(['stats', '--db', join(dir, 'empty.sqlite')])).rejects.toMatchObject({ code: 'STORE_ERROR' });
   });
 
   it('rejects unknown options', async () => {

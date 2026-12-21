@@ -27,9 +27,20 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 
 **Practical notes:** run live commands with `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt` in this cloud session (Node's fetch ignores the proxy otherwise). The public RPC allows about 5 requests per second; the chain adapter spaces calls 250 ms apart. Re-record the fixture with `node dist/cli/index.js verify --block 73300293 --record tests/fixtures/keld-base-73300293.json`.
 
-**Next agent should:** run the startup procedure, check `DECISIONS.md` for new approvals, and only then start M1. The RPC host is now allowed.
+**M1 merged** (PR #3). **M2 built (2026-12-21, after founder approval of M2 and D-006):**
+- `mavren sync` downloads KELD's full history into `data/keld-base.sqlite`; `mavren stats` summarises and checks it offline.
+- All 9 checks pass at block 73500518. 1,403 swaps up to 73303570, the same as Bankr's count.
+- No liquidity changes since launch.
+- 77 offline tests and 2 live tests pass.
+- Provider test: `docs/research/2026-12-21-history-provider-test.md`. Method: `docs/methodology/trade-history.md`. Evidence: `docs/evidence/2026-12-21-m2-history.md`.
+- Delivered as a pull request. **Stop and wait for review before M3.**
+
+**M2 practical notes:** the `mavren` environment now also allows `base-rpc.publicnode.com`, `base.drpc.org` and `base.llamarpc.com` (the last is broken: HTTP 525). Never take the finalized block from publicnode: its servers disagree. The real-data fixture `tests/fixtures/keld-history-67823431-67825500.json` was exported from a live sync; regenerate it only from a verified sync, with balances read from the official RPC.
+
+**Next agent should:** run the startup procedure, check `DECISIONS.md`, and wait for the founder's review of M2. Recommended next milestone: M3 market metrics.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.
 - The PoolManager `Swap` event excludes the tax on buys and includes it on sells (confirmed). Join with the hook's `Trade` event.
-- The public Base RPC refuses `eth_getLogs`. Choose a history provider at the start of M2 (D-014).
+- The public Base RPC refuses `eth_getLogs`. History comes from publicnode (chosen by test in M2, D-014).
+- Holder counts include contracts (PoolManager, routers, escrow) until M3 separates them.

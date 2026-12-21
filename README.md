@@ -35,7 +35,7 @@ Verify a token's pool onchain, index its trades, calculate depth, volume, volati
 
 ## Installation
 
-Requires Node.js 22 or newer.
+Requires Node.js 22.5 or newer (for the built-in SQLite).
 
 ```bash
 git clone https://github.com/danbuildss/mavren.git
@@ -53,6 +53,20 @@ node dist/cli/index.js verify
 ```
 
 This reads KELD's market (`config/markets/keld-base.json`) through the public Base RPC and prints a passport with 12 checks. The full JSON goes to `data/passports/`. Options: `--block <n>` pins a block, `--market <file>` picks another market, `--json` prints JSON. To use your own RPC, set `MAVREN_RPC_URL` (see `config/example.env`). Mavren never needs a private key.
+
+Download KELD's full trade history into a local database (`data/keld-base.sqlite`), or update it:
+
+```bash
+node dist/cli/index.js sync
+```
+
+The first run takes about 3 minutes; later runs only fetch new blocks. It ends with a summary and 9 consistency checks. To see the summary again without the network, or for an earlier block:
+
+```bash
+node dist/cli/index.js stats --to 73303570
+```
+
+History comes from a free public provider (`MAVREN_HISTORY_RPC_URL`, default publicnode). The database is a cache of public data: delete it any time and sync again.
 
 Run the tests (offline):
 

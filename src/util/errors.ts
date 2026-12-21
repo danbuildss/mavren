@@ -5,7 +5,9 @@ export type MavrenErrorCode =
   | 'RPC_ERROR'
   | 'NOT_FOUND'
   | 'FIXTURE_MISSING'
-  | 'USAGE';
+  | 'USAGE'
+  | 'STORE_ERROR'
+  | 'SYNC_ERROR';
 
 /** An expected, explainable failure. Anything else is a bug. */
 export class MavrenError extends Error {

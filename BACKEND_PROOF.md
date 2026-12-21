@@ -28,4 +28,22 @@ Result:       PASS / FAIL / PARTIAL, with notes
   - KELD price matches a Python `fractions.Fraction` computation to all 16 digits shown.
   - Hook permission bits decoded with the bit positions in Uniswap v4-core `Hooks.sol`.
 - **Reproducible offline:** `npm test` replays the recorded chain responses in `tests/fixtures/keld-base-73300293.json` and checks every value above.
-- **Result:** PASS. Limitation: the passport proves the hook is *called* on every liquidity change; that it *reverts* them is still DOCUMENTED (Clanker docs) until M2 checks event history.
+- **Result:** PASS. Limitation: the passport proves the hook is *called* on every liquidity change. M2 closes this gap from event history: no liquidity change since launch.
+
+### Trade history (M2) — 2026-12-21
+- **Command:** `node dist/cli/index.js sync --db data/runA.sqlite --to 73303570`, then `node dist/cli/index.js sync` (extends to the latest finalized block)
+- **Environment:** Node 22.23.5, viem 2.58.14. Official RPC `mainnet.base.org`; history RPC `base-rpc.publicnode.com`.
+- **Blocks:** 67823431 (launch) to 73303570, then to 73500518 (finalized at run time)
+- **Output:** `Status: VERIFIED`, 9/9 checks at both blocks.
+  - To 73303570: 1,403 swaps (784 buys, 619 sells); volume 86.958726701417602375 ETH gross and 86.089139434403426847 ETH net; tax 0.869587267014175528 ETH. 2,083 transfers. One liquidity change, in the launch block. Digest `2144fb33…`.
+  - To 73500518: 1,428 swaps, 2,127 transfers. The update took 22 seconds.
+  - See [`docs/evidence/2026-12-21-m2-history.md`](docs/evidence/2026-12-21-m2-history.md) and the two JSON files next to it.
+- **Independent checks:**
+  - The swap count equals Bankr's independent figure (1,403 to block 73303570).
+  - Bankr's "about 86.52 ETH" volume is reproduced as the raw Swap-amount sum (86.5158 ETH).
+  - The same 12,000-block launch period, downloaded through dRPC, is identical to publicnode's.
+  - The top 10 balances equal `balanceOf` on the official RPC.
+  - Balances add up to `totalSupply`.
+  - The two hand-checked trades from the Bankr review are reproduced to the wei.
+- **Restart and determinism:** killing a sync mid-run and resuming it with another chunk size gives the same digest.
+- **Result:** PASS. Limitations: holder count includes contracts (M3); escrow totals are per recipient across all their tokens (M4).

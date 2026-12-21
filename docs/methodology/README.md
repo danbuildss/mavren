@@ -1,3 +1,8 @@
 # docs/methodology
 
-Empty until the milestone that needs it is approved. See PLAN.md.
+How each number Mavren reports is calculated. Every output records the methodology version it used.
+
+| Methodology | Version | Command | Milestone |
+|---|---|---|---|
+| [Market passport](market-passport.md) | `market-passport/1` | `mavren verify` | M1 |
+| [Trade history](trade-history.md) | `trade-history/1` | `mavren sync`, `mavren stats` | M2 |

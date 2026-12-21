@@ -31,16 +31,17 @@
 - [x] CI workflow (typecheck, tests, build)
 - [x] **Founder:** review and merge the M1 pull request
 
-## Now — M2 Trade and holder history (APPROVED 2026-12-21, in progress)
+## Now — M2 Trade and holder history (APPROVED 2026-12-21, built, awaiting review)
 
 - [x] **Founder:** approve M2 and D-006 (2026-12-21)
 - [x] Allow three free Base RPC hosts in the `mavren` environment: publicnode, dRPC, LlamaRPC (2026-12-21)
-- [ ] Step 1: test the free providers (block range per log query, rate limits, completeness) → `docs/research/`
-- [ ] Choose primary and backup provider; stop and ask the founder if none works
-- [ ] Step 2: SQLite store, resumable sync with reorg handling, `mavren sync` and `mavren stats`
-- [ ] Tax-aware trade records (gross and net); tax credits, claims, transfers, liquidity changes
-- [ ] Verify: Bankr's 1,403 swaps to block 73303570; cross-provider samples; restart test; identical re-runs
-- [ ] Tests, methodology, evidence, docs; pull request
+- [x] Step 1: test the free providers → `docs/research/2026-12-21-history-provider-test.md`
+- [x] Choose primary and backup provider: publicnode (primary), dRPC (cross-check); LlamaRPC unusable
+- [x] Step 2: SQLite store, resumable sync with reorg guard, `mavren sync` and `mavren stats`
+- [x] Tax-aware trade records (gross and net); tax credits, escrow credits and claims, transfers, liquidity changes
+- [x] Verify: Bankr's 1,403 swaps reproduced; dRPC and publicnode identical over the launch period; restart test; identical re-runs
+- [x] Tests, methodology (`docs/methodology/trade-history.md`), evidence (`docs/evidence/2026-12-21-m2-history.md`), docs
+- [ ] **Founder:** review and merge the M2 pull request
 
 ## Later
 

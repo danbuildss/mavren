@@ -12,6 +12,7 @@ export const READ_METHODS = [
   'getCode',
   'readContract',
   'getTransactionReceipt',
+  'getLogs',
 ] as const;
 
 export type ReadOnlyChain = Pick<PublicClient, (typeof READ_METHODS)[number]>;

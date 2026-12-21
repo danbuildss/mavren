@@ -26,4 +26,11 @@
 | 2026-12-21 | M1 | `npm run test:live` | **1/1 passed** (24 s) | Live against mainnet.base.org at block 73300293 and latest |
 | 2026-12-21 | M1 | `npm audit` | 0 vulnerabilities | — |
 
-Skipped in M1: restart and reorg tests (nothing stateful yet; they come with the M2 indexer). GitHub Actions CI is configured (`.github/workflows/ci.yml`) but has not run yet; it runs on the pull request.
+| 2026-12-21 | M2 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-21 | M2 | `npm test` | **77/77 passed** (9 files) | Adds 21 indexer tests: synthetic market (tax-aware joins, multi-swap transactions), idempotent re-sync, interrupted-and-resumed sync with different chunk sizes (identical digest), provider range limit (automatic halving), extending to a later block, refusing to go backwards, simulated reorganisation, one database per market; fail-closed on logs outside the range, logs not matching the filter, and conflicting block hashes; checks catching a missing Trade event, tax not matching credits, liquidity added after launch, a missing transfer, a wrong supply and a wrong swap direction; real KELD data (405 logs) reproducing the two hand-checked trades and the 1% tax. Plus 3 CLI tests |
+| 2026-12-21 | M2 | `npm run test:live` | **2/2 passed** (25 s) | Adds: a live download of blocks 67823431–67825500 from publicnode equals the recorded fixture (same digest) |
+| 2026-12-21 | M2 | Live restart test | Pass | Sync killed with SIGKILL mid-run (2,687 logs saved), resumed with `--chunk 20000`: digest `2144fb33…` equals the uninterrupted run |
+| 2026-12-21 | M2 | Live cross-provider test | Pass | Blocks 67823431–67835430 via dRPC (100-block chunks) and publicnode (50,000): identical digest `d846349b…` (1,005 swaps, 1,388 transfers) |
+| 2026-12-21 | M2 | `npm audit` | 0 vulnerabilities | No new dependencies (SQLite is built into Node) |
+
+M1 note: GitHub Actions CI passed on PR #3.

@@ -112,6 +112,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Context:** The public Base RPC returns HTTP 429 for `eth_getLogs` even on a 10-block range (tested 2026-12-21). Bankr reports Alchemy's free tier allows only 10 blocks per `eth_getLogs` on Base (not re-checked) and that publicnode served 50,000-block ranges (not re-checked). See `docs/research/2026-12-21-bankr-research-review.md`.
 - **Recommendation:** Any JSON-RPC URL, set in an environment variable, with adaptive `eth_getLogs` paging. At the start of M2, test free providers (publicnode first) and measure the cost of a paid provider for the backfill and daily sync. Spending needs approval.
 - **Approved:** the adapter approach, by the founder in chat on 2026-12-21, together with M1. The provider choice itself is still made in M2.
+- **Outcome of the M2 test (2026-12-21):** publicnode confirmed at 50,000 blocks per query and chosen as the default history provider (free, so no spending approval needed). dRPC (100 blocks, free) is the cross-check. The official RPC still decides the finalized block. See `docs/research/2026-12-21-history-provider-test.md`. No paid provider was evaluated, because none is needed at KELD's size.
 
 ### D-015 — Mavren tracks fee claims but never claims in v0.x
 - **Date:** 2026-12-21 · **Status:** PROPOSED
