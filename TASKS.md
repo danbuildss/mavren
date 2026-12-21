@@ -17,16 +17,19 @@
 - [x] **Founder:** decide D-007: keep public (2026-12-21)
 - [x] **Founder:** approve the push of this branch (2026-12-21)
 - [ ] **Founder:** approve or amend PROPOSED decisions D-005, D-006 and D-009 to D-015
-- [ ] **Founder:** approve M1 as the first engineering task (planned start: Monday 2026-12-28)
+- [x] **Founder:** approve M1 (2026-12-21)
 - [x] **Founder:** choose the open-source license → Apache-2.0 (D-016, 2026-12-21)
 
-## Next — M1 (awaiting approval)
+## Now — M1 Market passport (APPROVED 2026-12-21, in progress)
 
 - [x] Allow a Base RPC host in the build environment (personal `mavren` environment, 2026-12-21)
-- [ ] Scaffold TypeScript project (only what M1 needs)
-- [ ] Vendor V5 ABIs (factory, hook, escrow) and record source version
-- [ ] Implement `mavren verify` and the market passport
-- [ ] Record fixtures and unit tests; one live run → `BACKEND_PROOF.md`
+- [x] Scaffold TypeScript project (only what M1 needs)
+- [x] Vendor V5 ABIs (factory, hook) from clanker-sdk 5.1.1, with notice (`THIRD_PARTY_NOTICES.md`). The escrow ABI is deferred to M4, where it's used
+- [x] Implement `mavren verify` and the market passport
+- [x] Record fixtures and unit tests; live runs → `BACKEND_PROOF.md`
+- [x] Methodology → `docs/methodology/market-passport.md`
+- [x] CI workflow (typecheck, tests, build)
+- [ ] **Founder:** review and merge the M1 pull request
 
 ## Later
 

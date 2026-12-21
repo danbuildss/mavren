@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-> **Status: PROPOSAL (D-005, D-006, D-013, D-014).** No code exists yet. Nothing here is approved until the related decisions say APPROVED.
+> **Status:** D-005, D-013 and D-014 are APPROVED. M1 code exists for `config/`, `chain/`, `protocols/`, `discovery/` and `cli/`. The rest of this document is still a proposal (D-006 storage etc.).
 
 ## 1. Design rules
 
@@ -49,7 +49,7 @@ mavren/
 │   └── markets/keld-base.json token address, chain, labels (no secrets)
 ├── src/
 │   ├── config/                schema validation (zod) and loading
-│   ├── chain/                 RPC adapter, retries, log paging, block-hash checks
+│   ├── chain/                 read-only RPC adapter, request spacing, record/replay (M1); log paging, block-hash checks (M2)
 │   ├── protocols/
 │   │   ├── clanker-v5/        ABIs (vendored from clanker-sdk, MIT), reads, decoders
 │   │   └── uniswap-v4/        PoolKey/poolId, StateView reads, tick math

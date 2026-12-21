@@ -3,12 +3,13 @@
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
 - **Last updated:** 2026-12-21
-- **Phase:** M0 — operating system and research
-- **Version:** none (no code)
+- **Phase:** M1 — market passport (built, awaiting founder review)
+- **Version:** 0.0.1 (unreleased)
 
 ## What works
 
-Nothing executable exists yet. The repository contains documentation only.
+- **`mavren verify`** (M1): builds a market passport for KELD from chain data at a pinned or latest block. 12 checks, all passing on 2026-12-21. Offline tests replay recorded chain data. See `BACKEND_PROOF.md`.
+- Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
 

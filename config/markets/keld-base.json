@@ -1,0 +1,13 @@
+{
+  "id": "keld-base",
+  "name": "Keldrin",
+  "chainId": 8453,
+  "protocol": "clanker-v5",
+  "token": "0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC",
+  "contracts": {
+    "clankerFactory": "0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0",
+    "clankerHook": "0x5E320eA6278107968C119942E57d876c5F922AcC",
+    "uniswapPoolManager": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+    "uniswapStateView": "0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71"
+  }
+}

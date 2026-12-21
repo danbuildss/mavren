@@ -2,7 +2,7 @@
 
 **An open-source market-intelligence agent for onchain token markets.** Liquidity management may come later, once it has been proven.
 
-> **Status: early design. There is no working software yet.** See [`STATUS.md`](STATUS.md).
+> **Status: early development.** The first command, `mavren verify`, works. See [`STATUS.md`](STATUS.md).
 
 Mavren's first research market is Keldrin ($KELD), a Clanker V5 token on Base. The first version is **read-only**: it never signs transactions or moves funds.
 
@@ -35,7 +35,30 @@ Verify a token's pool onchain, index its trades, calculate depth, volume, volati
 
 ## Installation
 
-Not available yet. Installation steps will be added with the first runnable milestone.
+Requires Node.js 22 or newer.
+
+```bash
+git clone https://github.com/danbuildss/mavren.git
+cd mavren
+npm ci
+npm run build
+```
+
+## Usage
+
+Verify a market's pool configuration from chain data:
+
+```bash
+node dist/cli/index.js verify
+```
+
+This reads KELD's market (`config/markets/keld-base.json`) through the public Base RPC and prints a passport with 12 checks. The full JSON goes to `data/passports/`. Options: `--block <n>` pins a block, `--market <file>` picks another market, `--json` prints JSON. To use your own RPC, set `MAVREN_RPC_URL` (see `config/example.env`). Mavren never needs a private key.
+
+Run the tests (offline):
+
+```bash
+npm test
+```
 
 ## License
 
