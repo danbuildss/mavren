@@ -16,7 +16,7 @@
 - [ ] **Founder:** review the documents
 - [x] **Founder:** decide D-007: keep public (2026-12-21)
 - [x] **Founder:** approve the push of this branch (2026-12-21)
-- [ ] **Founder:** approve or amend PROPOSED decisions D-009 to D-012 and D-015 (D-005, D-013, D-014 approved with M1; D-006 with M2)
+- [ ] **Founder:** approve or amend PROPOSED decisions D-009 to D-011 (D-005, D-013, D-014 approved with M1; D-006 with M2; D-012 and D-015 with M4)
 - [x] **Founder:** approve M1 (2026-12-21)
 - [x] **Founder:** choose the open-source license → Apache-2.0 (D-016, 2026-12-21)
 
@@ -43,14 +43,24 @@
 - [x] Tests, methodology (`docs/methodology/trade-history.md`), evidence (`docs/evidence/2026-12-21-m2-history.md`), docs
 - [x] **Founder:** review and merge the M2 pull request
 
-## Now — M3 Market metrics (APPROVED 2026-12-21, in progress)
+## Done — M3 Market metrics (merged 2026-12-21, PRs #5 and #6)
 
 - [x] **Founder:** approve M3, dollar values via Chainlink (D-017) and GeckoTerminal cross-checks (D-018) (2026-12-21)
 - [x] Allow `docs.chain.link`, `reference-data-directory.vercel.app` and `api.geckoterminal.com` in the `mavren` environment (2026-12-21)
 - [x] Part A: Uniswap V4 swap math (tested against Uniswap's own test values), replay of every real KELD swap, price, depth, price impact, sell ceiling, ETH/USD from Chainlink; pull request
-- [ ] **Founder:** review and merge the M3 part A pull request
+- [x] **Founder:** review and merge the M3 part A pull request (PR #5)
 - [x] Part B: volume windows, unique traders, volatility, holder classification and concentration, toxic flow, holder anomalies, GeckoTerminal cross-check; pull request
-- [ ] **Founder:** review and merge the M3 part B pull request
+- [x] **Founder:** review and merge the M3 part B pull request (PR #6)
+
+## Now — M4 Creator fee accounting (APPROVED 2026-12-21, in progress)
+
+- [x] **Founder:** approve M4, D-012 (proportional claim attribution) and D-015 (no automatic claims) (2026-12-21)
+- [x] Escrow balance read at every sync; claim block timestamps
+- [x] `mavren fees`: earned (exact, windows, USD), claims, unclaimed, recipients, Clanker share; attribution per D-012
+- [x] Checks: creator credits in escrow, claims within balance, attribution sums, escrow balance equals onchain
+- [x] Tests, methodology (`docs/methodology/fee-accounting.md`), evidence, docs; pull request
+- [ ] **Founder:** review and merge the M4 pull request
+- [ ] **Founder (optional):** confirm whether the creator reward address `0x0AC6…9726` is yours
 
 ## Later
 

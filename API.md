@@ -10,7 +10,7 @@ Addresses and functions are **DOCUMENTED** (Clanker DOCS commit `6ce7191d` and c
 |---|---|---|
 | Clanker V5 Factory | `0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0` | `isLaunchToken`, `creatorRights`, `dividendOf`; events `Launched`, `LaunchTaxConfigured`, creator-rights events |
 | Clanker V5 Hook | `0x5E320eA6278107968C119942E57d876c5F922AcC` | `poolConfig`, `poolFeeSlots`, `effectiveFeeRates`, `feeEscrow`; events `Trade`, `*TaxCredited`, `FeeSlot*` |
-| Clanker FeeEscrow | `0x5dd237d1f716C65426CCd2FAe82B95109825FA61` | `owed`; events `Credited`, `Claimed` |
+| Clanker FeeEscrow | `0x5dd237d1f716C65426CCd2FAe82B95109825FA61` | `owed(recipient, currency)` at every sync (M4, VERIFIED against the ledger); events `Credited`, `Claimed` |
 | Uniswap V4 PoolManager | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | event `Swap` (signature VERIFIED in v4-core source) |
 | Uniswap V4 StateView | `0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71` | `getSlot0`, `getLiquidity` (M1; and every sync since M3, to check the pool model), `getTickInfo`, `getTickBitmap` |
 | KELD token | `0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC` | ERC-20 `totalSupply`, `balanceOf`, `decimals`; event `Transfer` |
@@ -23,7 +23,7 @@ Used by `mavren verify` since M1 (VERIFIED live at blocks 73300293 and 73493405)
 
 | Provider | Endpoint | Auth | Used for | Status |
 |---|---|---|---|---|
-| Official Base RPC | env `MAVREN_RPC_URL`, default `https://mainnet.base.org` | none (a custom URL may hold a key: secret) | contract reads, finalized block, checkpoint hashes, `balanceOf` checks | VERIFIED (M1, M2). `eth_getLogs` refused (429) |
+| Official Base RPC | env `MAVREN_RPC_URL`, default `https://mainnet.base.org` | none (a custom URL may hold a key: secret) | contract reads, finalized block, checkpoint hashes, `balanceOf` checks, escrow `owed` (M4) | VERIFIED (M1, M2). `eth_getLogs` refused (429) |
 | History RPC | env `MAVREN_HISTORY_RPC_URL`, default `https://base-rpc.publicnode.com` | none | `eth_getLogs`, block timestamps, trade transaction senders (M3) | VERIFIED 2026-12-21: 50,000 blocks per query; block tags inconsistent across its servers, so not used for them |
 | dRPC (cross-check) | `https://base.drpc.org` | none | independent history check | VERIFIED 2026-12-21: 100 blocks per query on the free plan |
 | Bankr Wallet API | `https://api.bankr.bot/wallet/me`, `/wallet/portfolio` | `X-API-Key`, **read-only key** | optional portfolio view (D-009) | DOCUMENTED (Bankr skill docs) |

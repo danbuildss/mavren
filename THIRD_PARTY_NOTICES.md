@@ -5,7 +5,7 @@ Mavren is licensed under the Apache License 2.0 (`LICENSE`). It includes materia
 ## clanker-sdk
 
 - Source: https://github.com/clanker-devco/clanker-sdk, version 5.1.1 (`src/abi/v5/`)
-- Used in: `src/protocols/clanker-v5/abis.ts` (contract ABI fragments)
+- Used in: `src/protocols/clanker-v5/abis.ts` (contract ABI fragments, including the FeeEscrow `owed` read added in M4)
 - License: MIT, as declared in the package's `package.json`. The repository has no separate LICENSE file; the author is listed as "Clanker Team".
 
 MIT License

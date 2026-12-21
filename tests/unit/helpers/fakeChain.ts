@@ -74,6 +74,8 @@ export function fakeOfficial(options: {
   reads?: Record<string, (blockNumber: bigint) => unknown>;
   /** Account code by address; '0x' (a plain account) if absent. */
   code?: Record<string, Hex>;
+  /** FeeEscrow `owed(recipient, currency)` by `recipient|currency` (checksummed); 0 if absent. */
+  owed?: Record<string, bigint>;
 }): ReadOnlyChain {
   return {
     getChainId: async () => 8453,
@@ -86,6 +88,10 @@ export function fakeOfficial(options: {
     getCode: (async ({ address }: { address: Address }) => options.code?.[getAddress(address)] ?? '0x') as never,
     readContract: (async ({ functionName, args, blockNumber }: { functionName: string; args?: [Address]; blockNumber: bigint }) => {
       if (functionName === 'balanceOf') return options.balances[getAddress(args![0])] ?? 0n;
+      if (functionName === 'owed') {
+        const [recipient, currency] = args as unknown as [Address, Address];
+        return options.owed?.[`${getAddress(recipient)}|${getAddress(currency)}`] ?? 0n;
+      }
       const read = options.reads?.[functionName];
       if (read) return read(blockNumber);
       if (functionName === 'getSlot0') return [2n ** 96n, 0, 0, 0];

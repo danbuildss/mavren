@@ -4,6 +4,7 @@ import { balanceOfAbi } from '../protocols/uniswap-v4/abis.js';
 import { getMeta, setMeta, transaction, type Db } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
 import { classifyHolders, fetchTradeSenders } from './enrich.js';
+import { clankerV5FeeEscrowAbi } from '../protocols/clanker-v5/abis.js';
 import { runOnlineChecks } from './onlineChecks.js';
 import { baseStreams, escrowStreams, planToJson, type IndexPlan, type StreamDef } from './plan.js';
 import { rebuildTrades } from './trades.js';
@@ -113,6 +114,7 @@ export async function sync(options: SyncOptions): Promise<SyncResult> {
   const holderCheck = await checkTopHolders(db, options.official, plan.token, target.number, options.holderSpotChecks ?? 10);
   setMeta(db, 'holder_check', JSON.stringify(holderCheck));
   setMeta(db, 'online_checks', JSON.stringify(await runOnlineChecks(db, options.official, plan, target.number)));
+  setMeta(db, 'escrow_owed', JSON.stringify(await readEscrowOwed(db, options.official, plan, target.number)));
 
   return { syncedTo: target.number, newLogs, streams: countStreams(db), rolledBackTo, interrupted: false, holderCheck };
 }
@@ -281,7 +283,7 @@ async function fetchBlockTimestamps(db: Db, chain: ReadOnlyChain, target: { numb
   const missing = db
     .prepare(
       `SELECT DISTINCT l.block_number AS b, l.block_hash AS h FROM logs l LEFT JOIN blocks k ON k.block_number = l.block_number
-       WHERE k.block_number IS NULL AND l.block_number <= ? AND l.stream IN ('pm:Swap', 'token:Transfer', 'pm:ModifyLiquidity')
+       WHERE k.block_number IS NULL AND l.block_number <= ? AND (l.stream IN ('pm:Swap', 'token:Transfer', 'pm:ModifyLiquidity') OR l.stream LIKE 'escrow:%')
        ORDER BY l.block_number`,
     )
     .all(Number(target.number)) as { b: number; h: string }[];
@@ -307,6 +309,30 @@ async function fetchBlockTimestamps(db: Db, chain: ReadOnlyChain, target: { numb
     if (block.hash !== target.hash) throw new MavrenError('SYNC_ERROR', `history provider has a different block ${t} (hash ${block.hash}, expected ${target.hash})`);
     insert.run(t, target.hash, Number(block.timestamp));
   }
+}
+
+/**
+ * The fee escrow's claimable balance (`owed`) at the target, for every creator-tax recipient and every currency
+ * seen in its escrow events (always including the pool's quote currency). M4 reconciles its ledger against it.
+ */
+export interface EscrowOwed {
+  block: string;
+  balances: { recipient: string; currency: string; owed: string }[];
+}
+
+async function readEscrowOwed(db: Db, official: ReadOnlyChain, plan: IndexPlan, target: bigint): Promise<EscrowOwed> {
+  const balances: EscrowOwed['balances'] = [];
+  for (const recipient of creatorRecipients(db)) {
+    const seen = db
+      .prepare("SELECT DISTINCT json_extract(args, '$.currency') AS c FROM logs WHERE stream IN (?, ?)")
+      .all(`escrow:Credited:${recipient}`, `escrow:Claimed:${recipient}`) as { c: string }[];
+    const currencies = [...new Set([plan.quoteCurrency, ...seen.map((x) => getAddress(x.c))])].sort();
+    for (const currency of currencies) {
+      const owed = (await official.readContract({ address: plan.feeEscrow, abi: clankerV5FeeEscrowAbi, functionName: 'owed', args: [recipient, currency as Address], blockNumber: target })) as bigint;
+      balances.push({ recipient, currency, owed: owed.toString() });
+    }
+  }
+  return { block: target.toString(), balances };
 }
 
 function creatorRecipients(db: Db): Address[] {

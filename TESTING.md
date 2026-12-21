@@ -45,5 +45,10 @@
 | 2026-12-21 | M3b | Full sync from an empty database | VERIFIED in 8 min 12 s | GeckoTerminal answered 429 on that run; recorded, sync continued |
 | 2026-12-21 | M3b | `mavren metrics` | VERIFIED, 11/11 | Block 73519834 |
 | 2026-12-21 | M3b | `npm audit` | 0 vulnerabilities | No new dependencies |
+| 2026-12-21 | M4 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-21 | M4 | `npm test` | **130/130 passed** (13 files) | Adds 8 tests: on real KELD history, earned equals the escrow credits and the onchain balance; a 1-wei balance mismatch fails; a missing escrow credit fails; historical reports skip the onchain comparison; on synthetic claims, the pro-rata split (D-012) with another token, a 100% split, a claim above the balance failing, and other currencies kept apart |
+| 2026-12-21 | M4 | `npm run test:live` | **4/4 passed** | New: escrow `owed` equals the ledger at the fixture end, one block before the real claim (0.392064961492953879 ETH) and at the claim block (0) |
+| 2026-12-21 | M4 | `mavren fees` | VERIFIED, 5/5 | Block 73523703 |
+| 2026-12-21 | M4 | `npm audit` | 0 vulnerabilities | No new dependencies |
 
 M1 note: GitHub Actions CI passed on PR #3.

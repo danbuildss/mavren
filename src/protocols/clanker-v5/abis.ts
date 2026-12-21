@@ -548,3 +548,17 @@ export const clankerV5FeeEscrowEventsAbi = [
     { name: 'amount', type: 'uint256', indexed: false, internalType: 'uint256' },
   ], anonymous: false },
 ] as const;
+
+/** FeeEscrow read used by M4 (clanker-sdk 5.1.1, `dist/v5`, FeeEscrow ABI: function `owed`). */
+export const clankerV5FeeEscrowAbi = [
+  {
+    type: 'function',
+    name: 'owed',
+    inputs: [
+      { name: 'recipient', type: 'address', internalType: 'address' },
+      { name: 'currency', type: 'address', internalType: 'address' },
+    ],
+    outputs: [{ name: 'claimableAmount', type: 'uint256', internalType: 'uint256' }],
+    stateMutability: 'view',
+  },
+] as const;

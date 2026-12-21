@@ -136,3 +136,10 @@ What each capability needs, and whether that need is confirmed today.
 - **`src/crosscheck/geckoterminal.ts`:** a validated, fail-soft adapter. The CLI stores one snapshot after each sync. Metrics show it side by side; it never changes a number or the status (D-018).
 - **Concurrency:** batched reads (timestamps, senders, code) run concurrently while the adapter keeps them spaced. A full sync from empty takes about 8 minutes.
 
+## M4 as built: creator fee accounting
+
+- **`src/fees/accounting.ts`:** a pure ledger over stored events. It covers earned (hook credits), escrow credits matched by transaction, claims split per D-012, and the unclaimed balance. Used by `mavren fees`.
+- **Escrow read:** at every sync, `owed(recipient, currency)` is read from the official RPC at the target block and stored in meta `escrow_owed`; the report must equal it to the wei. Its ABI fragment comes from clanker-sdk 5.1.1.
+- **Timestamps:** `sync` now also stores block timestamps for escrow events, so claims have dates and dollar values.
+- **Read-only:** no claim path exists in the code (D-015). Claiming stays a manual action for the recipient.
+
