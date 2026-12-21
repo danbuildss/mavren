@@ -3,12 +3,13 @@
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
 - **Last updated:** 2026-12-21
-- **Phase:** M1 — market passport (built, awaiting founder review)
+- **Phase:** M2 — trade history (built, awaiting founder review). M1 merged (PR #3).
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
 
 - **`mavren verify`** (M1): builds a market passport for KELD from chain data at a pinned or latest block. 12 checks, all passing on 2026-12-21. Offline tests replay recorded chain data. See `BACKEND_PROOF.md`.
+- **`mavren sync` / `mavren stats`** (M2): download KELD's full history since launch into a local SQLite database, update it incrementally, and check it. The history includes swaps (tax-aware), hook tax credits, liquidity changes, transfers and fee-escrow credits and claims. 9 checks, all passing at block 73500518 on 2026-12-21. A full backfill takes about 3 minutes; an update takes about 20 seconds. See `BACKEND_PROOF.md`.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
@@ -17,16 +18,24 @@
 - Clanker V5 contract addresses on Base agree between the official docs and the official SDK (`docs/research/2026-12-21-protocol-research.md`).
 - Clanker V5 launch liquidity is locked by design (official docs).
 - **KELD onchain configuration (spot-check at Base block 73300293, `docs/evidence/2026-12-21-keld-config-spotcheck.md`):** it is a Clanker V5 launch token with poolId `0x4698741c…baac97`, paired with native ETH, 1% buy and 1% sell tax (0.5% to Clanker, 0.5% to one creator reward slot), no dividends, burn or integrator, 1B supply, launched 2026-12-08 18:37:41 UTC. This was a one-off research script, not tested project code.
+- **KELD history (M2, `docs/evidence/2026-12-21-m2-history.md`):**
+  - Swaps: 1,403 up to block 73303570, the same as Bankr's count. 1,428 up to 73500518.
+  - Volume to 73303570: 86.9587 ETH gross and 86.0891 ETH net of tax. Bankr's "about 86.52 ETH" is explained as raw Swap amounts (86.5158 ETH).
+  - Tax: every trade pays 1% of gross, split equally between Clanker and the creator recipient.
+  - **Liquidity:** no liquidity has been added or removed since the launch block (proven from full event history).
+  - Balances: holder balances rebuilt from all transfers add up exactly to the 1B supply, and the top 10 match `balanceOf`.
+  - The launch period was downloaded independently through two providers, and the results are identical.
+- **History provider:** publicnode (free) chosen by test; dRPC as cross-check (`docs/research/2026-12-21-history-provider-test.md`).
 - **Also confirmed 2026-12-21 (re-checking Bankr's research):** launch block 67823431; PoolKey (ETH, KELD, fee 0, tickSpacing 200, Clanker hook) hashes to the pool ID; the PoolManager `Swap` event excludes the tax on buys and includes it on sells; the public Base RPC refuses history (`getLogs`) queries.
 
 ## What is NOT verified
 
-- KELD market data: holders, price history, volume, depth. Bankr reported 1,403 swaps and 65 holders; we have not reproduced these yet.
-- Locked-liquidity event evidence.
-- Alchemy limits and costs, and which history provider to use (D-014).
+- **Holder count:** 66 addresses held KELD at block 73303570. That count includes contracts such as the PoolManager. Bankr reported 65 at an unstated block and with an unstated definition; the difference has not been investigated. M3 separates protocol contracts from real holders.
+- **Depth, price impact, volatility, unique traders:** not built (M3).
+- **Alchemy limits:** not checked; not needed now.
 
 ## Blockers
 
 1. ~~Base RPC blocked.~~ Resolved: a personal `mavren` cloud environment now allows `mainnet.base.org`, `base.blockscout.com` and the Bankr, Uniswap and Clanker docs.
 2. ~~D-007~~ Decided: public repo, Notes.MD in git. Branch pushed 2026-12-21.
-3. Founder approval is needed for M1.
+3. Founder review of the M2 pull request.

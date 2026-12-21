@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-> **Status:** D-005, D-013 and D-014 are APPROVED. M1 code exists for `config/`, `chain/`, `protocols/`, `discovery/` and `cli/`. The rest of this document is still a proposal (D-006 storage etc.).
+> **Status:** D-005, D-006, D-013 and D-014 are APPROVED. Code exists for `config/`, `chain/`, `protocols/`, `discovery/` and `cli/` (M1), and `indexer/` and `store/` (M2). The rest of this document is still a proposal.
 
 ## 1. Design rules
 
@@ -49,13 +49,13 @@ mavren/
 │   └── markets/keld-base.json token address, chain, labels (no secrets)
 ├── src/
 │   ├── config/                schema validation (zod) and loading
-│   ├── chain/                 read-only RPC adapter, request spacing, record/replay (M1); log paging, block-hash checks (M2)
+│   ├── chain/                 read-only RPC adapter (adds getLogs in M2), request spacing, record/replay
 │   ├── protocols/
 │   │   ├── clanker-v5/        ABIs (vendored from clanker-sdk, MIT), reads, decoders
 │   │   └── uniswap-v4/        PoolKey/poolId, StateView reads, tick math
 │   ├── discovery/             token → pool verification ("market passport")
-│   ├── indexer/               incremental sync, reorg handling
-│   ├── store/                 SQLite schema, migrations, queries
+│   ├── indexer/               streams, resumable chunked sync, reorg guard, tax-aware trades, stats and checks (M2)
+│   ├── store/                 SQLite (node:sqlite) schema and helpers (M2)
 │   ├── metrics/               pure functions
 │   ├── accounting/            pure functions
 │   ├── simulation/            (v0.2)
@@ -81,7 +81,7 @@ Directories are created only when the milestone that needs them is approved. The
 | V5 ABIs | Vendor the needed ABIs from `clanker-sdk` (MIT, compatible with Mavren's Apache-2.0), keeping its license notice | The full SDK pulls in deploy and CLI dependencies we don't need | Depend on `clanker-sdk` |
 | Tick math | Small bigint port of Uniswap TickMath/SqrtPriceMath, tested against Uniswap's own test vectors | Exact integer math, no JSBI, few dependencies | `@uniswap/v4-sdk` |
 | Validation | zod | Config and API response validation | — |
-| Storage | SQLite (`better-sqlite3`, or `node:sqlite` once stable) | Self-hostable, zero ops, reproducible | Postgres later (D-006) |
+| Storage | SQLite via Node's built-in `node:sqlite` (no dependency) | Self-hostable, zero ops, reproducible | Postgres later (D-006) |
 | Tests | Vitest | Founder brief | — |
 | RPC | Any JSON-RPC behind an adapter; Alchemy preferred | Needs `eth_getLogs` over long ranges | Public Base RPC for development |
 | Scheduling | GitHub Actions cron *or* a small always-on host | See `AUTOMATION.md` | — |
@@ -107,3 +107,11 @@ What each capability needs, and whether that need is confirmed today.
 | LLM narrative | Bankr LLM gateway | Bankr skill docs | **No** | Paid credits; deferred (D-010) |
 | Telegram alerts | Bot API `sendMessage` | Not yet researched | **No** | Bot token; M6 |
 | Liquidity provision in KELD pool | — | **Impossible by design** | — | D-008 |
+
+## M2 as built: history indexer
+
+- **Two providers, two jobs.** The official RPC (`MAVREN_RPC_URL`) decides the target block (latest *finalized*), supplies checkpoint hashes and answers `balanceOf` spot checks. The history RPC (`MAVREN_HISTORY_RPC_URL`, publicnode by default) serves only `eth_getLogs`. The history provider's block tags are never trusted (`docs/research/2026-12-21-history-provider-test.md`).
+- **Fail closed at every step.** The sync runs only on a VERIFIED passport. Every log is validated: block range, contract, filter, strict decoding. Logs in one block must share one hash. Any surprise stops the sync.
+- **Atomic progress.** Each chunk's logs and its stream cursor are written in one SQLite transaction, so a crash resumes cleanly. Derived tables (`trades`) are rebuilt from logs on every sync, so they are deterministic.
+- **Schema** (`src/store/db.ts`, version 1): `meta`, `cursors`, `checkpoints`, `logs` (raw log plus decoded args, bigints as decimal text) and `trades`.
+- Method and checks: `docs/methodology/trade-history.md`.

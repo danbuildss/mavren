@@ -16,11 +16,11 @@
 - [ ] **Founder:** review the documents
 - [x] **Founder:** decide D-007: keep public (2026-12-21)
 - [x] **Founder:** approve the push of this branch (2026-12-21)
-- [ ] **Founder:** approve or amend PROPOSED decisions D-005, D-006 and D-009 to D-015
+- [ ] **Founder:** approve or amend PROPOSED decisions D-009 to D-012 and D-015 (D-005, D-013, D-014 approved with M1; D-006 with M2)
 - [x] **Founder:** approve M1 (2026-12-21)
 - [x] **Founder:** choose the open-source license → Apache-2.0 (D-016, 2026-12-21)
 
-## Now — M1 Market passport (APPROVED 2026-12-21, in progress)
+## Done — M1 Market passport (merged 2026-12-21, PR #3)
 
 - [x] Allow a Base RPC host in the build environment (personal `mavren` environment, 2026-12-21)
 - [x] Scaffold TypeScript project (only what M1 needs)
@@ -29,7 +29,19 @@
 - [x] Record fixtures and unit tests; live runs → `BACKEND_PROOF.md`
 - [x] Methodology → `docs/methodology/market-passport.md`
 - [x] CI workflow (typecheck, tests, build)
-- [ ] **Founder:** review and merge the M1 pull request
+- [x] **Founder:** review and merge the M1 pull request
+
+## Now — M2 Trade and holder history (APPROVED 2026-12-21, built, awaiting review)
+
+- [x] **Founder:** approve M2 and D-006 (2026-12-21)
+- [x] Allow three free Base RPC hosts in the `mavren` environment: publicnode, dRPC, LlamaRPC (2026-12-21)
+- [x] Step 1: test the free providers → `docs/research/2026-12-21-history-provider-test.md`
+- [x] Choose primary and backup provider: publicnode (primary), dRPC (cross-check); LlamaRPC unusable
+- [x] Step 2: SQLite store, resumable sync with reorg guard, `mavren sync` and `mavren stats`
+- [x] Tax-aware trade records (gross and net); tax credits, escrow credits and claims, transfers, liquidity changes
+- [x] Verify: Bankr's 1,403 swaps reproduced; dRPC and publicnode identical over the launch period; restart test; identical re-runs
+- [x] Tests, methodology (`docs/methodology/trade-history.md`), evidence (`docs/evidence/2026-12-21-m2-history.md`), docs
+- [ ] **Founder:** review and merge the M2 pull request
 
 ## Later
 

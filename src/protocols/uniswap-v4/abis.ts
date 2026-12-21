@@ -17,3 +17,17 @@ export const erc20ReadAbi = parseAbi([
   'function decimals() view returns (uint8)',
   'function totalSupply() view returns (uint256)',
 ]);
+
+/** Written from v4-core `src/interfaces/IPoolManager.sol`. Amounts are from the swapper's side: negative = paid in. */
+export const swapEvent = parseAbiItem(
+  'event Swap(bytes32 indexed id, address indexed sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)',
+);
+
+/** Written from v4-core `src/interfaces/IPoolManager.sol`. */
+export const modifyLiquidityEvent = parseAbiItem(
+  'event ModifyLiquidity(bytes32 indexed id, address indexed sender, int24 tickLower, int24 tickUpper, int256 liquidityDelta, bytes32 salt)',
+);
+
+/** ERC-20 (EIP-20). */
+export const transferEvent = parseAbiItem('event Transfer(address indexed from, address indexed to, uint256 value)');
+export const balanceOfAbi = parseAbi(['function balanceOf(address account) view returns (uint256)']);

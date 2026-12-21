@@ -6,7 +6,7 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=22.5"
   },
   "bin": {
     "mavren": "dist/cli/index.js"

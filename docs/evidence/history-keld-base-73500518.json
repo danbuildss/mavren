@@ -1,0 +1,117 @@
+{
+  "methodology": "trade-history/1",
+  "status": "VERIFIED",
+  "market": {
+    "id": "keld-base",
+    "poolId": "0x4698741c069992ea96a34df45c73ad6b9e46741cb3b8d72bbb88575837baac97",
+    "token": "0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC"
+  },
+  "range": {
+    "fromBlock": "67823431",
+    "toBlock": "73500518",
+    "syncedBlock": "73500518",
+    "syncedBlockHash": "0x3343a2c067ec59975416f9015764ca4dacdc60dc0c5c441899c0e99216de7f62"
+  },
+  "swaps": {
+    "total": 1428,
+    "buys": 799,
+    "sells": 629,
+    "transactions": 1428
+  },
+  "volume": {
+    "gross": "88.507736820094738463",
+    "net": "87.622659451893791586",
+    "tax": "0.885077368200946877",
+    "buyGross": "45.422846786212761358",
+    "sellGross": "43.084890033881977105"
+  },
+  "credits": {
+    "protocol": "0.442538684100473175",
+    "creator": "0.442538684100473702",
+    "dividend": "0",
+    "integrator": "0",
+    "burnEvents": 0
+  },
+  "liquidityChanges": [
+    {
+      "block": "67823431",
+      "txHash": "0x6dfe0e4869ac24b778359eec829576125a1882ab9eb3c027d2169f16d1220a43",
+      "liquidityDelta": "52773175673615602515063"
+    }
+  ],
+  "transfers": 2127,
+  "holders": {
+    "withBalance": 70,
+    "balanceSum": "1000000000000000000000000000"
+  },
+  "escrow": [
+    {
+      "recipient": "0x0AC6f85C955c1658570e9d3d1CB3b3e72A1A9726",
+      "credited": {
+        "count": 1428,
+        "amount": "0.442538684100473702"
+      },
+      "claimed": {
+        "count": 1,
+        "amount": "0.392064961492953879"
+      }
+    }
+  ],
+  "digest": "559ed6ca183c0d4144276cca69f02e4ac212bc19f2bc32fc78ed8ada7defd2b8",
+  "checks": [
+    {
+      "id": "coverage",
+      "description": "Every stream is downloaded up to the report block",
+      "status": "pass",
+      "detail": "all streams cover block 73500518"
+    },
+    {
+      "id": "swaps-match-trade-events",
+      "description": "Every Swap in the pool has the hook's Trade event in the same transaction",
+      "status": "pass",
+      "detail": "1428 swaps, 1428 Trade events, 0 mismatched transaction(s)"
+    },
+    {
+      "id": "swap-direction-consistent",
+      "description": "Quote and token amounts have opposite signs and the quote currency matches the pool",
+      "status": "pass",
+      "detail": "0 problem(s)"
+    },
+    {
+      "id": "tax-matches-credits",
+      "description": "In every transaction, the tax on trades equals what the hook credits to recipients",
+      "status": "pass",
+      "detail": "0 transaction(s) differ"
+    },
+    {
+      "id": "liquidity-locked-history",
+      "description": "No liquidity was added to or removed from the pool after the launch block",
+      "status": "pass",
+      "detail": "1 liquidity change(s), all in launch block 67823431"
+    },
+    {
+      "id": "block-hashes-consistent",
+      "description": "All logs from the same block carry the same block hash",
+      "status": "pass",
+      "detail": "consistent"
+    },
+    {
+      "id": "no-negative-balances",
+      "description": "No holder balance computed from transfers is negative (a sign of missing transfers)",
+      "status": "pass",
+      "detail": "414 addresses"
+    },
+    {
+      "id": "balances-sum-to-supply",
+      "description": "Balances computed from every transfer add up to the onchain total supply",
+      "status": "pass",
+      "detail": "sum 1000000000000000000000000000, totalSupply 1000000000000000000000000000"
+    },
+    {
+      "id": "holders-match-chain",
+      "description": "The largest computed balances match balanceOf on the official RPC",
+      "status": "pass",
+      "detail": "10 checked at block 73500518, 0 mismatch(es)"
+    }
+  ]
+}

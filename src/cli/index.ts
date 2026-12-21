@@ -2,30 +2,54 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import type { Address } from 'viem';
 import { createReadOnlyChain, describeRpcUrl } from '../chain/readOnlyChain.js';
 import { recordingChain, saveFixture } from '../chain/recording.js';
 import { loadMarketConfig } from '../config/market.js';
 import { buildPassport } from '../discovery/passport.js';
 import { renderPassport } from '../discovery/render.js';
+import { planFromPassport } from '../indexer/plan.js';
+import { computeStats, renderStats } from '../indexer/stats.js';
+import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
+import { clankerV5HookAbi } from '../protocols/clanker-v5/abis.js';
+import { openDb } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
 import { toReportJson } from '../util/json.js';
 
 const DEFAULT_RPC = 'https://mainnet.base.org';
+/** Chosen by test in M2 (D-014): free, no key, 50,000 blocks per log query. See docs/research/2026-12-21-history-provider-test.md. */
+const DEFAULT_HISTORY_RPC = 'https://base-rpc.publicnode.com';
+const DEFAULT_MARKET = 'config/markets/keld-base.json';
 
 const USAGE = `Usage: mavren verify [options]
+       mavren sync [options]
+       mavren stats [options]
 
-Builds a market passport: reads the chain and proves a token's pool configuration.
+Commands:
+  verify   Read the chain and prove a token's pool configuration (market passport)
+  sync     Download the market's trade, tax and transfer history into a local database, or update it
+  stats    Summarise the local history and run consistency checks (offline)
 
-Options:
-  --market <file>   Market config (default: config/markets/keld-base.json)
+Common options:
+  --market <file>   Market config (default: ${DEFAULT_MARKET})
+  --json            Print JSON instead of the summary
+  -h, --help        Show this help
+
+verify options:
   --block <number>  Pin every read to this block (default: latest)
   --out <dir>       Where to write the passport JSON (default: data/passports)
   --record <file>   Also save every chain response as a replay fixture
-  --json            Print the passport JSON instead of the summary
-  -h, --help        Show this help
+
+sync and stats options:
+  --db <file>       Database file (default: data/<market id>.sqlite)
+  --to <number>     sync: stop at this block (default: latest finalized block)
+                    stats: report up to this block (default: last synced block)
+  --chunk <blocks>  sync: blocks per history request (default: ${DEFAULT_CHUNK})
 
 Environment:
-  MAVREN_RPC_URL    JSON-RPC endpoint (default: ${DEFAULT_RPC}). Treated as a secret: never printed in full.
+  MAVREN_RPC_URL          Official JSON-RPC endpoint (default: ${DEFAULT_RPC})
+  MAVREN_HISTORY_RPC_URL  Endpoint for log history (default: ${DEFAULT_HISTORY_RPC})
+  Both are treated as secrets: never printed in full.
 
 Exit codes: 0 verified · 2 a check failed · 1 error`;
 
@@ -35,18 +59,16 @@ export async function main(argv: string[]): Promise<number> {
     console.log(USAGE);
     return command ? 0 : 1;
   }
-  if (command !== 'verify') {
-    console.error(`Unknown command "${command}".\n\n${USAGE}`);
-    return 1;
-  }
-
   const { values } = parseArgs({
     args: rest,
     options: {
-      market: { type: 'string', default: 'config/markets/keld-base.json' },
+      market: { type: 'string', default: DEFAULT_MARKET },
       block: { type: 'string' },
       out: { type: 'string', default: 'data/passports' },
       record: { type: 'string' },
+      db: { type: 'string' },
+      to: { type: 'string' },
+      chunk: { type: 'string' },
       json: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
@@ -56,34 +78,109 @@ export async function main(argv: string[]): Promise<number> {
     console.log(USAGE);
     return 0;
   }
-
-  let blockNumber: bigint | undefined;
-  if (values.block !== undefined) {
-    if (!/^\d+$/.test(values.block)) throw new MavrenError('USAGE', '--block must be a positive integer');
-    blockNumber = BigInt(values.block);
+  const allowed: Record<string, string[]> = {
+    verify: ['block', 'out', 'record'],
+    sync: ['db', 'to', 'chunk'],
+    stats: ['db', 'to'],
+  };
+  if (!(command in allowed)) {
+    console.error(`Unknown command "${command}".\n\n${USAGE}`);
+    return 1;
   }
+  for (const key of ['block', 'record', 'db', 'to', 'chunk'] as const) {
+    if (values[key] !== undefined && !allowed[command]!.includes(key)) throw new MavrenError('USAGE', `--${key} does not apply to ${command}`);
+  }
+
+  const block = blockArg('--block', values.block);
+  const to = blockArg('--to', values.to);
+  const chunk = blockArg('--chunk', values.chunk);
+  if (chunk === 0n) throw new MavrenError('USAGE', '--chunk must be at least 1');
 
   const market = await loadMarketConfig(values.market);
-  const rpcUrl = process.env.MAVREN_RPC_URL || DEFAULT_RPC;
-  console.error(`Reading ${market.name} on chain ${market.chainId} via ${describeRpcUrl(rpcUrl)} …`);
+  const dbPath = values.db ?? join('data', `${market.id}.sqlite`);
 
-  const live = createReadOnlyChain(rpcUrl);
-  const recorder = values.record ? recordingChain(live) : undefined;
-  const passport = await buildPassport(recorder?.chain ?? live, market, blockNumber === undefined ? {} : { blockNumber });
-
-  await mkdir(values.out, { recursive: true });
-  const file = join(values.out, `passport-${market.id}-${passport.block.number}.json`);
-  await writeFile(file, toReportJson(passport) + '\n', 'utf8');
-
-  if (recorder && values.record) {
-    recorder.fixture.description = `Chain responses for mavren verify, market ${market.id}, block ${passport.block.number}`;
-    await saveFixture(values.record, recorder.fixture);
-    console.error(`Fixture saved to ${values.record}`);
+  if (command === 'stats') {
+    const db = openDb(dbPath);
+    try {
+      const stats = computeStats(db, to === undefined ? {} : { toBlock: to });
+      console.log(values.json ? toReportJson(stats) : renderStats(stats));
+      return stats.status === 'VERIFIED' ? 0 : 2;
+    } finally {
+      db.close();
+    }
   }
 
-  console.log(values.json ? toReportJson(passport) : renderPassport(passport));
-  console.error(`\nPassport written to ${file}`);
-  return passport.status === 'VERIFIED' ? 0 : 2;
+  const rpcUrl = process.env.MAVREN_RPC_URL || DEFAULT_RPC;
+  const official = createReadOnlyChain(rpcUrl);
+
+  if (command === 'verify') {
+    console.error(`Reading ${market.name} on chain ${market.chainId} via ${describeRpcUrl(rpcUrl)} …`);
+    const recorder = values.record ? recordingChain(official) : undefined;
+    const passport = await buildPassport(recorder?.chain ?? official, market, block === undefined ? {} : { blockNumber: block });
+    await mkdir(values.out, { recursive: true });
+    const file = join(values.out, `passport-${market.id}-${passport.block.number}.json`);
+    await writeFile(file, toReportJson(passport) + '\n', 'utf8');
+    if (recorder && values.record) {
+      recorder.fixture.description = `Chain responses for mavren verify, market ${market.id}, block ${passport.block.number}`;
+      await saveFixture(values.record, recorder.fixture);
+      console.error(`Fixture saved to ${values.record}`);
+    }
+    console.log(values.json ? toReportJson(passport) : renderPassport(passport));
+    console.error(`\nPassport written to ${file}`);
+    return passport.status === 'VERIFIED' ? 0 : 2;
+  }
+
+  // sync
+  const historyUrl = process.env.MAVREN_HISTORY_RPC_URL || DEFAULT_HISTORY_RPC;
+  const history = createReadOnlyChain(historyUrl, { minIntervalMs: 100 });
+  const historyChainId = await history.getChainId();
+  if (historyChainId !== market.chainId) {
+    throw new MavrenError('CHAIN_MISMATCH', `history RPC is on chain ${historyChainId}, market ${market.id} is on ${market.chainId}`);
+  }
+
+  // Only finalized blocks are indexed, so stored history is never reorganised away. The official RPC decides what is finalized.
+  const finalized = await official.getBlock({ blockTag: 'finalized' });
+  if (to !== undefined && to > finalized.number) {
+    throw new MavrenError('USAGE', `block ${to} is not finalized yet (latest finalized: ${finalized.number})`);
+  }
+  const target = to === undefined ? finalized : await official.getBlock({ blockNumber: to });
+
+  console.error(`Verifying ${market.name} at block ${target.number} via ${describeRpcUrl(rpcUrl)} …`);
+  const passport = await buildPassport(official, market, { blockNumber: target.number });
+  const feeEscrow = (await official.readContract({
+    address: market.contracts.clankerHook,
+    abi: clankerV5HookAbi,
+    functionName: 'feeEscrow',
+    blockNumber: target.number,
+  })) as Address;
+  const plan = planFromPassport(passport, { poolManager: market.contracts.uniswapPoolManager, hook: market.contracts.clankerHook, feeEscrow });
+
+  console.error(`Downloading history via ${describeRpcUrl(historyUrl)} into ${dbPath} …`);
+  const db = openDb(dbPath);
+  try {
+    const result = await sync({
+      db,
+      history,
+      official,
+      plan,
+      target: { number: target.number, hash: target.hash },
+      totalSupply: passport.token.totalSupply,
+      ...(chunk === undefined ? {} : { chunkSize: chunk }),
+      log: (m) => console.error(`  ${m}`),
+    });
+    console.error(`Synced to block ${result.syncedTo}: ${result.newLogs} new log(s) across ${result.streams} stream(s).`);
+    const stats = computeStats(db);
+    console.log(values.json ? toReportJson(stats) : renderStats(stats));
+    return stats.status === 'VERIFIED' ? 0 : 2;
+  } finally {
+    db.close();
+  }
+}
+
+function blockArg(name: string, value: string | undefined): bigint | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d+$/.test(value)) throw new MavrenError('USAGE', `${name} must be a positive integer`);
+  return BigInt(value);
 }
 
 const isEntry = import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('/dist/cli/index.js');

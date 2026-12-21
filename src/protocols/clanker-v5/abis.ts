@@ -490,3 +490,61 @@ export const clankerV5HookAbi = [
     "stateMutability": "view"
   }
 ] as const;
+
+// Events, vendored from the same clanker-sdk v5.1.1 files (TaxLaunchHook.ts, FeeEscrow.ts).
+// Used by the history indexer (M2). Topic hashes were checked against live KELD logs on 2026-12-21.
+
+export const clankerV5HookEventsAbi = [
+  { type: 'event', name: 'Trade', inputs: [
+    { name: 'poolId', type: 'bytes32', indexed: true, internalType: 'PoolId' },
+    { name: 'executor', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'referrer', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'quoteCurrency', type: 'address', indexed: false, internalType: 'address' },
+    { name: 'quoteFeeAmount', type: 'uint256', indexed: false, internalType: 'uint256' },
+    { name: 'comment', type: 'bytes32', indexed: false, internalType: 'bytes32' },
+  ], anonymous: false },
+  { type: 'event', name: 'ProtocolFeeCredited', inputs: [
+    { name: 'poolId', type: 'bytes32', indexed: true, internalType: 'PoolId' },
+    { name: 'recipient', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'currency', type: 'address', indexed: false, internalType: 'address' },
+    { name: 'amount', type: 'uint256', indexed: false, internalType: 'uint256' },
+  ], anonymous: false },
+  { type: 'event', name: 'CreatorTaxCredited', inputs: [
+    { name: 'poolId', type: 'bytes32', indexed: true, internalType: 'PoolId' },
+    { name: 'recipient', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'currency', type: 'address', indexed: false, internalType: 'address' },
+    { name: 'amount', type: 'uint256', indexed: false, internalType: 'uint256' },
+  ], anonymous: false },
+  { type: 'event', name: 'DividendTaxCredited', inputs: [
+    { name: 'poolId', type: 'bytes32', indexed: true, internalType: 'PoolId' },
+    { name: 'dividend', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'currency', type: 'address', indexed: false, internalType: 'address' },
+    { name: 'amount', type: 'uint256', indexed: false, internalType: 'uint256' },
+  ], anonymous: false },
+  { type: 'event', name: 'BurnTaxCredited', inputs: [
+    { name: 'poolId', type: 'bytes32', indexed: true, internalType: 'PoolId' },
+    { name: 'token', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'sink', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'amount', type: 'uint256', indexed: false, internalType: 'uint256' },
+  ], anonymous: false },
+  { type: 'event', name: 'IntegratorTaxCredited', inputs: [
+    { name: 'poolId', type: 'bytes32', indexed: true, internalType: 'PoolId' },
+    { name: 'recipient', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'currency', type: 'address', indexed: false, internalType: 'address' },
+    { name: 'amount', type: 'uint256', indexed: false, internalType: 'uint256' },
+  ], anonymous: false },
+] as const;
+
+export const clankerV5FeeEscrowEventsAbi = [
+  { type: 'event', name: 'Credited', inputs: [
+    { name: 'recipient', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'currency', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'amount', type: 'uint256', indexed: false, internalType: 'uint256' },
+  ], anonymous: false },
+  { type: 'event', name: 'Claimed', inputs: [
+    { name: 'recipient', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'currency', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'destination', type: 'address', indexed: true, internalType: 'address' },
+    { name: 'amount', type: 'uint256', indexed: false, internalType: 'uint256' },
+  ], anonymous: false },
+] as const;

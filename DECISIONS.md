@@ -15,7 +15,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-003 | Repository operating system and workflow | APPROVED |
 | D-004 | First research market: KELD on Base | VERIFIED |
 | D-005 | Core stack: TypeScript + viem + Vitest | APPROVED |
-| D-006 | Storage: SQLite first, Postgres later, no Supabase in v0.1 | PROPOSED |
+| D-006 | Storage: SQLite first, Postgres later, no Supabase in v0.1 | APPROVED |
 | D-007 | Notes.MD in a public repository | APPROVED |
 | D-008 | Where Mavren may ever make markets for KELD | OPEN |
 | D-009 | Bankr wallet integration deferred to after v0.1 | PROPOSED |
@@ -60,9 +60,10 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Approved:** by the founder in chat on 2026-12-21, together with M1 ("Approve M1").
 
 ### D-006 — Storage: SQLite first, Postgres later, no Supabase in v0.1
-- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Date:** 2026-12-21 · **Status:** APPROVED
 - **Context:** The brief says SQLite plus optional Postgres. A later message suggested Supabase.
 - **Recommendation:** SQLite for v0.1, so anyone can fork and run it with zero infrastructure. Keep SQL portable so Postgres (which Supabase is) can be added when there is a persistent deployment. Supabase adds an account, a cost path and a hosted dependency without a v0.1 need.
+- **Approved:** by the founder in chat on 2026-12-21, together with M2. Implementation: Node's built-in `node:sqlite` (no new dependency).
 
 ### D-007 — Notes.MD in a public repository
 - **Date:** 2026-12-21 · **Status:** APPROVED (option 2)
@@ -111,6 +112,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Context:** The public Base RPC returns HTTP 429 for `eth_getLogs` even on a 10-block range (tested 2026-12-21). Bankr reports Alchemy's free tier allows only 10 blocks per `eth_getLogs` on Base (not re-checked) and that publicnode served 50,000-block ranges (not re-checked). See `docs/research/2026-12-21-bankr-research-review.md`.
 - **Recommendation:** Any JSON-RPC URL, set in an environment variable, with adaptive `eth_getLogs` paging. At the start of M2, test free providers (publicnode first) and measure the cost of a paid provider for the backfill and daily sync. Spending needs approval.
 - **Approved:** the adapter approach, by the founder in chat on 2026-12-21, together with M1. The provider choice itself is still made in M2.
+- **Outcome of the M2 test (2026-12-21):** publicnode confirmed at 50,000 blocks per query and chosen as the default history provider (free, so no spending approval needed). dRPC (100 blocks, free) is the cross-check. The official RPC still decides the finalized block. See `docs/research/2026-12-21-history-provider-test.md`. No paid provider was evaluated, because none is needed at KELD's size.
 
 ### D-015 — Mavren tracks fee claims but never claims in v0.x
 - **Date:** 2026-12-21 · **Status:** PROPOSED
