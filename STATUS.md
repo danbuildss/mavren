@@ -3,7 +3,7 @@
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
 - **Last updated:** 2026-12-21
-- **Phase:** M3 — market metrics built (part A in PR #5, part B in its own pull request; both awaiting founder review). M1 (PR #3) and M2 (PR #4) merged.
+- **Phase:** M4 — creator fee accounting built (pull request awaiting founder review). M1 (PR #3), M2 (PR #4) and M3 (PRs #5 and #6) merged.
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
@@ -12,6 +12,7 @@
 - **`mavren sync` / `mavren stats`** (M2): download KELD's full history since launch into a local SQLite database, update it incrementally, and check it. The history includes swaps (tax-aware), hook tax credits, liquidity changes, transfers and fee-escrow credits and claims. 9 checks, all passing at block 73500518 on 2026-12-21. A full backfill takes about 3 minutes; an update takes about 20 seconds. See `BACKEND_PROOF.md`.
 - **`mavren metrics`** (M3 part A): price, ETH/USD, FDV, depth (±2/5/10%), price impact for 0.01–1 ETH buys and sells (with and without the 1% tax) and the sell ceiling, all from Uniswap's exact integer math, offline from the database. 8 checks, all passing at block 73508227 on 2026-12-21. Every one of KELD's 1,428 swaps is reproduced to the wei. `sync` now also stores Chainlink ETH/USD updates and block timestamps, and checks the pool state and the feed against the chain. See `BACKEND_PROOF.md` and `docs/methodology/market-metrics.md`.
 - **`mavren metrics`, part B** (M3): volume and trade counts (24h, 7d, 30d, all; ETH and USD at each trade's ETH price), unique traders two ways (transaction senders and wallets by token flow), hourly and daily volatility, markouts at 5 minutes, 1 hour and 24 hours, holders with protocol addresses separated, top-10 concentration, holder facts, and a GeckoTerminal cross-check. 11 checks, all passing at block 73519834. A full sync from empty takes about 8 minutes. See `docs/evidence/2026-12-21-m3b-activity-holders.md`.
+- **`mavren fees`** (M4): creator tax earned (exact, per trade; 24h, 7d, 30d, all; ETH and USD), claim history with the D-012 split between tokens, the unclaimed balance, recipients, and Clanker's share for context. `sync` now reads the escrow's `owed` balance at every sync, and the report reconciles against it to the wei. 5 checks, all passing at block 73523703. See `docs/evidence/2026-12-21-m4-fees.md`.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
@@ -38,6 +39,10 @@
   - 82% of all volume happened in the first hour, while the price spiked and fell.
   - 68 real holders. The top holder has 23.9% of circulating supply; the top 10 have 76.5%.
   - GeckoTerminal agrees on 24h trade counts (identical) and volume (0.6% apart).
+- **KELD creator fees (M4, block 73523703):**
+  - Earned 0.4425 ETH ($639) since launch; claimed once, 0.3921 ETH on 2026-12-09.
+  - Unclaimed 0.0505 ETH (about $75), equal to the escrow's own balance.
+  - The reward address `0x0AC6…9726` earns from KELD only.
 - **Base block time** is not a fixed 2 seconds (about 0.2 seconds at KELD's launch, varying), so timestamps are read from the chain, never computed.
 - **History provider:** publicnode (free) chosen by test; dRPC as cross-check (`docs/research/2026-12-21-history-provider-test.md`).
 - **Also confirmed 2026-12-21 (re-checking Bankr's research):** launch block 67823431; PoolKey (ETH, KELD, fee 0, tickSpacing 200, Clanker hook) hashes to the pool ID; the PoolManager `Swap` event excludes the tax on buys and includes it on sells; the public Base RPC refuses history (`getLogs`) queries.
@@ -48,10 +53,12 @@
 - **Holder count vs Bankr:** Mavren now counts 68 non-protocol holders plus 2 protocol addresses. Bankr's earlier 65 was at an unknown block with an unknown definition, so the two cannot be compared exactly.
 - **KELD in the PoolManager beyond this pool's reserve** (about 106,863 KELD): not attributed.
 - **Why GeckoTerminal's numbers differ:** inferred from the data; GeckoTerminal does not document its method.
+- **Who controls the creator reward address** `0x0AC6…9726`: not shown by the chain; the founder has not confirmed it.
+- **Why Clanker's share is 527 wei less than the creator's in total:** consistent with rounding; not confirmed from the contract source.
 - **Alchemy limits:** not checked; not needed now.
 
 ## Blockers
 
 1. ~~Base RPC blocked.~~ Resolved: a personal `mavren` cloud environment now allows `mainnet.base.org`, `base.blockscout.com` and the Bankr, Uniswap and Clanker docs.
 2. ~~D-007~~ Decided: public repo, Notes.MD in git. Branch pushed 2026-12-21.
-3. Founder review of the M3 pull requests (part A, PR #5; part B).
+3. Founder review of the M4 pull request.

@@ -40,7 +40,18 @@ export const KELD_PLAN: IndexPlan = {
   taxScale: 100_000_000n,
 };
 
-export async function syncFixture(db: Db) {
+/** Creator-tax recipient of KELD (verified onchain; see docs/evidence/2026-12-21-m4-fees.md). */
+export const KELD_RECIPIENT = getAddress('0x0AC6f85C955c1658570e9d3d1CB3b3e72A1A9726');
+const CREDITED_TOPIC = '0x4e45da44';
+
+/** Sum of the fixture's FeeEscrow `Credited` amounts for the recipient in ETH (no claims happen before block 67825500). */
+export function fixtureEscrowCredits(): bigint {
+  return fixture.logs
+    .filter((l) => getAddress(l.address) === KELD_PLAN.feeEscrow && l.topics[0]?.startsWith(CREDITED_TOPIC) && getAddress(`0x${l.topics[1]!.slice(26)}`) === KELD_RECIPIENT)
+    .reduce((s, l) => s + BigInt(l.data), 0n);
+}
+
+export async function syncFixture(db: Db, owedOverride?: bigint) {
   const ps = fixture.poolState;
   return sync({
     db,
@@ -50,6 +61,7 @@ export async function syncFixture(db: Db) {
       timestamp: (n) => BigInt(fixture.blocks[n.toString()]?.timestamp ?? '0'),
       balances: Object.fromEntries(Object.entries(fixture.balanceOf).map(([k, v]) => [getAddress(k), BigInt(v)])),
       code: fixture.code,
+      owed: { [`${KELD_RECIPIENT}|${KELD_PLAN.quoteCurrency}`]: owedOverride ?? fixtureEscrowCredits() },
       reads: { getSlot0: () => [BigInt(ps.sqrtPriceX96), ps.tick, 0, 0], getLiquidity: () => BigInt(ps.liquidity) },
     }),
     plan: KELD_PLAN,

@@ -11,6 +11,7 @@ import { renderPassport } from '../discovery/render.js';
 import { resolveUsdFeed } from '../indexer/onlineChecks.js';
 import { planFromPassport } from '../indexer/plan.js';
 import { computeStats, renderStats } from '../indexer/stats.js';
+import { computeFees, renderFees } from '../fees/accounting.js';
 import { computeMetrics, DEFAULT_SIZES, renderMetrics } from '../metrics/market.js';
 import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
 import { clankerV5HookAbi } from '../protocols/clanker-v5/abis.js';
@@ -28,12 +29,14 @@ const USAGE = `Usage: mavren verify [options]
        mavren sync [options]
        mavren stats [options]
        mavren metrics [options]
+       mavren fees [options]
 
 Commands:
   verify   Read the chain and prove a token's pool configuration (market passport)
   sync     Download the market's trade, tax and transfer history into a local database, or update it
   stats    Summarise the local history and run consistency checks (offline)
-  metrics  Price, depth, price impact and sell ceiling from the local history (offline)
+  metrics  Price, depth, impact, volume, traders, volatility and holders from the local history (offline)
+  fees     Creator tax earned, claimed and unclaimed, reconciled with the fee escrow (offline; never claims)
 
 Common options:
   --market <file>   Market config (default: ${DEFAULT_MARKET})
@@ -45,10 +48,10 @@ verify options:
   --out <dir>       Where to write the passport JSON (default: data/passports)
   --record <file>   Also save every chain response as a replay fixture
 
-sync, stats and metrics options:
+sync, stats, metrics and fees options:
   --db <file>       Database file (default: data/<market id>.sqlite)
   --to <number>     sync: stop at this block (default: latest finalized block)
-                    stats, metrics: report up to this block (default: last synced block)
+                    stats, metrics, fees: report up to this block (default: last synced block)
   --chunk <blocks>  sync: blocks per history request (default: ${DEFAULT_CHUNK})
   --sizes <list>    metrics: trade sizes in ETH for price impact (default: ${DEFAULT_SIZES.join(',')})
 
@@ -58,7 +61,7 @@ Environment:
   Both are treated as secrets: never printed in full.
   MAVREN_CROSSCHECK=off   sync: skip the GeckoTerminal snapshot (cross-check only, D-018)
 
-Exit codes: 0 verified (metrics: also DEGRADED, when only the USD price is stale) · 2 a check failed · 1 error`;
+Exit codes: 0 verified (metrics, fees: also DEGRADED, when only the USD price is stale) · 2 a check failed · 1 error`;
 
 export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
@@ -91,6 +94,7 @@ export async function main(argv: string[]): Promise<number> {
     sync: ['db', 'to', 'chunk'],
     stats: ['db', 'to'],
     metrics: ['db', 'to', 'sizes'],
+    fees: ['db', 'to'],
   };
   if (!(command in allowed)) {
     console.error(`Unknown command "${command}".\n\n${USAGE}`);
@@ -115,6 +119,17 @@ export async function main(argv: string[]): Promise<number> {
       const metrics = computeMetrics(db, { ...(to === undefined ? {} : { toBlock: to }), ...(sizes ? { sizes } : {}) });
       console.log(values.json ? toReportJson(metrics) : renderMetrics(metrics));
       return metrics.status === 'FAILED' ? 2 : 0;
+    } finally {
+      db.close();
+    }
+  }
+
+  if (command === 'fees') {
+    const db = openDb(dbPath);
+    try {
+      const fees = computeFees(db, to === undefined ? {} : { toBlock: to });
+      console.log(values.json ? toReportJson(fees) : renderFees(fees));
+      return fees.status === 'FAILED' ? 2 : 0;
     } finally {
       db.close();
     }

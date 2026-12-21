@@ -1,0 +1,119 @@
+{
+  "methodology": "fee-accounting/1",
+  "status": "VERIFIED",
+  "market": {
+    "id": "keld-base",
+    "token": "0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC",
+    "poolId": "0x4698741c069992ea96a34df45c73ad6b9e46741cb3b8d72bbb88575837baac97"
+  },
+  "block": {
+    "number": "73523703",
+    "timestamp": "2026-12-21T23:18:36.000Z",
+    "syncedBlock": "73523703"
+  },
+  "quoteCurrency": "0x0000000000000000000000000000000000000000",
+  "earned": [
+    {
+      "window": "24h",
+      "credits": 46,
+      "amount": "0.011182652731544708",
+      "usd": "16.67"
+    },
+    {
+      "window": "7d",
+      "credits": 146,
+      "amount": "0.044072323100766056",
+      "usd": "65.25"
+    },
+    {
+      "window": "30d",
+      "credits": 1428,
+      "amount": "0.442538684100473702",
+      "usd": "639.23"
+    },
+    {
+      "window": "all",
+      "credits": 1428,
+      "amount": "0.442538684100473702",
+      "usd": "639.23"
+    }
+  ],
+  "recipients": [
+    {
+      "recipient": "0x0AC6f85C955c1658570e9d3d1CB3b3e72A1A9726",
+      "currency": "0x0000000000000000000000000000000000000000",
+      "firstCreditBlock": 67823527,
+      "lastCreditBlock": 73494031,
+      "earnedThisMarket": "0.442538684100473702",
+      "creditedOther": "0.000000000000000000",
+      "claimed": "0.392064961492953879",
+      "claimedThisMarket": "0.392064961492953879",
+      "claimedOther": "0.000000000000000000",
+      "unclaimedThisMarket": "0.050473722607519823",
+      "unclaimedOther": "0.000000000000000000",
+      "ledgerBalance": "0.050473722607519823",
+      "onchainOwed": "0.050473722607519823"
+    }
+  ],
+  "claims": [
+    {
+      "block": 68223414,
+      "timestamp": "2026-12-09T16:50:58.000Z",
+      "txHash": "0xa78036df3cf46cdc566e38b7e33ea840e3e321bf75d8fb66d9815e0a07d1d11f",
+      "recipient": "0x0AC6f85C955c1658570e9d3d1CB3b3e72A1A9726",
+      "currency": "0x0000000000000000000000000000000000000000",
+      "destination": "0x0AC6f85C955c1658570e9d3d1CB3b3e72A1A9726",
+      "amount": "0.392064961492953879",
+      "attributedThisMarket": "0.392064961492953879",
+      "attributedOther": "0.000000000000000000",
+      "balanceBefore": "0.392064961492953879",
+      "usd": "592.84"
+    }
+  ],
+  "totals": {
+    "earned": "0.442538684100473702",
+    "claimedThisMarket": "0.392064961492953879",
+    "unclaimedThisMarket": "0.050473722607519823",
+    "unclaimedUsd": "74.69",
+    "usdPerQuote": "1479.77",
+    "usdFresh": true
+  },
+  "protocolShare": {
+    "recipients": [
+      "0x7a2E54E3aa9C4D02F6C9B950DcD33054D2043829"
+    ],
+    "amount": "0.442538684100473175"
+  },
+  "checks": [
+    {
+      "id": "creator-credits-in-escrow",
+      "description": "Every creator credit from the hook has a matching escrow credit (same transaction, recipient, currency and amount)",
+      "status": "pass",
+      "detail": "1428/1428 matched"
+    },
+    {
+      "id": "claims-within-balance",
+      "description": "No claim exceeds the escrow balance just before it",
+      "status": "pass",
+      "detail": "1 claim(s), 0 over balance"
+    },
+    {
+      "id": "claim-attribution-sums",
+      "description": "Each claim is split between this market and other sources so that the parts add up to the claim (D-012)",
+      "status": "pass",
+      "detail": "1 claim(s) checked"
+    },
+    {
+      "id": "escrow-balance-matches-chain",
+      "description": "Credits minus claims equals the escrow's owed balance read onchain at the synced block, for every recipient and currency",
+      "status": "pass",
+      "detail": "1/1 balances equal"
+    },
+    {
+      "id": "usd-price-fresh",
+      "description": "The USD price is no older than the feed's heartbeat",
+      "status": "pass",
+      "detail": "age 1049 s"
+    }
+  ]
+}

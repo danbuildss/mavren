@@ -52,7 +52,15 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 - 11/11 checks at block 73519834. 122 offline and 3 live tests pass.
 - Evidence: `docs/evidence/2026-12-21-m3b-activity-holders.md`.
 
-**M3 is complete. Stop and wait for the founder's review of both pull requests.** Recommended next milestone: M4 (creator fee accounting), per `PLAN.md`. Do not start it without approval.
+**M3 merged** (PRs #5 and #6). **M4 approved (2026-12-21)** together with D-012 (proportional claim attribution) and D-015 (no automatic claims).
+
+**M4 built:**
+- `mavren fees`: earned, claims with the D-012 split, unclaimed, recipients, and Clanker's share.
+- `sync` reads the escrow's `owed` balance every time; the report reconciles to the wei.
+- 5/5 checks at block 73523703. 130 offline and 4 live tests pass.
+- Method: `docs/methodology/fee-accounting.md`. Evidence: `docs/evidence/2026-12-21-m4-fees.md`.
+
+**Stop and wait for the founder's review of the M4 pull request.** Recommended next milestone: M5 (daily market-health report), per `PLAN.md`. Do not start it without approval.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.
@@ -62,4 +70,5 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 - tx.from is not the trader for bundled smart-wallet trades or multi-address operators; use the token-flow wallet count for people, and the sender count only to compare with GeckoTerminal.
 - **Base blocks are not 2 seconds apart** (about 0.2 s at KELD's launch, and variable). Never compute a time from block numbers; use the `blocks` table.
 - The fixture `keld-history-67823431-67825500.json` now also holds real block timestamps and the StateView pool state at its last block. A fixture regenerated from a sync must keep them.
+- The test fixture ends before KELD's only claim (block 68223414). Claims are unit-tested on synthetic events, and the real claim is checked by a live test.
 - The pool model assumes liquidity never changed after launch; the `liquidity-unchanged` check fails closed if that stops being true.

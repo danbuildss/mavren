@@ -76,6 +76,14 @@ node dist/cli/index.js metrics
 
 Every number comes from Uniswap's exact pool math, checked by replaying every real swap. The report also shows volume, traders, volatility, markouts, holders and concentration, and a side-by-side check against GeckoTerminal (never used as an input). Options: `--to <block>`, `--sizes 0.01,0.1,1` (trade sizes in ETH), `--json`. How each number is calculated: `docs/methodology/market-metrics.md`.
 
+See the creator fees: what the 1% tax has earned the creator reward address, what has been claimed, and what is waiting in the Clanker escrow, checked against the escrow's own balance:
+
+```bash
+node dist/cli/index.js fees
+```
+
+Mavren only reads these balances; it never claims. Method: `docs/methodology/fee-accounting.md`.
+
 Run the tests (offline):
 
 ```bash

@@ -21,10 +21,10 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-009 | Bankr wallet integration deferred to after v0.1 | PROPOSED |
 | D-010 | LLM narrative off by default; numbers never from the LLM | PROPOSED |
 | D-011 | No capital, funded wallet or new pool before simulation evidence | PROPOSED |
-| D-012 | Creator-fee attribution method | PROPOSED |
+| D-012 | Creator-fee attribution method | APPROVED |
 | D-013 | Vendor V5 ABIs; port tick math with Uniswap test vectors | APPROVED |
 | D-014 | RPC behind an adapter; provider chosen by test in M2 | APPROVED |
-| D-015 | Mavren tracks fee claims but never claims in v0.x | PROPOSED |
+| D-015 | Mavren tracks fee claims but never claims in v0.x | APPROVED |
 | D-016 | Open-source license: Apache-2.0 | APPROVED |
 | D-017 | Dollar values from the Chainlink ETH/USD feed on Base | APPROVED |
 | D-018 | GeckoTerminal public API as a cross-check only | APPROVED |
@@ -101,8 +101,9 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Recommendation:** No funds, no signing wallet and no new pool until v0.2 simulations show a positive expected result after tax, gas and impermanent loss, and the founder approves an execution scope. A **watch-only** address list in config is fine.
 
 ### D-012 — Creator-fee attribution method
-- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Date:** 2026-12-21 · **Status:** APPROVED
 - **Recommendation:** Per-token accrual = sum of hook `CreatorTaxCredited` events for KELD's poolId per recipient and currency (exact). Claims pay a multi-token balance, so attribute each `Claimed` amount to tokens **pro rata to their unclaimed accruals at the claim block**. Document this as methodology v1, show both the raw and attributed figures, and verify that totals reconcile with the escrow `owed` balance.
+- **Approved:** by the founder in chat on 2026-12-21, together with M4.
 
 ### D-013 — Vendor V5 ABIs; port tick math with Uniswap test vectors
 - **Date:** 2026-12-21 · **Status:** APPROVED
@@ -117,10 +118,11 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Outcome of the M2 test (2026-12-21):** publicnode confirmed at 50,000 blocks per query and chosen as the default history provider (free, so no spending approval needed). dRPC (100 blocks, free) is the cross-check. The official RPC still decides the finalized block. See `docs/research/2026-12-21-history-provider-test.md`. No paid provider was evaluated, because none is needed at KELD's size.
 
 ### D-015 — Mavren tracks fee claims but never claims in v0.x
-- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Date:** 2026-12-21 · **Status:** APPROVED
 - **Context:** Bankr's roadmap proposed automated fee claims (`FeeEscrow.claimFor`) in its first phase.
 - **Recommendation:** v0.x only reads claimable balances and claim history and reports them. A claim is a transaction, which D-002 forbids. Dan claims manually on clanker.world. Automated claims could be considered in the gated execution track.
 - **Related:** D-002, D-012.
+- **Approved:** by the founder in chat on 2026-12-21, together with M4.
 
 ### D-016 — Open-source license: Apache-2.0
 - **Date:** 2026-12-21 · **Status:** APPROVED

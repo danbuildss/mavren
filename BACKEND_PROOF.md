@@ -80,3 +80,10 @@ Result:       PASS / FAIL / PARTIAL, with notes
   - Transaction senders' block hashes match their swap logs.
   - Formulas are unit-tested on hand-worked examples.
 - **Result:** PASS. Limitations as listed in the evidence file.
+
+### Creator fee accounting (M4) — 2026-12-21
+- **Command:** `node dist/cli/index.js sync`, then `node dist/cli/index.js fees`
+- **Block:** 73523703
+- **Output:** `Status: VERIFIED`, 5/5 checks. Earned 0.442538684100473702 ETH; claimed 0.392064961492953879 ETH (one claim, block 68223414); unclaimed 0.050473722607519823 ETH. See [`docs/evidence/2026-12-21-m4-fees.md`](docs/evidence/2026-12-21-m4-fees.md) and the JSON next to it.
+- **Independent check:** the escrow's own `owed` balance, read onchain, equals Mavren's ledger now, one block before the claim, and at the claim block.
+- **Result:** PASS.
