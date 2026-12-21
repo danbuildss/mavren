@@ -11,12 +11,12 @@
 - [x] Onchain spot-check of KELD's V5 configuration → `docs/evidence/2026-12-21-keld-config-spotcheck.md`
 - [x] Write end-to-end roadmap, Versions 1–4 → `PLAN.md` (PROPOSED, 2026-12-21)
 - [x] Draft research request for Bankr → `docs/research/prompts/2026-12-21-bankr-research-request.md`
-- [ ] **Founder:** send the research request to Bankr and share the reply
-- [ ] **Claude:** compare Bankr's reply with `PLAN.md` and research notes; propose changes
+- [x] **Founder:** send the research request to Bankr and share the reply
+- [x] **Claude:** compare Bankr's reply with `PLAN.md` and research notes → `docs/research/2026-12-21-bankr-research-review.md`; plan updated
 - [ ] **Founder:** review the documents
 - [x] **Founder:** decide D-007: keep public (2026-12-21)
 - [x] **Founder:** approve the push of this branch (2026-12-21)
-- [ ] **Founder:** approve or amend PROPOSED decisions D-005, D-006 and D-009 to D-014
+- [ ] **Founder:** approve or amend PROPOSED decisions D-005, D-006 and D-009 to D-015
 - [ ] **Founder:** approve M1 as the first engineering task
 
 ## Next — M1 (awaiting approval)

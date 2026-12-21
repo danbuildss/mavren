@@ -23,7 +23,8 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-011 | No capital, funded wallet or new pool before simulation evidence | PROPOSED |
 | D-012 | Creator-fee attribution method | PROPOSED |
 | D-013 | Vendor V5 ABIs; port tick math with Uniswap test vectors | PROPOSED |
-| D-014 | RPC behind an adapter; Alchemy preferred, not required | PROPOSED |
+| D-014 | RPC behind an adapter; provider chosen by test in M2 | PROPOSED |
+| D-015 | Mavren tracks fee claims but never claims in v0.x | PROPOSED |
 
 ---
 
@@ -104,5 +105,11 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 
 ### D-014 — RPC behind an adapter; Alchemy preferred, not required
 - **Date:** 2026-12-21 · **Status:** PROPOSED
-- **Context:** Alchemy's free-tier log-range limits are **not verified** (docs blocked from this session).
-- **Recommendation:** Any JSON-RPC URL, set in an environment variable. Adaptive `eth_getLogs` paging. Alchemy free tier for development; record its real limits in M2. Spending needs approval.
+- **Context:** The public Base RPC returns HTTP 429 for `eth_getLogs` even on a 10-block range (tested 2026-12-21). Bankr reports Alchemy's free tier allows only 10 blocks per `eth_getLogs` on Base (not re-checked) and that publicnode served 50,000-block ranges (not re-checked). See `docs/research/2026-12-21-bankr-research-review.md`.
+- **Recommendation:** Any JSON-RPC URL, set in an environment variable, with adaptive `eth_getLogs` paging. At the start of M2, test free providers (publicnode first) and measure the cost of a paid provider for the backfill and daily sync. Spending needs approval.
+
+### D-015 — Mavren tracks fee claims but never claims in v0.x
+- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Context:** Bankr's roadmap proposed automated fee claims (`FeeEscrow.claimFor`) in its first phase.
+- **Recommendation:** v0.x only reads claimable balances and claim history and reports them. A claim is a transaction, which D-002 forbids. Dan claims manually on clanker.world. Automated claims could be considered in the gated execution track.
+- **Related:** D-002, D-012.

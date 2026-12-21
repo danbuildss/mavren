@@ -21,8 +21,11 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 
 **Later the same day:** wrote the full end-to-end roadmap (Versions 1–4, M1–M18) into `PLAN.md` as PROPOSED, and a research request for Bankr in `docs/research/prompts/`. The founder plans to start building the week after 2026-12-21 and will share Bankr's research for comparison first.
 
+**Then:** the founder shared Bankr's research. Its key onchain claims were re-checked and mostly confirmed (launch block, PoolKey, the tax quirk in `Swap`). Swap and holder totals were not reproduced (no history-capable RPC here). The plan was updated, and D-015 (no automated fee claims) added. See `docs/research/2026-12-21-bankr-research-review.md`.
+
 **Next agent should:** run the startup procedure, check `DECISIONS.md` for new approvals, and only then start M1. The RPC host is now allowed.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.
-- The PoolManager `Swap` amounts may exclude the hook's tax. Verify against a real trace before computing volume.
+- The PoolManager `Swap` event excludes the tax on buys and includes it on sells (confirmed). Join with the hook's `Trade` event.
+- The public Base RPC refuses `eth_getLogs`. Choose a history provider at the start of M2 (D-014).

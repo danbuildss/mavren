@@ -1,6 +1,6 @@
 # PLAN — Mavren end-to-end roadmap
 
-> **Status: PROPOSED (written 2026-12-21).** This is the plan, not an approval. Each milestone still needs founder approval before it starts (`WORKFLOW.md`). Time estimates are rough and assume founder reviews within a day or two. Nothing here is being built yet; work is expected to start the week after 2026-12-21.
+> **Status: PROPOSED (written 2026-12-21; updated the same day after reviewing Bankr's research, `docs/research/2026-12-21-bankr-research-review.md`).** This is the plan, not an approval. Each milestone still needs founder approval before it starts (`WORKFLOW.md`). Time estimates are rough and assume founder reviews within a day or two. Nothing here is being built yet; work is expected to start the week after 2026-12-21.
 
 Priority order (founder instructions §8): reliable data → correct calculations → repeatable processing → security → strategy simulation → financial accounting → operational reliability → user interfaces.
 
@@ -25,18 +25,20 @@ Each version ends with a **checkpoint**: a report to Dan with evidence, and a go
 ### M1 — Market passport *(recommended first task)*
 - **Builds:** project skeleton (TypeScript, tests) and a `mavren verify` command. Given a token address, it reads the chain and writes a "market passport": pool ID, currencies, hook, tax and split, reward recipients, launch block, current price, and proof that liquidity is locked. Every field carries its block number and source.
 - **Looks like:** one command; output is a JSON file plus a readable summary.
+- **Already known (confirmed 2026-12-21):** launch block 67823431, PoolKey (ETH, KELD, fee 0, tickSpacing 200, Clanker hook), start tick 197000. M1 turns these one-off checks into tested code.
 - **Done when:** the passport matches BaseScan/Blockscout by hand; the pool ID is recomputed independently; tests pass on recorded data; one live run recorded in `BACKEND_PROOF.md`.
 - **Dan decides:** nothing new (approve M1).
 - **Cost:** $0 (public Base RPC).
 
 ### M2 — Trade and holder history (indexer)
 - **Builds:** a local database (SQLite) that downloads every KELD trade, tax payment, fee claim and token transfer since launch, then keeps up with new blocks. It survives restarts and chain reorganisations.
-- **Key check:** confirm on real transactions how the hook's tax shows up in the trade amounts before computing any volume.
-- **Done when:** stop/restart test passes; trade counts match an independent explorer for sample ranges; re-running gives identical data.
-- **Dan decides:** whether to use a free Alchemy key if the public RPC is too slow (still $0).
+- **Known quirk (confirmed):** the PoolManager `Swap` event excludes the 1% tax on buys and includes it on sells. Every swap is joined to the hook's `Trade` event so volume is tax-aware; gross and net volume are both stored.
+- **Data provider (must be chosen first):** the public Base RPC refuses history queries, and Alchemy's free tier reportedly allows only 10 blocks per log query. M2 starts by testing free options (e.g. publicnode) and measuring the cost of a paid one.
+- **Done when:** stop/restart test passes; trade counts match an independent source for sample ranges (Bankr reported 1,403 swaps up to block 73303570, to be reproduced); re-running gives identical data.
+- **Dan decides:** the data provider. If no free option works, a paid one needs his approval.
 
 ### M3 — Market metrics
-- **Builds:** price; **depth** (how much ETH it takes to move the price 2%, 5%, 10% up or down); price impact for typical trade sizes; volume; trade count; unique traders; volatility; holder distribution with protocol contracts (pool, escrow, burn address) separated from real holders; top-holder concentration.
+- **Builds:** price; **depth** (how much ETH it takes to move the price 2%, 5%, 10% up or down); price impact for typical trade sizes; volume; trade count; unique traders; volatility; holder distribution with protocol contracts (pool, escrow, burn address) separated from real holders; top-holder concentration; toxic flow (how often the price keeps moving against a trade afterwards); holder anomaly checks (e.g. identical balances), reported as facts only.
 - **Each metric** gets a short methodology file with a worked example in `docs/methodology/`.
 - **Done when:** every metric has tests and a hand-checked example; spot checks against an independent source agree (or differences are explained).
 
@@ -86,6 +88,7 @@ Full report: [link]
   2. Just hold KELD and ETH (passive benchmark).
   3. A hypothetical **second pool** with Mavren's liquidity (option A in D-008), with several fee levels and price ranges, including how arbitrage between the two pools would behave and how much creator tax it would divert.
   4. Rebalancing range strategies in that hypothetical pool.
+- **Router check first:** test with real quotes whether aggregators price the hook's tax correctly and how the hook's exact-output restriction affects routing, because the second-pool results depend on it.
 - **Not tested:** strategies that make money by trading against the taxed pool to create volume (they conflict with the no-manipulation rule).
 - **Done when:** each strategy has results with clear assumptions and a "what would have to be true for this to work" section.
 
@@ -123,7 +126,7 @@ Assumptions & caveats: …
 - **Builds:** a proper ledger: every hypothetical position, cost, fee, gas and PnL entry, with cost basis and daily statements that reconcile.
 
 ### M13 — Shadow mode (live paper trading)
-- **Builds:** the chosen strategy runs live. Each time it would act, Mavren records exactly what transaction it *would* send, why, and what the risk engine said, then compares with what happened afterwards. Nothing is signed or sent.
+- **Builds:** the chosen strategy runs live. Each time it would act, Mavren records exactly what transaction it *would* send, why, and what the risk engine said, then compares with what happened afterwards. Each would-be transaction is also simulated against a local fork of Base. Nothing is signed or sent.
 - **Looks like:** a daily Telegram line: "Shadow: would have done [action] at block [n]; risk check passed; result since: [±x]".
 - **Done when:** several weeks of shadow results, all accounted for.
 
@@ -156,7 +159,7 @@ Assumptions & caveats: …
 
 ## Gated track — Execution (not planned)
 
-Only considered after M14, with a separately approved scope: tiny capital, hard limits enforced in Mavren's own code (not only the wallet provider's), transaction simulation before every send, manual approval for every action at first, and a kill switch. Bankr would be the wallet behind an adapter.
+Only considered after M14, with a separately approved scope: tiny capital in a dedicated Bankr account, hard limits enforced in Mavren's own code (not only the wallet provider's), an allowlist of contracts and function selectors, transaction simulation before every send, manual approval for every action at first, and a kill switch. Bankr would be the wallet behind an adapter. Fee claims would also belong here; Mavren only tracks them before then (D-015).
 
 ---
 
@@ -165,7 +168,7 @@ Only considered after M14, with a separately approved scope: tiny capital, hard 
 | When | Decision |
 |---|---|
 | Before M1 | Approve M1 (and the PROPOSED stack decisions D-005, D-006, D-013, D-014) |
-| M2 | Free Alchemy key or public RPC |
+| M2 | Data provider for history (free option if it works; paid needs approval) |
 | M6 | Telegram bot setup; GitHub Actions vs small server |
 | M9 | Bankr read-only key? LLM credits? |
 | End of V2 | **D-008: where Mavren may make markets, if anywhere** |
@@ -176,7 +179,7 @@ Only considered after M14, with a separately approved scope: tiny capital, hard 
 
 | Version | Expected cost |
 |---|---|
-| 1 | $0 (public RPC or free Alchemy tier; GitHub Actions free for public repos; Telegram free) |
+| 1 | $0 if a free history provider works; otherwise a small paid RPC bill (measured first, needs approval). GitHub Actions and Telegram free |
 | 2 | $0, plus optional LLM credits if approved (small) |
 | 3 | $0 (+ any external security/legal review Dan chooses) |
 | 4 | $0; optional domain |
@@ -186,7 +189,7 @@ Only considered after M14, with a separately approved scope: tiny capital, hard 
 1. **Data correctness:** tax accounting inside swaps could double-count volume. Mitigation: verify on real transactions first (M2).
 2. **KELD is small:** few trades make statistics noisy. Mitigation: report sample sizes and confidence, not just numbers.
 3. **The locked pool:** there may be no good market-making strategy for KELD at all. Mitigation: Version 2 answers this honestly; Mavren is still useful as intelligence.
-4. **Public RPC limits:** history downloads may be slow. Mitigation: free Alchemy tier, adaptive paging.
+4. **Data provider:** the public RPC refuses history queries and Alchemy's free tier is reportedly too narrow. Mitigation: test free providers first, keep the provider swappable, measure paid cost before asking.
 5. **Creator conflict of interest:** any trading by the creator's own agent needs legal review before it is even considered.
 
 ## Recommended first engineering task

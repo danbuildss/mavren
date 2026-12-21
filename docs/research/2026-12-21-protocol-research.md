@@ -75,8 +75,8 @@ The SDK ships ABIs for all of these (`src/abi/v5/`, MIT licensed), so we can reu
 
 1. ~~That `isLaunchToken(KELD)` is true.~~ **VERIFIED** at block 73300293: true.
 2. ~~PoolId, quote currency, tax, split, dividends, fee slots and recipients.~~ **VERIFIED** at block 73300293: poolId `0x4698741c…baac97`, native ETH pair, 1%/1% tax, 100% of the creator share to one reward slot, no dividend contract.
-3. Launch **block** (launch **time** verified: 2026-12-08 18:37:41 UTC). Still to find the exact block in M1.
-4. Whether the PoolManager `Swap` amounts include or exclude the hook's tax. The hook uses return deltas, so the trader's real amounts may differ from `Swap`. This must be checked against a real transaction trace before any volume number is trusted.
+3. ~~Launch block.~~ **VERIFIED:** block 67823431, tx `0x6dfe0e48…1220a43`; PoolKey hash matches the pool ID (`2026-12-21-bankr-research-review.md`).
+4. ~~Whether `Swap` amounts include the tax.~~ **VERIFIED on two transactions:** buys exclude the tax, sells include it. Volume must join `Swap` with the hook's `Trade` event (`2026-12-21-bankr-research-review.md`).
 5. Holder count, price and every market figure in earlier messages. All of them came from snapshots.
 
 ## 4. The structural finding: where can Mavren make markets?
