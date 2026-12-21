@@ -39,4 +39,4 @@ Not available yet. Installation steps will be added with the first runnable mile
 
 ## License
 
-Mavren is open source. The license is not chosen yet (proposed: Apache-2.0, see D-016 in [`DECISIONS.md`](DECISIONS.md)).
+Mavren is open source under the [Apache License 2.0](LICENSE).
