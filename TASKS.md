@@ -31,7 +31,7 @@
 - [x] CI workflow (typecheck, tests, build)
 - [x] **Founder:** review and merge the M1 pull request
 
-## Now — M2 Trade and holder history (APPROVED 2026-12-21, built, awaiting review)
+## Done — M2 Trade and holder history (merged 2026-12-21, PR #4)
 
 - [x] **Founder:** approve M2 and D-006 (2026-12-21)
 - [x] Allow three free Base RPC hosts in the `mavren` environment: publicnode, dRPC, LlamaRPC (2026-12-21)
@@ -41,7 +41,14 @@
 - [x] Tax-aware trade records (gross and net); tax credits, escrow credits and claims, transfers, liquidity changes
 - [x] Verify: Bankr's 1,403 swaps reproduced; dRPC and publicnode identical over the launch period; restart test; identical re-runs
 - [x] Tests, methodology (`docs/methodology/trade-history.md`), evidence (`docs/evidence/2026-12-21-m2-history.md`), docs
-- [ ] **Founder:** review and merge the M2 pull request
+- [x] **Founder:** review and merge the M2 pull request
+
+## Now — M3 Market metrics (APPROVED 2026-12-21, in progress)
+
+- [x] **Founder:** approve M3, dollar values via Chainlink (D-017) and GeckoTerminal cross-checks (D-018) (2026-12-21)
+- [x] Allow `docs.chain.link`, `reference-data-directory.vercel.app` and `api.geckoterminal.com` in the `mavren` environment (2026-12-21)
+- [ ] Part A: Uniswap V4 swap math (tested against Uniswap's own test values), replay of every real KELD swap, price, depth, price impact, sell ceiling, ETH/USD from Chainlink; pull request
+- [ ] Part B: volume windows, unique traders, volatility, holder classification and concentration, toxic flow, holder anomalies, GeckoTerminal cross-check; pull request
 
 ## Later
 
