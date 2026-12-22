@@ -124,3 +124,11 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Same moment, by hand:** GeckoTerminal's 13:40 minute close was 3.0361e-8 ETH and Mavren's mid was 3.0507e-8 (0.5%). For the 12:00–13:00 hour, GeckoTerminal had 0.2021 ETH and Mavren 0.2038 ETH gross (0.8%).
 - **Live with the fix:** at block 73800184, price −1.79% and volume −0.79%, so VERIFIED. The live snapshot at the same block was −15.08%.
 - **Result:** PASS.
+
+### Simulation engine (M7, D-025) — 2026-12-22
+- **Claim:** `mavren simulate` re-runs KELD's real trades exactly, and measures a strategy against "do nothing" and "hold".
+- **Evidence (live, local database at block 73825032):** with "do nothing", all 1,852 real swaps re-ran to the same pool state as their Swap events; the tax on real trades was 1.178575 ETH as recorded and as re-run; the end price equalled history to the wei. Two `--json` runs were byte-identical.
+- **"Hold" (1 ETH, half bought at launch):** paid 0.005000 ETH tax and 0.00001 ETH gas; its buy moved the price, so 0 of 1,852 later trades are unchanged, as expected. End value 5.07 ETH at the counterfactual end price.
+- **Gas assumption:** receipts of 12 recent KELD swaps on Base (2026-12-22) cost a median of 0.0000042 ETH all-in (L2 + L1), and at most 0.0000258 ETH. The setting is 0.00001 ETH, with a ×10 re-run every time.
+- **Engine check with a second pool (not a recommendation; strategies are compared in M8):** a full-range 0.3% position funded with about 1 ETH at launch earned 0.061 ETH in fees from 846 arbitrage trades, against a price-move effect of −2.44 ETH, because KELD's price rose about 15× after launch.
+- **Result:** PASS.

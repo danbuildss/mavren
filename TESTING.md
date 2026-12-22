@@ -79,5 +79,8 @@
 | 2026-12-22 | D-023 | `npm run typecheck` | Pass, 0 errors | — |
 | 2026-12-22 | D-024 | `npm test` | **172/172 passed** (17 files) | Adds 1 test: a network error retried once after 3 s and then sent; a 429 that asks for 7 s waits 7 s, then a 502 waits 3 s, then sent; a 429 asking for 120 s not retried; a 400 not retried; a network error that persists, tried 3 times. The partial-failure test now fails through every retry |
 | 2026-12-22 | D-024 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-22 | M7 | `npm test` | **187/187 passed** (18 files) | Adds 15 tests: the swap maths reports each step's fee (0.3% of 1e18 plus at most 2 wei; none at 0%); fees split between two positions exactly as Uniswap's formula; a position out of range earns nothing; add then remove returns the deposit less at most 1 unit; a 5% price move; arbitrage: none inside the 1.3% cost band, a 10% gap closed to inside it, with profit and tax equal to a hand re-run, none when profit < gas; on real KELD history, "do nothing" equals every trade, the tax and the end price; byte-identical output; "hold" pays 0.005 ETH tax and one gas; overspending refused; a second-pool position earns fees from arbitrage; config refused when wrong; the command runs the references and the gas ×10 run |
+| 2026-12-22 | M7 | Live: `mavren simulate` at block 73825032 | "do nothing": **1,852/1,852** trades equal to history; tax 1.178575 ETH both ways; end price equal to the wei. Two `--json` runs byte-identical (`cmp`). Each run takes about 0.1 s; with a second pool and arbitrage, about 12 s | — |
+| 2026-12-22 | M7 | `npm run typecheck`; `npm audit --omit=dev` | Pass, 0 errors; 0 vulnerabilities | — |
 
 M1 note: GitHub Actions CI passed on PR #3.

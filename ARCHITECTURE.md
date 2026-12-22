@@ -165,3 +165,9 @@ What each capability needs, and whether that need is confirmed today.
   - a failure step sends "Mavren run FAILED"
 - **Setup and running:** see `docs/operations/automatic-running.md`.
 
+## M7 as built: simulation engine
+- `src/sim/pool.ts` — `SimPool`: a simulated V4 pool on the exact swap maths (`src/protocols/uniswap-v4/`), with positions, Uniswap-style fee attribution per swap step, add/remove liquidity and the amount needed to move the price.
+- `src/sim/engine.ts` — `simulate()`: rebuilds the launch pool at `--from`, lets a strategy act, re-runs every real swap with the same amount in, runs arbitrage against a hypothetical second pool after every step, and keeps the ledger and daily snapshots. It is offline and reads only the database.
+- `src/sim/strategies.ts` — the references `do-nothing` and `hold`. Strategies use a narrow context (buy, sell, provide, open pool, add, remove) and cannot overspend.
+- `src/sim/run.ts` — config (`config/simulation.json`, `simulation-config/1`), the chosen strategy plus the references, the gas ×10 re-run, and the text summary.
+- The swap maths now also returns `steps` (fee, liquidity, tick per step); existing results are unchanged.

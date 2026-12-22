@@ -22,6 +22,7 @@ import { openDb, setMeta } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
 import { fetchGeckoTerminalHistory, fetchGeckoTerminalPool } from '../crosscheck/geckoterminal.js';
 import { toReportJson } from '../util/json.js';
+import { DEFAULT_SIMULATION, renderSimulation, runSimulation } from '../sim/run.js';
 
 const DEFAULT_RPC = 'https://mainnet.base.org';
 /** Chosen by test in M2 (D-014): free, no key, 50,000 blocks per log query. See docs/research/2026-12-21-history-provider-test.md. */
@@ -48,6 +49,7 @@ Commands:
   report   The daily market-health report: one page from stats, metrics and fees, saved as JSON and text (offline)
   notify   Send to Telegram what is due: the daily report, new notable items, status problems (send-only)
   telegram-connect  One-time setup: find the chat that messaged your bot and send it the next step
+  simulate Replay the market's real trades with a strategy, against "do nothing" and "hold" (offline; nothing is sent)
 
 Common options:
   --market <file>   Market config (default: ${DEFAULT_MARKET})
@@ -75,6 +77,12 @@ notify options (also --db, --at, --thresholds):
   --state <file>       What was already sent (default: data/notify-state-<market id>.json)
   --notify-config <f>  When to send (default: ${DEFAULT_NOTIFY})
   --dry-run            Print the messages instead of sending them
+
+simulate options (also --db, --to):
+  --strategy <id>      do-nothing or hold (default: hold). Second-pool strategies arrive in M8
+  --from <number>      The strategy starts after this block (default: launch block)
+  --sim-config <file>  Capital, gas and how inventory is obtained (default: ${DEFAULT_SIMULATION})
+  Every run repeats with gas ×10 (D-025 assumption 2). Same data and options give byte-identical output.
 
 Environment:
   MAVREN_RPC_URL          Official JSON-RPC endpoint (default: ${DEFAULT_RPC})
@@ -108,6 +116,9 @@ export async function main(argv: string[]): Promise<number> {
       to: { type: 'string' },
       chunk: { type: 'string' },
       sizes: { type: 'string' },
+      strategy: { type: 'string' },
+      from: { type: 'string' },
+      'sim-config': { type: 'string', default: DEFAULT_SIMULATION },
       json: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
@@ -126,16 +137,18 @@ export async function main(argv: string[]): Promise<number> {
     report: ['db', 'to', 'at', 'out', 'thresholds'],
     notify: ['db', 'at', 'thresholds', 'state', 'notify-config', 'dry-run'],
     'telegram-connect': [],
+    simulate: ['db', 'to', 'strategy', 'from'],
   };
   if (!(command in allowed)) {
     console.error(`Unknown command "${command}".\n\n${USAGE}`);
     return 1;
   }
-  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state'] as const) {
+  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state', 'strategy', 'from'] as const) {
     if (values[key] !== undefined && !allowed[command]!.includes(key)) throw new MavrenError('USAGE', `--${key} does not apply to ${command}`);
   }
 
   if (values.thresholds !== DEFAULT_THRESHOLDS && command !== 'report' && command !== 'notify') throw new MavrenError('USAGE', `--thresholds does not apply to ${command}`);
+  if (values['sim-config'] !== DEFAULT_SIMULATION && command !== 'simulate') throw new MavrenError('USAGE', '--sim-config applies only to simulate');
   if ((values['notify-config'] !== DEFAULT_NOTIFY || values['dry-run']) && command !== 'notify') throw new MavrenError('USAGE', `--notify-config and --dry-run apply only to notify`);
 
   if (command === 'telegram-connect') {
@@ -168,6 +181,22 @@ export async function main(argv: string[]): Promise<number> {
 
   const market = await loadMarketConfig(values.market);
   const dbPath = values.db ?? join('data', `${market.id}.sqlite`);
+
+  if (command === 'simulate') {
+    const db = openDb(dbPath);
+    try {
+      const out = await runSimulation(db, {
+        strategy: values.strategy ?? 'hold',
+        configFile: values['sim-config'],
+        ...(to === undefined ? {} : { toBlock: to }),
+        ...(values.from === undefined ? {} : { fromBlock: blockArg('--from', values.from)! }),
+      });
+      console.log(values.json ? toReportJson(out) : renderSimulation(out));
+      return 0;
+    } finally {
+      db.close();
+    }
+  }
 
   if (command === 'metrics') {
     const sizes = values.sizes?.split(',').map((s) => s.trim());
