@@ -99,6 +99,9 @@
 - [x] **Founder:** approve comparing GeckoTerminal at the same moment (D-023) (2026-12-22)
 - [x] Same-minute price and same-24-hours volume from GeckoTerminal's candles; `report-thresholds/2`; tests
 - [ ] **Founder:** review and merge the D-023 pull request
+- [x] **Founder:** approve retries for passing Telegram errors (D-024) (2026-12-22)
+- [x] Retry a network error or 5xx twice (3 s apart), and a 429 as long as Telegram asks (≤ 30 s); tests
+- [ ] **Founder:** review and merge the D-024 pull request
 - [ ] Before 2027-12-21: renew the GitHub key (it expires then); before 2028-03-10: move off GitHub API version 2022-11-28 (GitHub marks it deprecated)
 
 ## Later

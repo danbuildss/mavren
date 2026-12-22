@@ -112,3 +112,5 @@ The founder approved D-021, and the fixes are on the branch:
 **2026-12-22, later:** the founder approved D-022: wallet stories, Basescan links and a rule-based market read (`src/report/wallets.ts`, `docs/methodology/market-read.md`). 166 tests pass. **Next:** the founder merges the PR, then the first brief with the read arrives at 09:00 UTC+1 tomorrow. Thresholds are to be reviewed on 2026-12-29.
 
 **2026-12-22, later still:** the 14:00 UTC run sent a false caution, because GeckoTerminal's live price was 26% from Mavren's finalized block in a fast market. The founder approved D-023: compare GeckoTerminal's own candles at the same minute and the same 24 full hours (`report-thresholds/2`). 171 tests pass, and the change is VERIFIED live. **Next:** the founder merges the PR.
+
+**2026-12-22, evening:** a run failed on a one-off Telegram network error. The founder approved D-024 (retries), and the PR is open. 172 tests pass.

@@ -33,6 +33,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-021 | cron-job.org as the hourly trigger; founder-level Telegram messages | APPROVED |
 | D-022 | Wallet stories, Basescan links and a rule-based market read in messages | APPROVED |
 | D-023 | GeckoTerminal cross-check at the same moment as Mavren's block | APPROVED |
+| D-024 | Retry passing Telegram errors within a run | APPROVED |
 
 ---
 
@@ -211,3 +212,13 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
   - The live snapshot counts only within 300 s of the block. Thresholds version `report-thresholds/2`.
 - **Evidence:** at block 73782717, the same-minute price differed by 0.5% and an hour's volume by 0.8%. Live at 14:58 UTC: −1.79% and −0.79%, where the old comparison gave −15%.
 - **Approved:** by the founder in chat on 2026-12-22 ("Approve the fix").
+
+### D-024 — Retry passing Telegram errors within a run
+- **Date:** 2026-12-22 · **Status:** APPROVED
+- **Context:** the 15:46 UTC run on 2026-12-22 failed on a single network error while sending an alert ("request failed (TypeError)"). The failure notice sent seconds later went through. Nothing was lost (the alert stays due), but the founder got a "did not finish" notice.
+- **Decision:**
+  - Retry up to 2 more times, 3 s apart, after a network error or an HTTP 5xx.
+  - After HTTP 429, wait as long as Telegram asks if that is 30 s or less; otherwise leave the message for the next run.
+  - Other refusals (such as 400 or 401) are not retried.
+  - Known cost: if Telegram received a message but the answer was lost, the message may rarely arrive twice.
+- **Approved:** by the founder in chat on 2026-12-22 ("Approve the retry").

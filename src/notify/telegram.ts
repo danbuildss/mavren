@@ -15,7 +15,23 @@ export const MAX_MESSAGE = 4096;
 
 export type TelegramFetch = (url: string, init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
-const responseSchema = z.object({ ok: z.boolean(), description: z.string().optional(), result: z.unknown().optional() });
+const responseSchema = z.object({ ok: z.boolean(), description: z.string().optional(), result: z.unknown().optional(), parameters: z.object({ retry_after: z.number().optional() }).passthrough().optional() });
+
+/** Retries for passing problems (D-024): a network error, HTTP 429 (waiting as Telegram asks, up to 30 s) or a 5xx. */
+export interface RetryOptions {
+  /** Extra attempts after the first. */
+  retries: number;
+  delayMs: number;
+  pause: (ms: number) => Promise<void>;
+}
+export const DEFAULT_RETRY: RetryOptions = { retries: 2, delayMs: 3_000, pause: (ms) => new Promise((r) => setTimeout(r, ms)) };
+const MAX_RETRY_AFTER_SECONDS = 30;
+
+class Retryable extends Error {
+  constructor(readonly error: MavrenError, readonly waitMs: number | null) {
+    super(error.message);
+  }
+}
 
 export interface TelegramClient {
   /** pre: wrap plain text in a monospace block; html: the text is already Telegram HTML. */
@@ -33,24 +49,44 @@ export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export function createTelegram(token: string, fetchFn: TelegramFetch = fetch as unknown as TelegramFetch, timeoutMs = 15_000): TelegramClient {
+export function createTelegram(token: string, fetchFn: TelegramFetch = fetch as unknown as TelegramFetch, timeoutMs = 15_000, retry: RetryOptions = DEFAULT_RETRY): TelegramClient {
   if (!/^\d+:[A-Za-z0-9_-]{20,}$/.test(token)) throw new MavrenError('CONFIG_INVALID', 'TELEGRAM_BOT_TOKEN is missing or not in the form BotFather gives (digits:letters)');
-  const call = async (method: string, body: Record<string, unknown>): Promise<unknown> => {
+  const once = async (method: string, body: Record<string, unknown>): Promise<unknown> => {
     let res: Awaited<ReturnType<TelegramFetch>>;
     try {
       res = await fetchFn(`${TELEGRAM_API}/bot${token}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
     } catch (cause) {
       const why = cause instanceof Error ? cause.name : 'error';
-      throw new MavrenError('NOTIFY_ERROR', `Telegram ${method}: request failed (${redact(why, token)})`);
+      throw new Retryable(new MavrenError('NOTIFY_ERROR', `Telegram ${method}: request failed (${redact(why, token)})`), null);
     }
     let parsed: z.infer<typeof responseSchema>;
     try {
       parsed = responseSchema.parse(await res.json());
     } catch {
-      throw new MavrenError('NOTIFY_ERROR', `Telegram ${method}: HTTP ${res.status}, unexpected response`);
+      const err = new MavrenError('NOTIFY_ERROR', `Telegram ${method}: HTTP ${res.status}, unexpected response`);
+      if (res.status >= 500) throw new Retryable(err, null);
+      throw err;
     }
-    if (!res.ok || !parsed.ok) throw new MavrenError('NOTIFY_ERROR', `Telegram ${method}: HTTP ${res.status}${parsed.description ? `, ${redact(parsed.description, token)}` : ''}`);
+    if (!res.ok || !parsed.ok) {
+      const err = new MavrenError('NOTIFY_ERROR', `Telegram ${method}: HTTP ${res.status}${parsed.description ? `, ${redact(parsed.description, token)}` : ''}`);
+      const after = parsed.parameters?.retry_after;
+      if (res.status === 429) throw new Retryable(err, after !== undefined && after <= MAX_RETRY_AFTER_SECONDS ? after * 1000 : after === undefined ? null : -1);
+      if (res.status >= 500) throw new Retryable(err, null);
+      throw err;
+    }
     return parsed.result;
+  };
+  /** Retries passing problems; a network error after Telegram received the message may rarely show it twice. */
+  const call = async (method: string, body: Record<string, unknown>): Promise<unknown> => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await once(method, body);
+      } catch (e) {
+        if (!(e instanceof Retryable)) throw e;
+        if (attempt >= retry.retries || e.waitMs === -1) throw e.error;
+        await retry.pause(e.waitMs ?? retry.delayMs);
+      }
+    }
   };
   return {
     async sendMessage(chatId, text, options = {}) {
