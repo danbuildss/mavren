@@ -76,3 +76,70 @@ export async function fetchGeckoTerminalPool(chainId: number, poolId: string, fe
     return { source: 'geckoterminal', url, fetchedAt, ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+/**
+ * GeckoTerminal's own history at Mavren's block time (D-023), so the cross-check compares the same moment:
+ * - the last one-minute candle that closed at or before the block (its close, in ETH per token);
+ * - the hourly candles of the 24 full hours before the block's hour (volume in ETH).
+ * Mavren syncs only finalized blocks (about 20 minutes old on Base); the live pool snapshot is therefore not
+ * comparable in a fast market. Endpoint: /networks/{network}/pools/{pool}/ohlcv/{minute|hour}?currency=token.
+ */
+export interface GeckoTerminalHistory {
+  source: 'geckoterminal-ohlcv';
+  fetchedAt: string;
+  blockTimestamp: number;
+  ok: boolean;
+  error?: string;
+  /** Start of the minute candle (UNIX s) and its close, ETH per token. */
+  minute?: { start: number; closeQuote: string } | null;
+  /** Window [from, to) of full hours, the ETH volume of the candles in it, and how many candles had trades. */
+  hours?: { from: number; to: number; volumeQuote: string; candles: number };
+}
+
+const ohlcvSchema = z.object({ data: z.object({ attributes: z.object({ ohlcv_list: z.array(z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()])) }) }) });
+
+/** A JSON number as a plain decimal string (GeckoTerminal sends floats; this is a cross-check, not a metric). */
+export function plainDecimal(n: number, places: number): string {
+  if (!Number.isFinite(n) || n < 0) throw new Error(`not a non-negative number: ${n}`);
+  return n.toFixed(places).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+}
+
+export async function fetchGeckoTerminalHistory(
+  chainId: number,
+  poolId: string,
+  blockTimestamp: number,
+  fetchFn: FetchLike = fetch as unknown as FetchLike,
+  now = () => new Date(),
+  pause: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+): Promise<GeckoTerminalHistory> {
+  const network = NETWORKS[chainId];
+  const base = { source: 'geckoterminal-ohlcv' as const, fetchedAt: now().toISOString(), blockTimestamp };
+  if (!network) return { ...base, ok: false, error: `no GeckoTerminal network for chain ${chainId}` };
+  const url = (frame: 'minute' | 'hour', before: number, limit: number) =>
+    `${GECKOTERMINAL_BASE}/networks/${network}/pools/${poolId}/ohlcv/${frame}?aggregate=1&currency=token&before_timestamp=${before}&limit=${limit}`;
+  const get = async (u: string) => {
+    const res = await fetchFn(u, { signal: AbortSignal.timeout(15_000), headers: { accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const parsed = ohlcvSchema.safeParse(await res.json());
+    if (!parsed.success) throw new Error('unexpected response shape');
+    return parsed.data.data.attributes.ohlcv_list;
+  };
+  try {
+    // Candles are listed newest first; before_timestamp includes a candle that starts exactly then.
+    const minutes = await get(url('minute', blockTimestamp - 60, 1));
+    const m = minutes.find((c) => c[0] + 60 <= blockTimestamp);
+    await pause(2_000); // GeckoTerminal's public rate limit
+    const to = Math.floor(blockTimestamp / 3600) * 3600;
+    const from = to - 86_400;
+    const hours = (await get(url('hour', to - 3600, 24))).filter((c) => c[0] >= from && c[0] < to);
+    const volume = hours.reduce((s, c) => s + c[5], 0);
+    return {
+      ...base,
+      ok: true,
+      minute: m ? { start: m[0], closeQuote: plainDecimal(m[4], 18) } : null,
+      hours: { from, to, volumeQuote: plainDecimal(volume, 12), candles: hours.length },
+    };
+  } catch (err) {
+    return { ...base, ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}

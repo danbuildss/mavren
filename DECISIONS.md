@@ -32,6 +32,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-020 | Automatic running on GitHub Actions; Telegram delivery (daily 08:00 UTC, hourly alerts) | APPROVED |
 | D-021 | cron-job.org as the hourly trigger; founder-level Telegram messages | APPROVED |
 | D-022 | Wallet stories, Basescan links and a rule-based market read in messages | APPROVED |
+| D-023 | GeckoTerminal cross-check at the same moment as Mavren's block | APPROVED |
 
 ---
 
@@ -200,3 +201,13 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
   - no "smart money" labels (they would need paid data)
   - no LLM-written text (D-010 is still PROPOSED)
 - **Approved:** by the founder in chat on 2026-12-22 ("Approve this build").
+
+### D-023 — GeckoTerminal cross-check at the same moment as Mavren's block
+- **Date:** 2026-12-22 · **Status:** APPROVED · **Amends:** D-019 (how the cross-check is timed; the tolerances stand)
+- **Context:** Mavren reads only finalized blocks, about 20 minutes old on Base. GeckoTerminal's live snapshot describes the moment it is fetched. On a fast day the two differ for that reason alone: the 14:00 UTC run on 2026-12-22 reported a 26% price difference and a 19% volume difference, and sent a false caution.
+- **Decision:**
+  - Compare GeckoTerminal's own **one-minute close** before the block with Mavren's mid price at the end of that minute.
+  - Compare its **hourly volume** over the 24 full hours before the block's hour with Mavren's volume for the same hours.
+  - The live snapshot counts only within 300 s of the block. Thresholds version `report-thresholds/2`.
+- **Evidence:** at block 73782717, the same-minute price differed by 0.5% and an hour's volume by 0.8%. Live at 14:58 UTC: −1.79% and −0.79%, where the old comparison gave −15%.
+- **Approved:** by the founder in chat on 2026-12-22 ("Approve the fix").

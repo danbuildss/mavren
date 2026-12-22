@@ -5,7 +5,7 @@ import type { IndexPlan } from '../indexer/plan.js';
 import { getMeta, type Db } from '../store/db.js';
 import { ratioToFixed, unitsToFixed } from '../util/decimal.js';
 import { MavrenError } from '../util/errors.js';
-import type { GeckoTerminalSnapshot } from '../crosscheck/geckoterminal.js';
+import type { GeckoTerminalHistory, GeckoTerminalSnapshot } from '../crosscheck/geckoterminal.js';
 import { holderFacts, holders, loadTrades, logTokenPrice, loadUsdSeries, markouts, tradeWallets, volatility, volumeWindows, type HolderFacts, type Holders, type Markout, type Volatility, type VolumeWindow } from './flow.js';
 import { buildPoolModel, buyToPrice, midPriceRaw, poolReserves, replaySwaps, sellCeiling, sellToPrice, simulateBuy, simulateSell, type PoolModel } from './pool.js';
 import { toUsd, usdAt, type UsdPrice } from './usd.js';
@@ -150,7 +150,8 @@ export function computeMetrics(db: Db, options: { toBlock?: bigint; sizes?: stri
   const others = checks.filter((c) => c !== usdCheck);
   const status = others.some((c) => c.status === 'fail') ? 'FAILED' : usdOk ? 'VERIFIED' : 'DEGRADED';
   const ts = tsRow;
-  const crossCheck = atSynced ? buildCrossCheck(getMeta(db, 'crosscheck_geckoterminal'), reportTs, { pn, pd, usd, volume24: volume[0]!, reserveUsd, lastTrade: trades.at(-1), plan }) : null;
+  let crossCheck = atSynced ? buildCrossCheck(getMeta(db, 'crosscheck_geckoterminal'), reportTs, { pn, pd, usd, volume24: volume[0]!, reserveUsd, lastTrade: trades.at(-1), plan }) : null;
+  if (atSynced) crossCheck = withHistory(db, crossCheck, getMeta(db, 'crosscheck_geckoterminal_history'), reportTs, plan);
 
   return {
     methodology: METRICS_METHODOLOGY,
@@ -221,6 +222,54 @@ function impactFor(model: PoolModel, plan: IndexPlan, size: bigint, mid: { numer
     usd: toUsd(size, plan.quoteDecimals, usd),
   };
   return [buyRow, sellRow];
+}
+
+/** Row names of the same-moment comparison (D-023); the daily report's status uses these. */
+export const SAME_MINUTE_PRICE_ROW = 'price (ETH per token), same minute: GeckoTerminal close vs Mavren mid';
+export const SAME_HOURS_VOLUME_ROW = 'volume (ETH), same 24 full hours, Mavren gross incl. tax';
+
+/** Mavren's mid price (quote per token, 18 dp) after the last trade before a time, from the stored sqrtPriceX96. */
+function midBefore(db: Db, plan: IndexPlan, before: number): string | null {
+  const r = db
+    .prepare('SELECT t.sqrt_price_x96 AS s FROM trades t JOIN blocks k ON k.block_number = t.block_number WHERE k.timestamp < ? ORDER BY t.block_number DESC, t.log_index DESC LIMIT 1')
+    .get(before) as { s: string } | undefined;
+  if (!r) return null;
+  const s2 = BigInt(r.s) ** 2n;
+  const q = 2n ** 192n;
+  const td = 10n ** BigInt(plan.tokenDecimals);
+  const qd = 10n ** BigInt(plan.quoteDecimals);
+  // sqrtPrice² / 2^192 = currency1 per currency0 (raw units)
+  return plan.tokenIsCurrency0 ? ratioToFixed(s2 * td, q * qd, 18) : ratioToFixed(q * td, s2 * qd, 18);
+}
+
+/** Adds GeckoTerminal's candles for the same minute and the same 24 full hours (D-023), when stored for this block. */
+function withHistory(db: Db, cc: CrossCheck | null, raw: string | undefined, reportTs: number, plan: IndexPlan): CrossCheck | null {
+  if (!raw) return cc;
+  const h = JSON.parse(raw) as GeckoTerminalHistory;
+  if (h.blockTimestamp !== reportTs || !h.ok) return cc;
+  const rows: CrossCheck['rows'] = [];
+  if (h.minute) {
+    const mine = midBefore(db, plan, h.minute.start + 60);
+    rows.push({ item: SAME_MINUTE_PRICE_ROW, mavren: mine, geckoterminal: h.minute.closeQuote, differencePercent: pctDiff(mine, h.minute.closeQuote) });
+  }
+  if (h.hours) {
+    const v = db
+      .prepare('SELECT t.quote_gross AS g FROM trades t JOIN blocks k ON k.block_number = t.block_number WHERE k.timestamp >= ? AND k.timestamp < ?')
+      .all(h.hours.from, h.hours.to) as { g: string }[];
+    const mine = unitsToFixed(v.reduce((s, x) => s + BigInt(x.g), 0n), plan.quoteDecimals, 12);
+    rows.push({ item: SAME_HOURS_VOLUME_ROW, mavren: mine, geckoterminal: h.hours.volumeQuote, differencePercent: pctDiff(mine, h.hours.volumeQuote) });
+  }
+  const base: CrossCheck = cc ?? { source: 'geckoterminal', fetchedAt: h.fetchedAt, secondsAfterBlock: Math.round(Date.parse(h.fetchedAt) / 1000) - reportTs, ok: true, rows: [] };
+  return { ...base, ok: true, rows: [...rows, ...base.rows] };
+}
+
+/** (theirs − mine) ÷ mine, in percent (2 dp); null when mine is missing or zero. */
+function pctDiff(mine: string | null, theirs: string): string | null {
+  if (mine === null) return null;
+  const [mn, md] = decimalRatio(mine);
+  const [tn, td] = decimalRatio(theirs);
+  if (mn === 0n) return null;
+  return ratioToFixed((tn * md - mn * td) * 100n, mn * td, 2);
 }
 
 /** Side-by-side with GeckoTerminal. Differences are shown, never used; see the methodology for known causes. */

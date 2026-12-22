@@ -118,3 +118,9 @@ Result:       PASS / FAIL / PARTIAL, with notes
   `walletStory` gives a multiple of 2.84, sold out. This matches the hand calculation.
 - **A transfer, not a buy:** 0xb62A…dbac's 3.8% came by transfer from 0x40b8…8f9F (38,143,306 tokens out of one, the same into the other). The story names the source.
 - **Result:** PASS on live data. Delivery on Telegram follows the merge.
+
+### GeckoTerminal cross-check at the same moment (D-023) — 2026-12-22
+- **Cause of the false caution at 14:00 UTC:** `sync` reads the finalized block (73782717, 13:41:59 UTC). GeckoTerminal's snapshot was fetched 1672 s later, and in that time the price moved about 26%.
+- **Same moment, by hand:** GeckoTerminal's 13:40 minute close was 3.0361e-8 ETH and Mavren's mid was 3.0507e-8 (0.5%). For the 12:00–13:00 hour, GeckoTerminal had 0.2021 ETH and Mavren 0.2038 ETH gross (0.8%).
+- **Live with the fix:** at block 73800184, price −1.79% and volume −0.79%, so VERIFIED. The live snapshot at the same block was −15.08%.
+- **Result:** PASS.

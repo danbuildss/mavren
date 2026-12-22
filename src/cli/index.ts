@@ -20,7 +20,7 @@ import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
 import { clankerV5HookAbi } from '../protocols/clanker-v5/abis.js';
 import { openDb, setMeta } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
-import { fetchGeckoTerminalPool } from '../crosscheck/geckoterminal.js';
+import { fetchGeckoTerminalHistory, fetchGeckoTerminalPool } from '../crosscheck/geckoterminal.js';
 import { toReportJson } from '../util/json.js';
 
 const DEFAULT_RPC = 'https://mainnet.base.org';
@@ -323,6 +323,14 @@ export async function main(argv: string[]): Promise<number> {
       const snapshot = await fetchGeckoTerminalPool(market.chainId, plan.poolId);
       setMeta(db, 'crosscheck_geckoterminal', JSON.stringify(snapshot));
       console.error(`  cross-check: GeckoTerminal ${snapshot.ok ? 'snapshot saved' : `unavailable (${snapshot.error})`}`);
+      // GeckoTerminal's own candles at the synced block's time, so the comparison is for the same moment (D-023).
+      const ts = (db.prepare('SELECT timestamp FROM blocks WHERE block_number = ?').get(Number(result.syncedTo)) as { timestamp: number } | undefined)?.timestamp;
+      if (ts !== undefined) {
+        await new Promise((r) => setTimeout(r, 2_000));
+        const history = await fetchGeckoTerminalHistory(market.chainId, plan.poolId, ts);
+        setMeta(db, 'crosscheck_geckoterminal_history', JSON.stringify(history));
+        console.error(`  cross-check: GeckoTerminal history ${history.ok ? 'saved' : `unavailable (${history.error})`}`);
+      }
     }
     const stats = computeStats(db);
     console.log(values.json ? toReportJson(stats) : renderStats(stats));
