@@ -218,7 +218,7 @@ export async function main(argv: string[]): Promise<number> {
     }
     const messages = planMessages(report, state, config, at);
     if (values['dry-run']) {
-      console.log(messages.length === 0 ? 'Nothing to send.' : messages.map((m) => `--- ${m.kind} (${m.key})\n${m.text}`).join('\n'));
+      console.log(messages.length === 0 ? 'Nothing to send.' : messages.map((m) => `--- ${m.kind} (${m.keys.join(", ")})\n${m.text}`).join('\n'));
       return report.status === 'FAILED' ? 2 : 0;
     }
     const chatId = process.env.TELEGRAM_CHAT_ID ?? '';
@@ -227,7 +227,8 @@ export async function main(argv: string[]): Promise<number> {
     await saveNotifyState(statePath, result.state);
     console.log(`Report status ${report.status}. Sent ${result.sent} of ${messages.length} message(s): ${messages.map((m) => m.kind).join(', ') || 'none due'}.`);
     if (result.error) throw result.error;
-    return report.status === 'FAILED' ? 2 : 0;
+    // A FAILED report has already been explained in a system notice; the run itself succeeded.
+    return 0;
   }
 
   if (command === 'fees') {

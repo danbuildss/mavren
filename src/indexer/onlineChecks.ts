@@ -30,6 +30,33 @@ export function stateFromHistory(db: Db, plan: IndexPlan, toBlock: number): { sq
   return { sqrtPriceX96: BigInt(a.sqrtPriceX96), tick: Number(a.tick), liquidity: BigInt(a.liquidity) };
 }
 
+/**
+ * The ETH/USD proxy on Base (a Chainlink SVR "shared" feed) shows a new round some seconds after the aggregator
+ * emits it: measured 31 s on 2026-12-22 (round 26179, event block 73663740, first shown by the proxy 155 blocks later).
+ * A stored round younger than this at the checked block may therefore not be visible through the proxy yet.
+ * Allowance: 4 × the measured delay.
+ */
+export const USD_PROXY_DELAY_ALLOWANCE_SECONDS = 120n;
+
+/**
+ * Whether the proxy's latestRoundData at the target is consistent with the stored history: it equals the latest
+ * stored round, or an earlier stored round when every newer stored round was published less than the allowance
+ * before the target (so the proxy may not show it yet).
+ */
+export function usdAnswerConsistent(db: Db, toBlock: number, targetTimestamp: bigint, onchain: { answer: bigint; updatedAt: bigint }): { matches: boolean; pendingRounds: number } {
+  const rows = (db
+    .prepare("SELECT args FROM logs WHERE stream = 'usd:AnswerUpdated' AND block_number <= ? ORDER BY block_number DESC, log_index DESC LIMIT 20")
+    .all(toBlock) as { args: string }[]).map((r) => JSON.parse(r.args) as { current: string; updatedAt: string });
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]!;
+    if (BigInt(r.current) === onchain.answer && BigInt(r.updatedAt) === onchain.updatedAt) {
+      const newer = rows.slice(0, i);
+      return { matches: newer.every((n) => targetTimestamp - BigInt(n.updatedAt) < USD_PROXY_DELAY_ALLOWANCE_SECONDS), pendingRounds: newer.length };
+    }
+  }
+  return { matches: false, pendingRounds: 0 };
+}
+
 export function lastUsdAnswer(db: Db, toBlock: number): { answer: bigint; updatedAt: bigint; block: number } | null {
   const row = db
     .prepare("SELECT block_number, args FROM logs WHERE stream = 'usd:AnswerUpdated' AND block_number <= ? ORDER BY block_number DESC, log_index DESC LIMIT 1")
@@ -84,8 +111,7 @@ export async function runOnlineChecks(db: Db, official: ReadOnlyChain, plan: Ind
         description === f.description &&
         decimals === f.decimals &&
         last !== null &&
-        last.answer === answer &&
-        last.updatedAt === updatedAt,
+        usdAnswerConsistent(db, Number(target), targetBlock.timestamp, { answer, updatedAt }).matches,
     };
   }
   return result;

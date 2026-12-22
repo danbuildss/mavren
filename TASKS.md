@@ -79,9 +79,21 @@
 - [x] `mavren notify`: daily report once a day, new notable items and status problems once each, state remembered
 - [x] GitHub Actions workflow: hourly, cached database, failure message, manual connect and test-failure buttons
 - [x] Tests with a fake Telegram; setup guide; docs; pull request
-- [ ] **Founder:** review and merge the M6 pull request
-- [ ] **Founder:** after merge, save `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as GitHub secrets (guided)
-- [ ] One week of reports on time; a deliberate failure produces a message
+- [x] **Founder:** review and merge the M6 pull request (PR #9)
+- [x] **Founder:** after merge, save `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as GitHub secrets (guided) (2026-12-22)
+- [x] A deliberate failure produces a message (2026-12-22)
+- [ ] One week of reports on time (2026-12-22 to 2026-12-29), then tune thresholds; consider a daily report archive
+
+### M6 follow-up — founder-level messages and a reliable trigger (D-021, APPROVED 2026-12-22)
+
+- [x] **Founder:** approve cron-job.org as the hourly trigger, the message redesign and the fixes (2026-12-22)
+- [x] Fix the false FAILED from the Chainlink proxy delay (measured 31 s; allowance 120 s)
+- [x] Plain-language daily brief, one grouped alert per run, system notices apart from market news, times in UTC+1
+- [x] Calmer failure notice without a link preview
+- [x] **Founder:** create a GitHub key limited to mavren + Actions, and the cron-job.org job; test run answered 204 and started run 51029584971 (success) (2026-12-22)
+- [ ] **Founder:** review and merge the pull request
+- [ ] Watch the first runs after merge: one run per hour, the new brief at 09:00 UTC+1
+- [ ] Before 2027-12-21: renew the GitHub key (it expires then); before 2028-03-10: move off GitHub API version 2022-11-28 (GitHub marks it deprecated)
 
 ## Later
 

@@ -94,3 +94,18 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Output:** `status VERIFIED`, 24/24 checks. Price +42.7% in 24h; two new wallets at 9.63% and 1.11% of supply. See [`docs/evidence/2026-12-22-m5-daily-report.md`](docs/evidence/2026-12-22-m5-daily-report.md).
 - **Independent check:** the price change and both holder changes confirmed with StateView and `balanceOf` read onchain at both blocks. Same inputs gave byte-identical output; old data gave DEGRADED.
 - **Result:** PASS.
+
+### Automatic running and Telegram (M6) — 2026-12-22
+- **Where:** GitHub Actions, workflow `Mavren` (`.github/workflows/mavren.yml`), on `main`.
+- **Runs:**
+  - `connect-telegram`: success.
+  - `run` 50937626630: success in 9 min. Full sync to block 73544797, status VERIFIED, 3 alerts sent.
+  - `test-failure`: failed on purpose, and the failure message was delivered (Telegram HTTP 200).
+- **Privacy check:** the public logs show neither the bot key (masked) nor the chat ID.
+- **Result:** PASS for setup and delivery. The one-week on-time check is still running (to 2026-12-29).
+
+### Founder-level messages and hourly trigger (D-021) — 2026-12-22
+- **Chainlink fix:** the ETH/USD proxy showed round 26179 31 s after its `AnswerUpdated` event (block 73663740 → 73663895). The morning run's check at block 73663758 read the previous round and failed. With a 120 s allowance, `mavren metrics` at that block is VERIFIED.
+- **Trigger:** cron-job.org test request → HTTP 204 → run 51029584971 started at 10:05:17 UTC and succeeded (VERIFIED, block 73711706).
+- **Messages:** the new brief and grouped alert rendered from the live database of 2026-12-22; delivery in the new format follows the merge.
+- **Result:** PASS for the fix and the trigger; hourly reliability and the new format on Telegram not yet observed.

@@ -30,6 +30,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-018 | GeckoTerminal public API as a cross-check only | APPROVED |
 | D-019 | Daily report status rules: stale after 1 hour; GeckoTerminal disagreement degrades | APPROVED |
 | D-020 | Automatic running on GitHub Actions; Telegram delivery (daily 08:00 UTC, hourly alerts) | APPROVED |
+| D-021 | cron-job.org as the hourly trigger; founder-level Telegram messages | APPROVED |
 
 ---
 
@@ -168,4 +169,18 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
   - GitHub may delay scheduled runs, or rarely drop one.
   - Schedules in public repositories are switched off after 60 days without repository activity; GitHub emails first, and turning them back on takes one click.
 - **Approved:** by the founder in chat on 2026-12-22, together with M6 ("Approve M6, GitHub Actions, hourly alerts, 08:00 UTC").
+
+### D-021 — cron-job.org as the hourly trigger; founder-level Telegram messages
+- **Date:** 2026-12-22 · **Status:** APPROVED · **Amends:** D-020 (the trigger and the message style; everything else stands)
+- **Context:**
+  - On the first live night, GitHub's own schedule started 1 of about 8 hourly runs (01:07–08:07 UTC), so the daily report did not go out on time.
+  - The messages were too technical, and one run sent 9 separate holder alerts.
+  - A false FAILED came from the Chainlink ETH/USD check: the proxy still returned the previous round seconds after a new `AnswerUpdated`.
+- **Decision:**
+  - **Trigger:** cron-job.org (free) presses the workflow's "Run workflow" button (`workflow_dispatch`) every hour. GitHub's schedule stays on as a backup.
+  - **The key it uses:** a fine-grained GitHub token limited to the mavren repository and the Actions permission. It can start or stop runs, but cannot change code or read secrets. It is held by the founder at cron-job.org and never enters the repository.
+  - **Messages:** rewritten in plain language for a founder, from fixed rules (no LLM, D-010). There are three kinds: a daily brief, one grouped alert message at most per run, and system notices kept separate from market news. Times are shown in the founder's time zone.
+  - **The ETH/USD check:** fixed so that a round published seconds before the check is not treated as an error.
+- **Rejected for now:** Render or another always-on host. Paid plans start at about $7 a month for a worker, and Mavren does not need to run 24/7 until shadow mode (M13).
+- **Approved:** by the founder in chat on 2026-12-22 ("Yes", approving cron-job.org, the message redesign and the fixes).
 

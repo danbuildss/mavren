@@ -74,7 +74,16 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 - 152 offline tests pass. Not yet run on GitHub or against real Telegram.
 - Guide: `docs/operations/automatic-running.md`.
 
-**Next:** the founder merges, saves `TELEGRAM_BOT_TOKEN`, runs connect-telegram, saves `TELEGRAM_CHAT_ID`, then tests with run and test-failure. M6 is done after a week of on-time reports. After that, M7 (simulation engine) needs approval.
+**M6 merged (PR #9) and live (2026-12-22):**
+- The founder saved both secrets.
+- connect-telegram succeeded.
+- The first `run` (full sync, 9 min) was VERIFIED and sent 3 alerts.
+- `test-failure` delivered the failure message.
+
+**Next:**
+1. Watch one week (to 2026-12-29): daily reports on time, hourly runs green, cache reused.
+2. Then tune the notable thresholds, and propose a daily report archive (reports now exist only in Telegram).
+3. Close M6. M7 (simulation engine) needs founder approval.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.
@@ -86,3 +95,16 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 - The fixture `keld-history-67823431-67825500.json` now also holds real block timestamps and the StateView pool state at its last block. A fixture regenerated from a sync must keep them.
 - The test fixture ends before KELD's only claim (block 68223414). Claims are unit-tested on synthetic events, and the real claim is checked by a live test.
 - The pool model assumes liquidity never changed after launch; the `liquidity-unchanged` check fails closed if that stops being true.
+
+**2026-12-22, after M6 went live:** the first night showed three problems:
+1. GitHub's schedule started 1 of about 8 hourly runs.
+2. One run sent 9 separate holder alerts.
+3. A false FAILED came from the Chainlink proxy showing a new round 31 s late.
+
+The founder approved D-021, and the fixes are on the branch:
+- cron-job.org as the hourly trigger (set up and tested: 204, run 51029584971 succeeded)
+- founder-level messages (`src/notify/messages.ts`)
+- a 120 s allowance in the Chainlink check
+- a calmer failure notice
+
+161 tests pass. **Next:** the founder merges the PR. Then watch for one run per hour and the new brief at 08:00 UTC, and keep the week review on 2026-12-29. The GitHub key expires on 2027-12-21.

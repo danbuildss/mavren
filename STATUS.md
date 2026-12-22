@@ -3,7 +3,7 @@
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
 - **Last updated:** 2026-12-22
-- **Phase:** M6 — Telegram and automatic running built (pull request awaiting founder review; then the founder's secrets and a week of live running). M1–M5 merged (PRs #3–#8).
+- **Phase:** M6 — Telegram and automatic running **live since 2026-12-22** (PR #9 merged; secrets saved; first live run and failure test passed). In its one-week observation period. M1–M5 merged (PRs #3–#8).
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
@@ -14,7 +14,14 @@
 - **`mavren metrics`, part B** (M3): volume and trade counts (24h, 7d, 30d, all; ETH and USD at each trade's ETH price), unique traders two ways (transaction senders and wallets by token flow), hourly and daily volatility, markouts at 5 minutes, 1 hour and 24 hours, holders with protocol addresses separated, top-10 concentration, holder facts, and a GeckoTerminal cross-check. 11 checks, all passing at block 73519834. A full sync from empty takes about 8 minutes. See `docs/evidence/2026-12-21-m3b-activity-holders.md`.
 - **`mavren fees`** (M4): creator tax earned (exact, per trade; 24h, 7d, 30d, all; ETH and USD), claim history with the D-012 split between tokens, the unclaimed balance, recipients, and Clanker's share for context. `sync` now reads the escrow's `owed` balance at every sync, and the report reconciles against it to the wei. 5 checks, all passing at block 73523703. See `docs/evidence/2026-12-21-m4-fees.md`.
 - **`mavren report`** (M5): the daily market-health report. One page and one JSON file per day from `stats`, `metrics` and `fees` at one block, plus 24-hour changes, notable items and one status with reasons (D-019). The same data, block and time give a byte-identical report. VERIFIED with 24/24 checks for 2026-12-22. See `docs/evidence/2026-12-22-m5-daily-report.md`.
-- **`mavren notify` / `mavren telegram-connect` and the GitHub Actions workflow** (M6, built, **not yet running**): hourly sync and alerts, the daily report at 08:00 UTC, failure messages, all to Telegram. Tested here against a fake Telegram only. It starts working once the PR is merged and the founder has saved the two secrets.
+- **`mavren notify` / `mavren telegram-connect` and the GitHub Actions workflow** (M6, **live**): hourly sync and alerts, the daily report at 08:00 UTC, failure messages, all to Telegram. On 2026-12-22, from GitHub Actions:
+  - the connect step reached the founder's chat without logging its ID
+  - the first full run (9 min, from an empty cache) was VERIFIED and sent 3 alerts
+  - a deliberate failure sent "Mavren run FAILED" (Telegram answered HTTP 200)
+- **Founder-level messages and cron-job.org trigger** (D-021, on the branch, not merged yet):
+  - plain-language daily brief, one grouped alert per run, system notices kept apart from market news, times in UTC+1
+  - the Chainlink check no longer fails on a round published seconds before the check
+  - cron-job.org presses the workflow's "Run workflow" button every hour; its test on 2026-12-22 started run 51029584971, which succeeded (VERIFIED sync to block 73711706, daily report sent)
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
@@ -59,11 +66,13 @@
 - **Who controls the creator reward address** `0x0AC6…9726`: not shown by the chain; the founder has not confirmed it.
 - **Why Clanker's share is 527 wei less than the creator's in total:** consistent with rounding; not confirmed from the contract source.
 - **Notable-item thresholds** (20% price, 30% depth, 1% of supply): a first guess, not yet tuned on real days.
-- **The workflow on GitHub and real Telegram delivery:** not yet run. A workflow can only run from `main`, and this workspace cannot reach Telegram.
+- **A full week of on-time daily reports:** observation runs 2026-12-22 to 2026-12-29. On the first night GitHub's own schedule started 1 of about 8 hourly runs; cron-job.org (D-021) is meant to fix that, but its hourly reliability has not been observed yet.
+- **The new message format on Telegram:** rendered and tested offline on real data; not yet delivered (needs the merge).
+- **Archive of daily reports:** reports currently exist only in Telegram (and inside the run cache). A downloadable archive is a proposed follow-up.
 - **Alchemy limits:** not checked; not needed now.
 
 ## Blockers
 
 1. ~~Base RPC blocked.~~ Resolved: a personal `mavren` cloud environment now allows `mainnet.base.org`, `base.blockscout.com` and the Bankr, Uniswap and Clanker docs.
 2. ~~D-007~~ Decided: public repo, Notes.MD in git. Branch pushed 2026-12-21.
-3. Founder review of the M6 pull request, then saving `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as GitHub secrets (`docs/operations/automatic-running.md`).
+3. None. M6 is in its one-week observation period (through 2026-12-29).

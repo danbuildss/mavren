@@ -83,13 +83,15 @@ export interface DailyReport {
   creatorTax: { earned24hEth: string; earned24hUsd: string | null; unclaimedEth: string; unclaimedUsd: string | null; earnedAllEth: string };
   crossCheck: { compared: boolean; note: string; priceDifferencePercent: string | null; volume24hDifferencePercent: string | null };
   notable: Notable[];
+  /** The same figures at the compared block (24 hours earlier); null with less than a day of history. */
+  previous: { priceEth: string; priceUsd: string | null; volume24hEth: string; volume24hUsd: string | null; trades: number; holders: number; top10PercentOfCirculating: string } | null;
   sources: { stats: HistoryStats['status']; metrics: MarketMetrics['status']; fees: FeeReport['status'] };
   checks: (Check & { source: 'stats' | 'metrics' | 'fees' })[];
 }
 
 /** Decimal string → bigint at 30 decimals (exact for every Mavren figure). */
 const SCALE = 30;
-function fixed(s: string): bigint {
+export function fixed(s: string): bigint {
   const neg = s.startsWith('-');
   const [w, f = ''] = (neg ? s.slice(1) : s).split('.');
   const v = BigInt(w! + f.padEnd(SCALE, '0').slice(0, SCALE));
@@ -231,6 +233,17 @@ export function buildDailyReport(db: Db, options: { at: Date; toBlock?: bigint; 
     creatorTax: { earned24hEth: e24.amount, earned24hUsd: e24.usd, unclaimedEth: fees.totals.unclaimedThisMarket, unclaimedUsd: fees.totals.unclaimedUsd, earnedAllEth: eAll.amount },
     crossCheck,
     notable,
+    previous: prev
+      ? {
+          priceEth: prev.price.quotePerToken,
+          priceUsd: prev.price.usdPerToken,
+          volume24hEth: prev.volume.find((w) => w.window === '24h')!.quoteGross,
+          volume24hUsd: prev.volume.find((w) => w.window === '24h')!.usdGross,
+          trades: prev.volume.find((w) => w.window === '24h')!.trades,
+          holders: prev.holders.counts.holders,
+          top10PercentOfCirculating: prev.holders.top10PercentOfCirculating,
+        }
+      : null,
     sources: { stats: stats.status, metrics: metrics.status, fees: fees.status },
     checks,
   };
@@ -255,7 +268,7 @@ export function sig(s: string, digits: number): string {
   const intDigits = v.toString().length - SCALE; // may be ≤ 0
   return round(s, Math.max(0, digits - intDigits));
 }
-const thousands = (s: string) => {
+export const thousands = (s: string) => {
   const [w, f] = s.split('.');
   const neg = w!.startsWith('-');
   const g = (neg ? w!.slice(1) : w!).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
