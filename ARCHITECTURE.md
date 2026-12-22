@@ -154,6 +154,7 @@ What each capability needs, and whether that need is confirmed today.
 
 - **`src/notify/telegram.ts`:** a send-only Bot API client with validated responses. The key never appears in an error.
 - **`src/notify/run.ts`:** decides what is due (`planMessages`: daily brief, one grouped alert, status notice, recovery) and sends it in order, recording each success in a small state file. A failed send leaves the rest for the next run.
+- **`src/report/wallets.ts`** (D-022, `market-read/1`): wallet stories (cost, proceeds, multiple, sold out, sources of transferred tokens) and the 24h market read (phase, new-buyer share, profit-takers, busiest hour). It is part of the report JSON (`read`, `wallets`).
 - **`src/notify/messages.ts`** (D-021): turns a report into plain-language Telegram HTML from fixed rules; every number is taken from the report, never computed by an LLM. Times use `timeZone` from `config/notify.json`.
 - **CLI:** `mavren notify` (with `--dry-run`) and `mavren telegram-connect`, the one-time setup that never prints the chat ID.
 - **`.github/workflows/mavren.yml`:**

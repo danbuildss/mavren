@@ -88,40 +88,157 @@ function holderSentence(r: DailyReport): string | null {
   return c > 0 ? `${c} new holder${c === 1 ? '' : 's'} arrived.` : `${-c} holder${c === -1 ? '' : 's'} left.`;
 }
 
-function groupNotables(list: Notable[], r: DailyReport): string[] {
+const link = (a: string) => `<a href="https://basescan.org/address/${a}">${short(a)}</a>`;
+const ethUsd = (r: DailyReport, eth: string) => `${round(eth, 3)} ETH${r.usd ? ` (~${usd(mul(eth, r.usd.usdPerEth))})` : ''}`;
+const pctSupply = (s: string) => `${round(s.replace('-', ''), 1)}%`;
+const day = (isoTs: string | null, tz: TimeZone) => (isoTs ? localTime(isoTs, tz).date.replace(/^\w+ /, '') : 'an unknown date');
+const hoursBetween = (a: string | null, b: string | null) => (a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 3_600_000) : null);
+const multipleText = (m: string) => `${round(m, 1)}×`;
+
+/** One seller's story as HTML lines (headline, facts, meaning). */
+function sellerStory(r: DailyReport, n: Notable, tz: TimeZone): string[] {
+  const a = n.facts.address!;
+  const w = r.wallets[a];
+  const sold = pctSupply(n.facts.changePercentOfSupply!);
+  if (!w) return [`<b>A large holder sold ${sold} of all tokens.</b>`, link(a)];
+  const out: string[] = [];
+  const m = w.multiple === null ? null : num(w.multiple);
+  if (w.bought.trades === 0) {
+    out.push(`<b>A holder sold ${sold} of all tokens it never bought.</b>`, link(a));
+    out.push(`• It received its tokens by transfer${w.mainSource ? ` from ${link(w.mainSource)}` : ''}, so its cost is unknown`);
+  } else {
+    if (w.exited) out.push(m !== null && m >= 1 ? `<b>A holder has sold out, at about ${multipleText(w.multiple!)} its cost.</b>` : `<b>A holder has sold out at a loss (${multipleText(w.multiple ?? '0')} its cost).</b>`);
+    else out.push(m !== null && m >= 1 ? `<b>A holder took profit: sold ${sold} of all tokens at about ${multipleText(w.multiple!)} its cost.</b>` : `<b>A holder sold ${sold} of all tokens at a loss (${multipleText(w.multiple ?? '0')} its cost).</b>`);
+    out.push(link(a));
+    out.push(`• Bought ${e(round(w.bought.percentOfSupply, 1))}% of all tokens ${w.bought.trades === 1 ? 'on' : 'from'} ${e(day(w.bought.first, tz))}, for ${e(ethUsd(r, w.bought.eth))}`);
+    const held = hoursBetween(w.bought.first, w.sold.last);
+    out.push(`• Sold in ${w.sold.trades} step${w.sold.trades === 1 ? '' : 's'}${held !== null ? `, the last ${held} hours after its first buy` : ''}${w.costRecovered && !w.exited ? '; it already has its money back' : ''}`);
+    out.push(`• Took out ${e(ethUsd(r, w.sold.eth))} in total`);
+  }
+  if (!w.exited) out.push(`• Still holds ${e(round(w.balancePercentOfSupply, 1))}% of all tokens`);
+  let meaning: string;
+  if (w.bought.trades === 0) meaning = 'Tokens that are moved in and then sold are sometimes team, airdrop or OTC allocations. Worth knowing who this is.';
+  else if (m !== null && m >= 1) meaning = 'Profit-taking after a run is normal and not a sign of trouble on its own. Worth watching if other early buyers do the same.';
+  else meaning = 'Selling at a loss can mean a holder lost confidence. One seller is not a trend.';
+  out.push('', `<i>What it means:</i> ${e(meaning)}`);
+  return out;
+}
+
+/** Buyers and receivers, grouped into one or two lines. */
+function buyerLines(r: DailyReport, ins: Notable[]): string[] {
   const lines: string[] = [];
-  const price = list.find((n) => n.id === 'price-move');
-  if (price) lines.push(`Price ${num(price.facts.changePercent!) > 0 ? 'up' : 'down'} ${pct(price.facts.changePercent!)} in 24 hours${r.price.usd ? ` (now ${usdSmall(r.price.usd)})` : ''}.`);
-  const ins = list.filter((n) => n.id === 'holder-change' && !n.facts.changePercentOfSupply!.startsWith('-'));
-  const outs = list.filter((n) => n.id === 'holder-change' && n.facts.changePercentOfSupply!.startsWith('-'));
-  if (outs.length > 0) {
-    const sorted = [...outs].sort((a, b) => num(a.facts.changePercentOfSupply!) - num(b.facts.changePercentOfSupply!));
-    lines.push(
-      `${outs.length === 1 ? 'A large holder' : `${outs.length} large holders`} sold more than 1% of all tokens: ${sorted
-        .slice(0, 3)
-        .map((n) => `${short(n.facts.address!)} (${pct(n.facts.changePercentOfSupply!, 1)})`)
-        .join(', ')}${outs.length > 3 ? ' and others' : ''}.`,
-    );
+  const bought = ins.filter((n) => (r.wallets[n.facts.address!]?.bought.trades ?? 1) > 0);
+  const moved = ins.filter((n) => r.wallets[n.facts.address!]?.bought.trades === 0);
+  if (bought.length > 0) {
+    const largest = bought.reduce((x, y) => (num(y.facts.changePercentOfSupply!) > num(x.facts.changePercentOfSupply!) ? y : x));
+    const newOnes = bought.filter((n) => {
+      const w = r.wallets[n.facts.address!];
+      return w?.firstSeen && Date.parse(r.at) - Date.parse(w.firstSeen) < 48 * 3_600_000;
+    }).length;
+    const head =
+      bought.length === 1
+        ? `One wallet bought ${pctSupply(largest.facts.changePercentOfSupply!)} of all tokens: ${link(largest.facts.address!)}.`
+        : `${bought.length} wallets each bought more than 1% of all tokens (largest: ${link(largest.facts.address!)}, ${pctSupply(largest.facts.changePercentOfSupply!)}).`;
+    lines.push(head + (newOnes > 0 ? ` ${newOnes === bought.length ? (bought.length === 1 ? 'It is' : 'All are') : `${newOnes} are`} new in the last 48 hours.` : ''));
   }
-  if (ins.length > 0) {
-    const largest = ins.reduce((a, b) => (num(b.facts.changePercentOfSupply!) > num(a.facts.changePercentOfSupply!) ? b : a));
-    lines.push(ins.length === 1 ? `One wallet picked up ${pct(largest.facts.changePercentOfSupply!, 1)} of all tokens (${short(largest.facts.address!)}).` : `${ins.length} wallets each picked up more than 1% of all tokens (largest: ${pct(largest.facts.changePercentOfSupply!, 1)}).`);
+  for (const n of moved) {
+    const w = r.wallets[n.facts.address!]!;
+    lines.push(`${link(n.facts.address!)} received ${pctSupply(n.facts.changePercentOfSupply!)} of all tokens by transfer${w.mainSource ? ` from ${link(w.mainSource)}` : ''}, not by buying. Often a move between wallets of one owner; Mavren cannot confirm that.`);
   }
-  for (const d of list.filter((n) => n.id === 'depth-drop')) lines.push(`The pool got thinner: it takes ${pct(d.facts.changePercent!)} less to move the price 5% ${d.facts.side}.`);
-  for (const c of list.filter((n) => n.id === 'claim')) lines.push(`Creator fees were claimed: ${round(c.facts.amount!, 4)} ETH.`);
   return lines;
+}
+
+/** All due notable items as HTML blocks (each block is a list of lines). */
+function notableBlocks(list: Notable[], r: DailyReport, tz: TimeZone): string[][] {
+  const blocks: string[][] = [];
+  const price = list.find((n) => n.id === 'price-move');
+  if (price) blocks.push([`<b>Price ${num(price.facts.changePercent!) > 0 ? 'up' : 'down'} ${e(pct(price.facts.changePercent!))} in 24 hours</b>${r.price.usd ? ` (now ${e(usdSmall(r.price.usd)!)})` : ''}.`]);
+  const holders = list.filter((n) => n.id === 'holder-change');
+  const outs = holders.filter((n) => n.facts.changePercentOfSupply!.startsWith('-')).sort((x, y) => num(x.facts.changePercentOfSupply!) - num(y.facts.changePercentOfSupply!));
+  for (const n of outs.slice(0, 3)) blocks.push(sellerStory(r, n, tz));
+  if (outs.length > 3) blocks.push([`${outs.length - 3} more large holders sold; details in the next daily brief.`]);
+  const ins = buyerLines(r, holders.filter((n) => !n.facts.changePercentOfSupply!.startsWith('-')));
+  if (ins.length > 0) blocks.push(ins);
+  for (const d of list.filter((n) => n.id === 'depth-drop')) blocks.push([e(`The pool got thinner: it takes ${pct(d.facts.changePercent!)} less to move the price 5% ${d.facts.side}.`)]);
+  for (const c of list.filter((n) => n.id === 'claim')) blocks.push([e(`Creator fees were claimed: ${round(c.facts.amount!, 4)} ETH.`)]);
+  return blocks;
+}
+
+const PHASE_NAMES: Record<string, string> = {
+  'too-early': 'Too early to tell',
+  quiet: 'Quiet',
+  momentum: 'Momentum',
+  'sell-off': 'Sell-off',
+  accumulation: 'Accumulation',
+  'profit-taking': 'Profit-taking',
+  distribution: 'Distribution',
+  balanced: 'Balanced',
+};
+
+/** Mavren's read: the phase in words (fixed rules, market-read/1). */
+export function readText(r: DailyReport): string {
+  const x = r.read;
+  const name = PHASE_NAMES[x.phase]!;
+  switch (x.phase) {
+    case 'too-early':
+      return `${name}: less than a day of history.`;
+    case 'quiet':
+      return `${name}: little price movement and normal trading.`;
+    case 'momentum': {
+      const who =
+        x.newBuyerSharePercent !== null && num(x.newBuyerSharePercent) >= 50
+          ? `new wallets are driving the price (${x.newBuyerSharePercent}% of buying came from wallets new in the last 48 hours).`
+          : 'existing holders are buying more.';
+      const pt = x.profitTakers24h > 0 ? ` Early buyers are starting to take profits: ${x.profitTakers24h} sold at 1.5× their cost or more${x.exits24h > 0 ? `, and ${x.exits24h} sellers sold everything` : ''}.` : '';
+      return `${name}: ${who}${pt}`;
+    }
+    case 'sell-off':
+      return `${name}: the price fell sharply and sellers were in control (${round(x.sells24hEth, 2)} ETH sold vs ${round(x.buys24hEth, 2)} ETH bought).`;
+    case 'accumulation':
+      return `${name}: more ETH came in through buys than went out through sells (${round(x.buys24hEth, 2)} vs ${round(x.sells24hEth, 2)} ETH), without a big price move.`;
+    case 'profit-taking':
+      return `${name}: more ETH went out through sells than came in (${round(x.sells24hEth, 2)} vs ${round(x.buys24hEth, 2)} ETH) while the price held up.`;
+    case 'distribution':
+      return `${name}: holders are selling into a falling price (${round(x.sells24hEth, 2)} ETH sold vs ${round(x.buys24hEth, 2)} ETH bought).`;
+    default:
+      return `${name}: buying and selling roughly matched.`;
+  }
+}
+
+/** Up to three things to watch (fixed rules). */
+export function watchList(r: DailyReport): string[] {
+  const w: string[] = [];
+  const c = r.price.change24hPercent === null ? null : num(r.price.change24hPercent);
+  if (r.read.top10New48h >= 3) w.push(`Whether the new large holders keep holding: ${r.read.top10New48h} of the top 10 arrived in the last 48 hours.`);
+  if (c !== null && c >= 20 && r.previous) w.push(`Whether the price holds above yesterday's level (${r.previous.priceUsd ? usdSmall(r.previous.priceUsd) : `${sig(r.previous.priceEth, 3)} ETH`}).`);
+  if (c !== null && c <= -20) w.push('Whether the selling slows down.');
+  if (num(r.holders.top10PercentOfCirculating) >= 50) w.push(`The top 10 own ${round(r.holders.top10PercentOfCirculating, 0)}%: a sale by any one of them moves the price.`);
+  if (num(r.creatorTax.unclaimedEth) > 0) w.push(`Creator fees waiting to be claimed: ${usd(r.creatorTax.unclaimedUsd, 2) ?? `${round(r.creatorTax.unclaimedEth, 4)} ETH`}.`);
+  return w.slice(0, 3);
+}
+
+/** One line per seller for the daily brief. */
+function sellerLine(r: DailyReport, n: Notable): string {
+  const w = r.wallets[n.facts.address!];
+  const parts = [`${link(n.facts.address!)} sold ${pctSupply(n.facts.changePercentOfSupply!)} of all tokens`];
+  if (w?.bought.trades === 0) parts.push(' it had received by transfer');
+  else if (w?.multiple) parts.push(` at about ${multipleText(w.multiple)} its cost`);
+  if (w?.exited) parts.push(', and has sold out');
+  return parts.join('') + '.';
 }
 
 /** The daily brief (HTML for Telegram). */
 export function renderBrief(r: DailyReport, tz: TimeZone): string {
   const when = localTime(r.at, tz);
   const dataAt = localTime(r.block.timestamp, tz);
-  const short1 = [priceSentence(r.price.change24hPercent), activitySentence(r), holderSentence(r)].filter(Boolean).join(' ');
+  const summary = [priceSentence(r.price.change24hPercent), activitySentence(r), holderSentence(r)].filter(Boolean).join(' ');
   const depth = depthUsd(r);
   const lines: string[] = [];
   lines.push(`<b>KELD · Daily brief</b> · ${e(when.date)}`, '');
   if (r.status === 'FAILED') lines.push(`⚠️ <b>Treat today's numbers with care:</b> ${e(plainReasons(r).join('; '))}.`, '');
-  lines.push(`<b>In short:</b> ${e(short1)}`, '');
+  lines.push(`<b>In short:</b> ${e(summary)}`, '');
+  lines.push(`<b>Mavren's read</b>`, e(readText(r)), '');
+
   const price = r.price.usd ? `${usdSmall(r.price.usd)}` : `${sig(r.price.eth, 3)} ETH`;
   const ch = r.price.change24hPercent === null ? '' : ` (${num(r.price.change24hPercent) >= 0 ? 'up' : 'down'} ${pct(r.price.change24hPercent)} in 24h)`;
   lines.push(`<b>Price</b>  ${e(price)}${e(ch)}`);
@@ -132,20 +249,32 @@ export function renderBrief(r: DailyReport, tz: TimeZone): string {
   const hc = r.holders.change24h === null ? '' : ` (${r.holders.change24h >= 0 ? '+' : ''}${r.holders.change24h})`;
   lines.push(`<b>Holders</b>  ${r.holders.count}${hc} · the top 10 own ${round(r.holders.top10PercentOfCirculating, 0)}%${e(top)}`);
   lines.push(`<b>Creator fees</b>  ${e(usd(r.creatorTax.earned24hUsd, 2) ?? `${round(r.creatorTax.earned24hEth, 4)} ETH`)} earned in 24h · ${e(usd(r.creatorTax.unclaimedUsd, 2) ?? `${round(r.creatorTax.unclaimedEth, 4)} ETH`)} waiting to be claimed`);
+  const bh = r.read.busiestHour;
+  if (bh) {
+    const s = localTime(bh.start, tz).time;
+    const end = localTime(new Date(Date.parse(bh.start) + 3_600_000).toISOString(), tz).time;
+    lines.push(`<b>Busiest hour</b>  ${s}–${end}: the price swung ${e(pct(bh.rangePercent))} within the hour (${bh.trades} trades)`);
+  }
 
-  // What it means: rule-based observations
   const means: string[] = [];
-  if (r.volume24h.sells > 0 && r.volume24h.buys / r.volume24h.sells >= 1.5) means.push(`Buyers outnumbered sellers about ${(r.volume24h.buys / r.volume24h.sells).toFixed(1)} to 1.`);
-  else if (r.volume24h.buys > 0 && r.volume24h.sells / r.volume24h.buys >= 1.5) means.push(`Sellers outnumbered buyers about ${(r.volume24h.sells / r.volume24h.buys).toFixed(1)} to 1.`);
-  means.push(...groupNotables(r.notable.filter((n) => n.id === 'holder-change' || n.id === 'claim'), r));
+  if (r.volume24h.sells > 0 && r.volume24h.buys / r.volume24h.sells >= 1.5) means.push(e(`Buyers outnumbered sellers about ${(r.volume24h.buys / r.volume24h.sells).toFixed(1)} to 1.`));
+  else if (r.volume24h.buys > 0 && r.volume24h.sells / r.volume24h.buys >= 1.5) means.push(e(`Sellers outnumbered buyers about ${(r.volume24h.sells / r.volume24h.buys).toFixed(1)} to 1.`));
+  const holders = r.notable.filter((n) => n.id === 'holder-change');
+  means.push(...buyerLines(r, holders.filter((n) => !n.facts.changePercentOfSupply!.startsWith('-'))));
+  const outs = holders.filter((n) => n.facts.changePercentOfSupply!.startsWith('-')).sort((x, y) => num(x.facts.changePercentOfSupply!) - num(y.facts.changePercentOfSupply!));
+  means.push(...outs.slice(0, 3).map((n) => sellerLine(r, n)));
+  if (outs.length > 3) means.push(`${outs.length - 3} more large holders sold.`);
+  for (const c of r.notable.filter((n) => n.id === 'claim')) means.push(e(`Creator fees were claimed: ${round(c.facts.amount!, 4)} ETH.`));
   if (r.previous) {
     const d = num(r.holders.top10PercentOfCirculating) - num(r.previous.top10PercentOfCirculating);
     if (d <= -2) means.push('Ownership is spreading out: the biggest holders own a smaller share than a day ago.');
     if (d >= 2) means.push('Ownership is getting more concentrated: the biggest holders own a larger share than a day ago.');
   }
-  if (depth !== null && num(depth) < 500) means.push(`The pool is still small, so a trade of a few hundred dollars moves the price noticeably. Expect sharp swings.`);
+  if (depth !== null && num(depth) < 500) means.push('The pool is still small, so a trade of a few hundred dollars moves the price noticeably. Expect sharp swings.');
   else if (r.depth5.downChange24hPercent !== null && num(r.depth5.downChange24hPercent) <= -20) means.push('The pool got thinner than a day ago, so the price moves more easily.');
-  if (means.length > 0) lines.push('', '<b>What it means</b>', ...means.map((m) => `• ${e(m)}`));
+  if (means.length > 0) lines.push('', '<b>What it means</b>', ...means.map((m) => `• ${m}`));
+  const watch = watchList(r);
+  if (watch.length > 0) lines.push('', '<b>What to watch</b>', ...watch.map((m) => `• ${e(m)}`));
 
   const tail =
     r.status === 'VERIFIED'
@@ -160,7 +289,8 @@ export function renderBrief(r: DailyReport, tz: TimeZone): string {
 /** One grouped alert for the notable items that are due. */
 export function renderAlert(r: DailyReport, due: Notable[], tz: TimeZone): string {
   const t = localTime(r.at, tz);
-  return [`<b>KELD · Alert</b> · ${t.time} (${e(tz.label)})`, '', ...groupNotables(due, r).map((l) => e(l)), '', '<i>Information, not advice. More in the next daily brief.</i>'].join('\n');
+  const blocks = notableBlocks(due, r, tz).map((b) => b.join('\n'));
+  return [`<b>KELD · Alert</b> · ${t.time} (${e(tz.label)})`, '', blocks.join('\n\n'), '', '<i>Information, not advice. More in the next daily brief.</i>'].join('\n');
 }
 
 export function renderStatusNotice(r: DailyReport, tz: TimeZone): string {

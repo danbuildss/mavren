@@ -31,6 +31,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-019 | Daily report status rules: stale after 1 hour; GeckoTerminal disagreement degrades | APPROVED |
 | D-020 | Automatic running on GitHub Actions; Telegram delivery (daily 08:00 UTC, hourly alerts) | APPROVED |
 | D-021 | cron-job.org as the hourly trigger; founder-level Telegram messages | APPROVED |
+| D-022 | Wallet stories, Basescan links and a rule-based market read in messages | APPROVED |
 
 ---
 
@@ -184,3 +185,18 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Rejected for now:** Render or another always-on host. Paid plans start at about $7 a month for a worker, and Mavren does not need to run 24/7 until shadow mode (M13).
 - **Approved:** by the founder in chat on 2026-12-22 ("Yes", approving cron-job.org, the message redesign and the fixes).
 
+### D-022 — Wallet stories, Basescan links and a rule-based market read
+- **Date:** 2026-12-22 · **Status:** APPROVED · **Builds on:** D-021
+- **Context:**
+  - An alert like "a large holder sold 1.1%" did not say who the wallet was or whether it mattered.
+  - Professional market-maker reports and onchain tools add context: the wallet's history, and a short read with what to watch.
+  - AI "analyst" agents tend to slide into trade calls, which Mavren must not make.
+- **Decision:**
+  - Every large-holder alert tells the wallet's story from chain data: when it bought, what it paid, what it sold, at what multiple, and what it still holds, with a Basescan link.
+  - The daily brief gets "Mavren's read" (a phase chosen by fixed rules), a "busiest hour" line and "What to watch" (at most three items).
+  - Methodology `market-read/1` (`docs/methodology/market-read.md`).
+- **Not included:**
+  - no buy or sell calls
+  - no "smart money" labels (they would need paid data)
+  - no LLM-written text (D-010 is still PROPOSED)
+- **Approved:** by the founder in chat on 2026-12-22 ("Approve this build").

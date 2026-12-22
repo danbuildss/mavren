@@ -60,7 +60,7 @@ export function createTelegram(token: string, fetchFn: TelegramFetch = fetch as 
       const body = options.pre
         ? { chat_id: chatId, text: `<pre>${escapeHtml(clipped)}</pre>`, parse_mode: 'HTML' }
         : options.html
-          ? { chat_id: chatId, text: text.length > room ? text.slice(0, room).replace(/<[^>]*$/, '') : text, parse_mode: 'HTML' }
+          ? { chat_id: chatId, text: text.length > room ? text.slice(0, room).replace(/<[^>]*$/, '') : text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } }
           : { chat_id: chatId, text: clipped };
       await call('sendMessage', { ...body, disable_web_page_preview: true });
     },

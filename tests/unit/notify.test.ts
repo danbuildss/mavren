@@ -114,8 +114,8 @@ describe('what to send, and when (D-020)', () => {
     // one grouped alert covering both items
     expect(first.map((m) => m.kind)).toEqual(['alert']);
     expect(first[0]!.keys).toEqual(['price-move:up', 'holder-change:0xabc:out']);
-    expect(first[0]!.text).toContain('Price up 25% in 24 hours');
-    expect(first[0]!.text).toContain('A large holder sold more than 1% of all tokens: 0xabc…xabc (2.0%).');
+    expect(first[0]!.text).toContain('<b>Price up 25% in 24 hours</b>');
+    expect(first[0]!.text).toContain('<b>A large holder sold 2.0% of all tokens.</b>');
     const f = fakeFetch(() => ({ json: { ok: true } }));
     const { state: after } = await deliver(first, r, createTelegram(TOKEN, f.fn), '42', state, at(`${r.date}T09:07:00Z`));
     expect(planMessages(r, after, CONFIG, at(`${r.date}T10:07:00Z`))).toEqual([]);
