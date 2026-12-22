@@ -1,0 +1,284 @@
+{
+  "methodology": "daily-report/1",
+  "thresholds": "report-thresholds/1",
+  "status": "VERIFIED",
+  "reasons": [],
+  "market": {
+    "id": "keld-base",
+    "token": "0xc9aC8ABB30A5b390433DF02f285BB771fb2fCccC",
+    "poolId": "0x4698741c069992ea96a34df45c73ad6b9e46741cb3b8d72bbb88575837baac97"
+  },
+  "date": "2026-12-22",
+  "at": "2026-12-22T00:07:21.000Z",
+  "block": {
+    "number": "73533191",
+    "timestamp": "2026-12-21T23:50:13.000Z",
+    "dataAgeSeconds": 1028
+  },
+  "comparedWith": {
+    "number": "73101824",
+    "timestamp": "2026-12-20T23:52:20.000Z"
+  },
+  "historyDigest": "30ec65f961b66bcbeaf4a18d6cbf8606a6230dbbfccad8099165844514f8f135",
+  "usd": {
+    "usdPerEth": "1484.24201416",
+    "updatedAt": "2026-12-21T23:46:39.000Z",
+    "ageSeconds": 214,
+    "fresh": true
+  },
+  "price": {
+    "eth": "0.000000007826583838",
+    "usd": "0.000011616545",
+    "change24hPercent": "42.7138"
+  },
+  "marketCap": {
+    "eth": "7.826583837712939561",
+    "usd": "11616.54"
+  },
+  "volume24h": {
+    "eth": "2.053251380577129171",
+    "usd": "3052.54",
+    "trades": 40,
+    "buys": 21,
+    "sells": 19,
+    "traders": 22,
+    "senders": 31
+  },
+  "depth5": {
+    "downEth": "0.118215044771919327",
+    "upEth": "0.116459395855248775",
+    "downChange24hPercent": "19.4629",
+    "upChange24hPercent": "19.4629"
+  },
+  "liquidity": {
+    "reserveEth": "1.883728284468656518",
+    "reserveTokens": "596522883.029799",
+    "reserveUsd": "9725.44",
+    "sellCeilingEth": "1.883728284468656518"
+  },
+  "holders": {
+    "count": 68,
+    "change24h": 2,
+    "top10PercentOfCirculating": "76.5011",
+    "top1PercentOfCirculating": "23.8802"
+  },
+  "creatorTax": {
+    "earned24hEth": "0.010266256902885647",
+    "earned24hUsd": "15.26",
+    "unclaimedEth": "0.050473722607519823",
+    "unclaimedUsd": "74.92",
+    "earnedAllEth": "0.442538684100473702"
+  },
+  "crossCheck": {
+    "compared": true,
+    "note": "GeckoTerminal fetched 1028 s after the block",
+    "priceDifferencePercent": "0.97",
+    "volume24hDifferencePercent": "-1.60"
+  },
+  "notable": [
+    {
+      "id": "price-move",
+      "text": "Price rose 42.7% in 24h",
+      "facts": {
+        "from": "0.000000005484112967",
+        "to": "0.000000007826583838",
+        "changePercent": "42.7138"
+      }
+    },
+    {
+      "id": "holder-change",
+      "text": "0x40b816Ee8cF3d5a0Defc82c01881604aea948f9F gained 96,325,446 tokens (9.63% of supply) in 24h; now holds 96,325,446",
+      "facts": {
+        "address": "0x40b816Ee8cF3d5a0Defc82c01881604aea948f9F",
+        "from": "0.000000",
+        "to": "96325445.649405",
+        "changePercentOfSupply": "9.6325"
+      }
+    },
+    {
+      "id": "holder-change",
+      "text": "0x7DeEE50560a986aF8719756A88f06b63bC500a83 gained 11,144,280 tokens (1.11% of supply) in 24h; now holds 11,144,280",
+      "facts": {
+        "address": "0x7DeEE50560a986aF8719756A88f06b63bC500a83",
+        "from": "0.000000",
+        "to": "11144279.693030",
+        "changePercentOfSupply": "1.1144"
+      }
+    }
+  ],
+  "sources": {
+    "stats": "VERIFIED",
+    "metrics": "VERIFIED",
+    "fees": "VERIFIED"
+  },
+  "checks": [
+    {
+      "id": "coverage",
+      "description": "Every stream is downloaded up to the report block",
+      "status": "pass",
+      "detail": "all streams cover block 73533191",
+      "source": "stats"
+    },
+    {
+      "id": "swaps-match-trade-events",
+      "description": "Every Swap in the pool has the hook's Trade event in the same transaction",
+      "status": "pass",
+      "detail": "1428 swaps, 1428 Trade events, 0 mismatched transaction(s)",
+      "source": "stats"
+    },
+    {
+      "id": "swap-direction-consistent",
+      "description": "Quote and token amounts have opposite signs and the quote currency matches the pool",
+      "status": "pass",
+      "detail": "0 problem(s)",
+      "source": "stats"
+    },
+    {
+      "id": "tax-matches-credits",
+      "description": "In every transaction, the tax on trades equals what the hook credits to recipients",
+      "status": "pass",
+      "detail": "0 transaction(s) differ",
+      "source": "stats"
+    },
+    {
+      "id": "liquidity-locked-history",
+      "description": "No liquidity was added to or removed from the pool after the launch block",
+      "status": "pass",
+      "detail": "1 liquidity change(s), all in launch block 67823431",
+      "source": "stats"
+    },
+    {
+      "id": "block-hashes-consistent",
+      "description": "All logs from the same block carry the same block hash",
+      "status": "pass",
+      "detail": "consistent",
+      "source": "stats"
+    },
+    {
+      "id": "no-negative-balances",
+      "description": "No holder balance computed from transfers is negative (a sign of missing transfers)",
+      "status": "pass",
+      "detail": "414 addresses",
+      "source": "stats"
+    },
+    {
+      "id": "balances-sum-to-supply",
+      "description": "Balances computed from every transfer add up to the onchain total supply",
+      "status": "pass",
+      "detail": "sum 1000000000000000000000000000, totalSupply 1000000000000000000000000000",
+      "source": "stats"
+    },
+    {
+      "id": "holders-match-chain",
+      "description": "The largest computed balances match balanceOf on the official RPC",
+      "status": "pass",
+      "detail": "10 checked at block 73533191, 0 mismatch(es)",
+      "source": "stats"
+    },
+    {
+      "id": "pool-replay-exact",
+      "description": "Replaying every stored swap through the pool model reproduces its amounts, price, tick and liquidity exactly",
+      "status": "pass",
+      "detail": "1428/1428 exact",
+      "source": "metrics"
+    },
+    {
+      "id": "liquidity-unchanged",
+      "description": "The model uses one liquidity layout for the whole history, so no liquidity may change after launch",
+      "status": "pass",
+      "detail": "1 position change(s), 0 after launch",
+      "source": "metrics"
+    },
+    {
+      "id": "sell-ceiling-matches-flows",
+      "description": "The sell ceiling equals the net quote paid into the pool, less Uniswap rounding (at most 2 wei per swap, always in the pool’s favour)",
+      "status": "pass",
+      "detail": "inflow 1.883728284468656828, ceiling 1.883728284468656518, remainder 310 wei over 1428 swaps",
+      "source": "metrics"
+    },
+    {
+      "id": "trade-senders",
+      "description": "Every trade transaction has its sender (tx.from), read from the chain with the block hash checked",
+      "status": "pass",
+      "detail": "1428/1428 trades",
+      "source": "metrics"
+    },
+    {
+      "id": "reserves-within-poolmanager",
+      "description": "The PoolManager holds at least this pool's modelled token reserve",
+      "status": "pass",
+      "detail": "PoolManager 596629746.073664, pool reserve 596522883.029799",
+      "source": "metrics"
+    },
+    {
+      "id": "trade-timestamps",
+      "description": "Every block with a trade has a stored timestamp whose block hash matched its logs",
+      "status": "pass",
+      "detail": "1187/1187 trade blocks",
+      "source": "metrics"
+    },
+    {
+      "id": "pool-state-matches-chain",
+      "description": "The pool's price, tick and liquidity onchain equal the state after the last stored swap",
+      "status": "pass",
+      "detail": "onchain tick 186666, history tick 186666",
+      "source": "metrics"
+    },
+    {
+      "id": "block-time-matches-chain",
+      "description": "The stored timestamp of the synced block equals the official RPC",
+      "status": "pass",
+      "detail": "1797897013 vs 1797897013",
+      "source": "metrics"
+    },
+    {
+      "id": "holder-kinds-known",
+      "description": "The code kind (account, EIP-7702 delegated or contract) of every holder was read at the synced block",
+      "status": "pass",
+      "detail": "68/68 holders",
+      "source": "metrics"
+    },
+    {
+      "id": "usd-feed-consistent",
+      "description": "The stored USD price equals the feed's latestRoundData, from the expected aggregator, description and decimals",
+      "status": "pass",
+      "detail": "answer 148424201416, aggregator 0x05c84a58FE042275b37db038bAAcD15F410c7bB0",
+      "source": "metrics"
+    },
+    {
+      "id": "usd-price-fresh",
+      "description": "The USD price is no older than the feed's heartbeat",
+      "status": "pass",
+      "detail": "age 214 s, heartbeat 1200 s",
+      "source": "metrics"
+    },
+    {
+      "id": "creator-credits-in-escrow",
+      "description": "Every creator credit from the hook has a matching escrow credit (same transaction, recipient, currency and amount)",
+      "status": "pass",
+      "detail": "1428/1428 matched",
+      "source": "fees"
+    },
+    {
+      "id": "claims-within-balance",
+      "description": "No claim exceeds the escrow balance just before it",
+      "status": "pass",
+      "detail": "1 claim(s), 0 over balance",
+      "source": "fees"
+    },
+    {
+      "id": "claim-attribution-sums",
+      "description": "Each claim is split between this market and other sources so that the parts add up to the claim (D-012)",
+      "status": "pass",
+      "detail": "1 claim(s) checked",
+      "source": "fees"
+    },
+    {
+      "id": "escrow-balance-matches-chain",
+      "description": "Credits minus claims equals the escrow's owed balance read onchain at the synced block, for every recipient and currency",
+      "status": "pass",
+      "detail": "1/1 balances equal",
+      "source": "fees"
+    }
+  ]
+}

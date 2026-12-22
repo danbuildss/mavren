@@ -28,6 +28,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-016 | Open-source license: Apache-2.0 | APPROVED |
 | D-017 | Dollar values from the Chainlink ETH/USD feed on Base | APPROVED |
 | D-018 | GeckoTerminal public API as a cross-check only | APPROVED |
+| D-019 | Daily report status rules: stale after 1 hour; GeckoTerminal disagreement degrades | APPROVED |
 
 ---
 
@@ -143,3 +144,14 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Context:** M3 needs an independent source to spot-check price and volume.
 - **Recommendation:** Use GeckoTerminal's free public API (no account, no key) only to compare against Mavren's own figures, and explain any differences. Mavren never takes a number from it into a metric (onchain evidence first).
 - **Approved:** by the founder in chat on 2026-12-21, together with M3.
+
+### D-019 — Daily report status rules
+- **Date:** 2026-12-22 · **Status:** APPROVED
+- **Context:** M5's daily report must say DEGRADED instead of guessing when its data is old or sources disagree.
+- **Decision:**
+  - The report is DEGRADED when its data (the report block) is more than **1 hour** older than the report time, or the ETH/USD price is stale.
+  - It is also DEGRADED when GeckoTerminal disagrees beyond a tolerance: price more than **3%** apart, or 24h USD volume more than **10%** apart. GeckoTerminal still never supplies a number (D-018); it can only raise a warning.
+  - It is FAILED when any check in `stats`, `metrics` or `fees` fails.
+  - The thresholds live in a versioned config file, `config/report-thresholds.json`.
+- **Approved:** by the founder in chat on 2026-12-22, together with M5 ("Approve M5 as proposed").
+

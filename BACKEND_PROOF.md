@@ -87,3 +87,10 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Output:** `Status: VERIFIED`, 5/5 checks. Earned 0.442538684100473702 ETH; claimed 0.392064961492953879 ETH (one claim, block 68223414); unclaimed 0.050473722607519823 ETH. See [`docs/evidence/2026-12-21-m4-fees.md`](docs/evidence/2026-12-21-m4-fees.md) and the JSON next to it.
 - **Independent check:** the escrow's own `owed` balance, read onchain, equals Mavren's ledger now, one block before the claim, and at the claim block.
 - **Result:** PASS.
+
+### Daily market-health report (M5) — 2026-12-22
+- **Command:** `node dist/cli/index.js sync`, then `node dist/cli/index.js report`
+- **Block:** 73533191 (compared with 73101824, 24 hours earlier)
+- **Output:** `status VERIFIED`, 24/24 checks. Price +42.7% in 24h; two new wallets at 9.63% and 1.11% of supply. See [`docs/evidence/2026-12-22-m5-daily-report.md`](docs/evidence/2026-12-22-m5-daily-report.md).
+- **Independent check:** the price change and both holder changes confirmed with StateView and `balanceOf` read onchain at both blocks. Same inputs gave byte-identical output; old data gave DEGRADED.
+- **Result:** PASS.

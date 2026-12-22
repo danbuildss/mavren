@@ -143,3 +143,10 @@ What each capability needs, and whether that need is confirmed today.
 - **Timestamps:** `sync` now also stores block timestamps for escrow events, so claims have dates and dollar values.
 - **Read-only:** no claim path exists in the code (D-015). Claiming stays a manual action for the recipient.
 
+## M5 as built: daily market-health report
+
+- **`src/report/daily.ts`:** builds the report from `computeStats`, `computeMetrics` and `computeFees` at one block, plus `computeMetrics` at the block 24 hours earlier. Rendering uses fixed templates; there is no LLM (D-010).
+- **Deterministic:** the report time is a parameter. The module reads no clock and makes no network call.
+- **Status:** per D-019, with thresholds in `config/report-thresholds.json`, validated by zod.
+- **Output:** `data/reports/<market>/<date>.json` and `.md` (not committed: `data/` is ignored). M6 will send these.
+

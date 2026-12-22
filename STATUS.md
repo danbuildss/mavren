@@ -2,8 +2,8 @@
 
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
-- **Last updated:** 2026-12-21
-- **Phase:** M4 — creator fee accounting built (pull request awaiting founder review). M1 (PR #3), M2 (PR #4) and M3 (PRs #5 and #6) merged.
+- **Last updated:** 2026-12-22
+- **Phase:** M5 — daily market-health report built (pull request awaiting founder review). M1 (PR #3), M2 (PR #4), M3 (PRs #5 and #6) and M4 (PR #7) merged.
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
@@ -13,6 +13,7 @@
 - **`mavren metrics`** (M3 part A): price, ETH/USD, FDV, depth (±2/5/10%), price impact for 0.01–1 ETH buys and sells (with and without the 1% tax) and the sell ceiling, all from Uniswap's exact integer math, offline from the database. 8 checks, all passing at block 73508227 on 2026-12-21. Every one of KELD's 1,428 swaps is reproduced to the wei. `sync` now also stores Chainlink ETH/USD updates and block timestamps, and checks the pool state and the feed against the chain. See `BACKEND_PROOF.md` and `docs/methodology/market-metrics.md`.
 - **`mavren metrics`, part B** (M3): volume and trade counts (24h, 7d, 30d, all; ETH and USD at each trade's ETH price), unique traders two ways (transaction senders and wallets by token flow), hourly and daily volatility, markouts at 5 minutes, 1 hour and 24 hours, holders with protocol addresses separated, top-10 concentration, holder facts, and a GeckoTerminal cross-check. 11 checks, all passing at block 73519834. A full sync from empty takes about 8 minutes. See `docs/evidence/2026-12-21-m3b-activity-holders.md`.
 - **`mavren fees`** (M4): creator tax earned (exact, per trade; 24h, 7d, 30d, all; ETH and USD), claim history with the D-012 split between tokens, the unclaimed balance, recipients, and Clanker's share for context. `sync` now reads the escrow's `owed` balance at every sync, and the report reconciles against it to the wei. 5 checks, all passing at block 73523703. See `docs/evidence/2026-12-21-m4-fees.md`.
+- **`mavren report`** (M5): the daily market-health report. One page and one JSON file per day from `stats`, `metrics` and `fees` at one block, plus 24-hour changes, notable items and one status with reasons (D-019). The same data, block and time give a byte-identical report. VERIFIED with 24/24 checks for 2026-12-22. See `docs/evidence/2026-12-22-m5-daily-report.md`.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
@@ -43,6 +44,7 @@
   - Earned 0.4425 ETH ($639) since launch; claimed once, 0.3921 ETH on 2026-12-09.
   - Unclaimed 0.0505 ETH (about $75), equal to the escrow's own balance.
   - The reward address `0x0AC6…9726` earns from KELD only.
+- **KELD on 2026-12-22 (M5 report):** the price rose 42.7% in 24 hours. Two new wallets now hold 9.63% and 1.11% of supply. Both facts were confirmed onchain.
 - **Base block time** is not a fixed 2 seconds (about 0.2 seconds at KELD's launch, varying), so timestamps are read from the chain, never computed.
 - **History provider:** publicnode (free) chosen by test; dRPC as cross-check (`docs/research/2026-12-21-history-provider-test.md`).
 - **Also confirmed 2026-12-21 (re-checking Bankr's research):** launch block 67823431; PoolKey (ETH, KELD, fee 0, tickSpacing 200, Clanker hook) hashes to the pool ID; the PoolManager `Swap` event excludes the tax on buys and includes it on sells; the public Base RPC refuses history (`getLogs`) queries.
@@ -55,10 +57,11 @@
 - **Why GeckoTerminal's numbers differ:** inferred from the data; GeckoTerminal does not document its method.
 - **Who controls the creator reward address** `0x0AC6…9726`: not shown by the chain; the founder has not confirmed it.
 - **Why Clanker's share is 527 wei less than the creator's in total:** consistent with rounding; not confirmed from the contract source.
+- **Notable-item thresholds** (20% price, 30% depth, 1% of supply): a first guess, not yet tuned on real days.
 - **Alchemy limits:** not checked; not needed now.
 
 ## Blockers
 
 1. ~~Base RPC blocked.~~ Resolved: a personal `mavren` cloud environment now allows `mainnet.base.org`, `base.blockscout.com` and the Bankr, Uniswap and Clanker docs.
 2. ~~D-007~~ Decided: public repo, Notes.MD in git. Branch pushed 2026-12-21.
-3. Founder review of the M4 pull request.
+3. Founder review of the M5 pull request.

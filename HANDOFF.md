@@ -60,7 +60,14 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 - 5/5 checks at block 73523703. 130 offline and 4 live tests pass.
 - Method: `docs/methodology/fee-accounting.md`. Evidence: `docs/evidence/2026-12-21-m4-fees.md`.
 
-**Stop and wait for the founder's review of the M4 pull request.** Recommended next milestone: M5 (daily market-health report), per `PLAN.md`. Do not start it without approval.
+**M4 merged** (PR #7). **M5 approved (2026-12-22)** together with D-019 (stale after 1 hour; GeckoTerminal disagreement degrades).
+
+**M5 built:**
+- `mavren report`: the daily page and JSON, with 24h changes, notable items and status reasons.
+- Byte-identical for the same inputs. 24/24 checks on 2026-12-22. 140 offline and 4 live tests pass.
+- Method: `docs/methodology/daily-report.md`. Evidence: `docs/evidence/2026-12-22-m5-daily-report.md`.
+
+**Stop and wait for the founder's review of the M5 pull request.** Recommended next milestone: M6 (Telegram and automatic running), per `PLAN.md`. It needs the founder to create a Telegram bot and store its token as a secret, and a choice of where Mavren runs (GitHub Actions or a small server). Do not start it without approval.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.
