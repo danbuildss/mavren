@@ -31,7 +31,7 @@ Used by `mavren verify` since M1 (VERIFIED live at blocks 73300293 and 73493405)
 | Chainlink ETH/USD on Base | proxy `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70`, read onchain through the official RPC; aggregator `0x05c84a58FE042275b37db038bAAcD15F410c7bB0` | none | dollar values (D-017): `aggregator`, `decimals`, `description`, `latestRoundData`; aggregator event `AnswerUpdated` | VERIFIED 2026-12-21: the standard (non-SVR) `eth-usd` proxy in Chainlink's official directory (`reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json`, listed as the `secondaryProxyAddress` of entry `eth-usd-shared-svr-2`); onchain description "ETH / USD", 8 decimals; documented heartbeat 1,200 s |
 | GeckoTerminal public API | `https://api.geckoterminal.com/api/v2/networks/base/pools/<pool id>` | none | cross-check only, never an input (D-018); one request per sync, skip with `MAVREN_CROSSCHECK=off` | VERIFIED 2026-12-21 (M3 part B). Returned HTTP 429 once; recorded, not fatal |
 | Clanker public API | `https://www.clanker.world/api/…` | none | optional cross-check only | DOCUMENTED |
-| Telegram Bot API | `https://api.telegram.org` | bot token (secret) | M6 alerts | Not yet researched |
+| Telegram Bot API | `https://api.telegram.org/bot<key>/sendMessage`, `/getUpdates` (connect step only) | bot key (secret, in the URL path; never logged) | M6 daily report, alerts, failure messages | DOCUMENTED (core.telegram.org/bots/api). Tested against a fake here, because this workspace cannot reach Telegram; first real call is the founder's connect step |
 
 ## 3. Interfaces Mavren will expose
 

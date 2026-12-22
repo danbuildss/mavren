@@ -106,7 +106,7 @@ What each capability needs, and whether that need is confirmed today.
 | Claim history | FeeEscrow `Claimed` | Yes | **No** | Attribution rule (D-012) |
 | Wallet portfolio via Bankr | `GET /wallet/portfolio` (read-only key) | Bankr skill docs | **No** | Read-only key; deferred (D-009) |
 | LLM narrative | Bankr LLM gateway | Bankr skill docs | **No** | Paid credits; deferred (D-010) |
-| Telegram alerts | Bot API `sendMessage` | Not yet researched | **No** | Bot token; M6 |
+| Telegram alerts | Bot API `sendMessage` | DOCUMENTED; built in M6 against a fake | **No** | Bot key as a GitHub secret; M6 |
 | Liquidity provision in KELD pool | — | **Impossible by design** | — | D-008 |
 
 ## M2 as built: history indexer
@@ -149,4 +149,17 @@ What each capability needs, and whether that need is confirmed today.
 - **Deterministic:** the report time is a parameter. The module reads no clock and makes no network call.
 - **Status:** per D-019, with thresholds in `config/report-thresholds.json`, validated by zod.
 - **Output:** `data/reports/<market>/<date>.json` and `.md` (not committed: `data/` is ignored). M6 will send these.
+
+## M6 as built: automatic running and Telegram
+
+- **`src/notify/telegram.ts`:** a send-only Bot API client with validated responses. The key never appears in an error.
+- **`src/notify/run.ts`:** decides what is due (`planMessages`: daily report, notable alerts, status problems, recovery) and sends it in order, recording each success in a small state file. A failed send leaves the rest for the next run.
+- **CLI:** `mavren notify` (with `--dry-run`) and `mavren telegram-connect`, the one-time setup that never prints the chat ID.
+- **`.github/workflows/mavren.yml`:**
+  - hourly at :07 UTC
+  - read-only permissions, actions pinned to commits
+  - the `data/` directory (database and notify state) is carried between runs with `actions/cache`
+  - manual tasks: `connect-telegram` and `test-failure`
+  - a failure step sends "Mavren run FAILED"
+- **Setup and running:** see `docs/operations/automatic-running.md`.
 

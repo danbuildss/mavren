@@ -28,6 +28,7 @@ No wash trading, artificial volume, price management or coordinated trading. Thi
 - `config/example.env` contains placeholders only.
 - Logs redact URLs that contain API keys.
 - GitHub secret scanning and push protection are enabled on the repository (seen 2026-12-21).
+- **Telegram (M6):** `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are GitHub repository secrets. The bot key is part of every Telegram request URL, so Mavren never prints request URLs, and Telegram errors have the key removed. The chat ID is never printed either, because Actions logs of a public repository are public. The bot is send-only (D-020).
 
 ## 4. Future execution (not in scope)
 

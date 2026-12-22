@@ -92,6 +92,14 @@ node dist/cli/index.js report
 
 It is saved in `data/reports/<market>/` as `<date>.md` and `<date>.json`. Add `--at <time>` to reproduce an earlier report exactly. Method: `docs/methodology/daily-report.md`.
 
+### Running by itself, with Telegram
+
+On GitHub, `.github/workflows/mavren.yml` runs Mavren every hour. It sends Telegram alerts for notable events, the daily report at 08:00 UTC, and a message if a run fails. The bot only sends; it never reads or acts on messages. Setup takes two GitHub secrets: see `docs/operations/automatic-running.md`. To see what would be sent right now without sending anything:
+
+```bash
+node dist/cli/index.js notify --dry-run
+```
+
 Run the tests (offline):
 
 ```bash

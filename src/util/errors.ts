@@ -7,7 +7,8 @@ export type MavrenErrorCode =
   | 'FIXTURE_MISSING'
   | 'USAGE'
   | 'STORE_ERROR'
-  | 'SYNC_ERROR';
+  | 'SYNC_ERROR'
+  | 'NOTIFY_ERROR';
 
 /** An expected, explainable failure. Anything else is a bug. */
 export class MavrenError extends Error {

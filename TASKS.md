@@ -62,14 +62,26 @@
 - [x] **Founder:** review and merge the M4 pull request (PR #7)
 - [ ] **Founder (optional):** confirm whether the creator reward address `0x0AC6…9726` is yours
 
-## Now — M5 Daily market-health report (APPROVED 2026-12-22, in progress)
+## Done — M5 Daily market-health report (merged 2026-12-22, PR #8)
 
 - [x] **Founder:** approve M5 and the status rules (D-019) (2026-12-22)
 - [x] `mavren report`: one daily JSON + Markdown from stats, metrics and fees; 24h changes; notable items; status with reasons
 - [x] Thresholds in `config/report-thresholds.json` (versioned)
 - [x] Tests: byte-identical repeat runs, stale data gives DEGRADED, failed check gives FAILED, numbers equal metrics/fees
 - [x] Methodology (`docs/methodology/daily-report.md`), evidence, docs; pull request
-- [ ] **Founder:** review and merge the M5 pull request
+- [x] **Founder:** review and merge the M5 pull request (PR #8)
+
+## Now — M6 Telegram and automatic running (APPROVED 2026-12-22, in progress)
+
+- [x] **Founder:** approve M6, GitHub Actions, hourly alerts, daily report at 08:00 UTC (D-020) (2026-12-22)
+- [x] **Founder:** create the Telegram bot (2026-12-22)
+- [x] Telegram sender (send-only, key never logged); `mavren telegram-connect`
+- [x] `mavren notify`: daily report once a day, new notable items and status problems once each, state remembered
+- [x] GitHub Actions workflow: hourly, cached database, failure message, manual connect and test-failure buttons
+- [x] Tests with a fake Telegram; setup guide; docs; pull request
+- [ ] **Founder:** review and merge the M6 pull request
+- [ ] **Founder:** after merge, save `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as GitHub secrets (guided)
+- [ ] One week of reports on time; a deliberate failure produces a message
 
 ## Later
 
