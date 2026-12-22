@@ -18,6 +18,10 @@
   - the connect step reached the founder's chat without logging its ID
   - the first full run (9 min, from an empty cache) was VERIFIED and sent 3 alerts
   - a deliberate failure sent "Mavren run FAILED" (Telegram answered HTTP 200)
+- **Founder-level messages and cron-job.org trigger** (D-021, on the branch, not merged yet):
+  - plain-language daily brief, one grouped alert per run, system notices kept apart from market news, times in UTC+1
+  - the Chainlink check no longer fails on a round published seconds before the check
+  - cron-job.org presses the workflow's "Run workflow" button every hour; its test on 2026-12-22 started run 51029584971, which succeeded (VERIFIED sync to block 73711706, daily report sent)
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
@@ -62,7 +66,8 @@
 - **Who controls the creator reward address** `0x0AC6…9726`: not shown by the chain; the founder has not confirmed it.
 - **Why Clanker's share is 527 wei less than the creator's in total:** consistent with rounding; not confirmed from the contract source.
 - **Notable-item thresholds** (20% price, 30% depth, 1% of supply): a first guess, not yet tuned on real days.
-- **A full week of on-time daily reports:** observation runs 2026-12-22 to 2026-12-29.
+- **A full week of on-time daily reports:** observation runs 2026-12-22 to 2026-12-29. On the first night GitHub's own schedule started 1 of about 8 hourly runs; cron-job.org (D-021) is meant to fix that, but its hourly reliability has not been observed yet.
+- **The new message format on Telegram:** rendered and tested offline on real data; not yet delivered (needs the merge).
 - **Archive of daily reports:** reports currently exist only in Telegram (and inside the run cache). A downloadable archive is a proposed follow-up.
 - **Alchemy limits:** not checked; not needed now.
 

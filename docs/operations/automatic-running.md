@@ -6,10 +6,18 @@ Mavren runs on GitHub Actions: `.github/workflows/mavren.yml`. It is free for pu
 
 | When | What |
 |---|---|
-| Every hour (at about :07 UTC) | **Alerts:** each new notable item (a big price move, a depth drop, a holder change of 1% of supply or more, a fee claim). Each one is sent once, and again only after 24 hours if it is still notable. |
-| Every hour | **Status problems:** if the report is DEGRADED or FAILED, the reasons. This is repeated every 6 hours while the problem lasts, plus one "back to VERIFIED" message when it ends. |
-| Once a day, from 08:00 UTC | **The daily report.** If GitHub starts the 08:07 run late, the report goes in the next run that day. |
-| Whenever a run fails | **"Mavren run FAILED"**, with a link to the run's log. GitHub also emails the repository owner. |
+| Every hour | **One alert message**, only when something notable is new: a big price move, a large holder selling, wallets buying 1% of supply or more (grouped into one line), a thinner pool, a fee claim. Each item is sent once, and again only after 24 hours if it is still notable. |
+| Every hour | **System notice (not market news):** if the report is DEGRADED or FAILED, why, in plain words. Repeated every 6 hours while the problem lasts, plus one "all good again" when it ends. |
+| Once a day, from 08:00 UTC (09:00 UTC+1) | **The daily brief:** a one-line summary, price, trading, liquidity, holders, creator fees, and "what it means". It replaces that run's alerts. |
+| Whenever a run fails | **System notice** that the run did not finish, with a link to its log (no preview). GitHub also emails the repository owner. |
+
+Messages are written from fixed rules in `src/notify/messages.ts`: every number comes from the report, and no AI writes any text (D-010, D-021). Times are shown in the time zone set in `config/notify.json` (`timeZone`, now UTC+1).
+
+## What starts each run (D-021)
+
+- **cron-job.org** (free) sends GitHub's "Run workflow" request every hour: `POST https://api.github.com/repos/danbuildss/mavren/actions/workflows/mavren.yml/dispatches` with body `{"ref":"main","inputs":{"task":"run"}}` and headers `Authorization: Bearer <key>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`. GitHub answers 204.
+- **The key** is a fine-grained GitHub token limited to the mavren repository and the **Actions: Read and write** permission. It lives only at cron-job.org. It can start or stop runs and read or delete run logs; it cannot change code or read secrets. It expires on 2027-12-21: create a new one before then and paste it into the cron-job.org job.
+- **GitHub's own schedule** (:07 every hour) stays on as a backup. If both fire, the runs wait for each other, and nothing is sent twice.
 
 - **Timing:** `config/notify.json`.
 - **Notable thresholds:** `config/report-thresholds.json`.
@@ -46,7 +54,8 @@ From then on it runs every hour by itself.
 
 ## Known limits, and what to do
 
-- **Late or skipped runs:** GitHub may start a scheduled run late at busy times, or very rarely skip one. The next hourly run catches up.
+- **Late or skipped runs:** GitHub's own schedule started only 1 of about 8 runs on its first night, which is why cron-job.org now starts the runs (D-021). If cron-job.org fails, it emails its account owner; GitHub's schedule still runs when it can. The next run always catches up.
+- **cron-job.org shows 401:** the key has expired or was revoked. Create a new one (mavren only, Actions: Read and write) and paste it into the job's `Authorization` header.
 - **Schedule switched off:** GitHub switches off schedules in public repositories after 60 days without any repository activity. It emails a warning first. To turn it back on: **Actions** → **Mavren** → **Enable workflow**.
 - **Saved database lost:** if GitHub drops it (a cache unused for 7 days is removed), the next run downloads the full history again. That takes about 8 minutes and needs no action.
 - **No daily report by 10:00 UTC:** open **Actions** → **Mavren** and look at the latest run.

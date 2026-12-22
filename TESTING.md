@@ -63,5 +63,12 @@
 | 2026-12-22 | M6 | Live: `run` on GitHub Actions (run 50937626630) | **Success**, 9 min. Empty cache, so a full sync to block 73544797 (12,743 logs). Status VERIFIED. "Sent 3 of 3 message(s): alert, alert, alert". Cache saved | First real Telegram delivery |
 | 2026-12-22 | M6 | Live: `test-failure` on GitHub Actions | Run failed on purpose; the failure step sent "Mavren run FAILED": Telegram answered **HTTP 200** | Founder confirms Telegram messages arrive |
 | 2026-12-22 | M6 | `npm audit` | 0 vulnerabilities | No new dependencies |
+| 2026-12-22 | D-021 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-22 | D-021 | `npm test` | **161/161 passed** (16 files) | Adds 9 tests: local time; the brief's sections, check count and no full addresses; grouped alerts (sellers named short, buyers summarised, claims); plain reasons in system notices; HTML escaping; the Chainlink allowance with the real rounds of 2026-12-22 (latest accepted; previous accepted within 120 s; rejected after; unknown answer rejected). Notify tests updated for grouped alerts; found and fixed: a status notice re-sent after a partial send failure |
+| 2026-12-22 | D-021 | Live: `mavren metrics` at block 73663758 | **VERIFIED**; `usd-feed-consistent` PASS | The block whose run gave the false FAILED; before the fix it failed |
+| 2026-12-22 | D-021 | Live: proxy delay measurement | Round 26179 (event block 73663740) first shown by `latestRoundData` 155 blocks (31 s) later | Basis for the 120 s allowance |
+| 2026-12-22 | D-021 | `mavren notify --dry-run` on live data | One alert (price +151%, 1 seller, 9 buyers grouped) instead of 10 messages; the brief renders | Text reviewed |
+| 2026-12-22 | D-021 | Live: cron-job.org test run | GitHub answered **204**; run 51029584971 (`workflow_dispatch`) succeeded: VERIFIED sync to block 73711706, daily report sent | Old message format (before merge) |
+| 2026-12-22 | D-021 | Workflow YAML | Parses | — |
 
 M1 note: GitHub Actions CI passed on PR #3.

@@ -103,3 +103,9 @@ Result:       PASS / FAIL / PARTIAL, with notes
   - `test-failure`: failed on purpose, and the failure message was delivered (Telegram HTTP 200).
 - **Privacy check:** the public logs show neither the bot key (masked) nor the chat ID.
 - **Result:** PASS for setup and delivery. The one-week on-time check is still running (to 2026-12-29).
+
+### Founder-level messages and hourly trigger (D-021) — 2026-12-22
+- **Chainlink fix:** the ETH/USD proxy showed round 26179 31 s after its `AnswerUpdated` event (block 73663740 → 73663895). The morning run's check at block 73663758 read the previous round and failed. With a 120 s allowance, `mavren metrics` at that block is VERIFIED.
+- **Trigger:** cron-job.org test request → HTTP 204 → run 51029584971 started at 10:05:17 UTC and succeeded (VERIFIED, block 73711706).
+- **Messages:** the new brief and grouped alert rendered from the live database of 2026-12-22; delivery in the new format follows the merge.
+- **Result:** PASS for the fix and the trigger; hourly reliability and the new format on Telegram not yet observed.

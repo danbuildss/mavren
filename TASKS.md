@@ -84,6 +84,17 @@
 - [x] A deliberate failure produces a message (2026-12-22)
 - [ ] One week of reports on time (2026-12-22 to 2026-12-29), then tune thresholds; consider a daily report archive
 
+### M6 follow-up — founder-level messages and a reliable trigger (D-021, APPROVED 2026-12-22)
+
+- [x] **Founder:** approve cron-job.org as the hourly trigger, the message redesign and the fixes (2026-12-22)
+- [x] Fix the false FAILED from the Chainlink proxy delay (measured 31 s; allowance 120 s)
+- [x] Plain-language daily brief, one grouped alert per run, system notices apart from market news, times in UTC+1
+- [x] Calmer failure notice without a link preview
+- [x] **Founder:** create a GitHub key limited to mavren + Actions, and the cron-job.org job; test run answered 204 and started run 51029584971 (success) (2026-12-22)
+- [ ] **Founder:** review and merge the pull request
+- [ ] Watch the first runs after merge: one run per hour, the new brief at 09:00 UTC+1
+- [ ] Before 2027-12-21: renew the GitHub key (it expires then); before 2028-03-10: move off GitHub API version 2022-11-28 (GitHub marks it deprecated)
+
 ## Later
 
 See `PLAN.md` (M2–M18, Versions 1–4).
