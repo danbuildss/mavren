@@ -1,7 +1,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { z } from 'zod';
-import { renderDailyReport, type DailyReport, type Notable } from '../report/daily.js';
+import type { DailyReport, Notable } from '../report/daily.js';
+import { renderAlert, renderBrief, renderRecovered, renderStatusNotice } from './messages.js';
 import { MavrenError } from '../util/errors.js';
 import type { TelegramClient } from './telegram.js';
 
@@ -19,6 +20,7 @@ const configSchema = z.object({
   dailyReportHourUtc: z.number().int().min(0).max(23),
   alertRepeatHours: z.number().positive(),
   statusRepeatHours: z.number().positive(),
+  timeZone: z.object({ offsetMinutes: z.number().int().min(-720).max(840), label: z.string().min(1) }),
 });
 export type NotifyConfig = z.infer<typeof configSchema>;
 
@@ -34,9 +36,10 @@ export const EMPTY_STATE: NotifyState = { version: 'notify-state/1', lastDailyDa
 
 export interface Outgoing {
   kind: 'daily' | 'alert' | 'status' | 'recovered';
-  key: string;
+  /** What this message covers, remembered once it is sent. */
+  keys: string[];
   text: string;
-  pre: boolean;
+  html: boolean;
 }
 
 export async function loadNotifyConfig(path: string): Promise<NotifyConfig> {
@@ -84,27 +87,25 @@ const hoursSince = (iso: string | undefined, at: Date) => (iso === undefined ? I
 
 export function planMessages(report: DailyReport, state: NotifyState, config: NotifyConfig, at: Date): Outgoing[] {
   const out: Outgoing[] = [];
-  const name = report.market.id;
-  const footer = `block ${report.block.number} · ${report.block.timestamp}`;
+  const tz = config.timeZone;
   const dailyDue = at.getUTCHours() >= config.dailyReportHourUtc && state.lastDailyDate !== report.date;
 
   if (dailyDue) {
-    // The daily report already contains the status and every notable item.
-    out.push({ kind: 'daily', key: `daily:${report.date}`, text: renderDailyReport(report), pre: true });
+    // The brief already covers the status and every notable item.
+    out.push({ kind: 'daily', keys: [`daily:${report.date}`], text: renderBrief(report, tz), html: true });
     return out;
   }
   if (report.status !== 'VERIFIED') {
     const key = `status:${report.status}`;
     if (state.lastStatus !== report.status || hoursSince(state.sent[key], at) >= config.statusRepeatHours) {
-      out.push({ kind: 'status', key, text: [`Mavren · ${name}: status ${report.status}`, ...report.reasons.map((r) => `- ${r}`), footer].join('\n'), pre: false });
+      out.push({ kind: 'status', keys: [key], text: renderStatusNotice(report, tz), html: true });
     }
   } else if (state.lastStatus !== null && state.lastStatus !== 'VERIFIED') {
-    out.push({ kind: 'recovered', key: 'status:VERIFIED', text: `Mavren · ${name}: back to VERIFIED (all ${report.checks.length} checks pass, data fresh)\n${footer}`, pre: false });
+    out.push({ kind: 'recovered', keys: ['status:VERIFIED'], text: renderRecovered(report, tz), html: true });
   }
-  for (const n of report.notable) {
-    const key = notableKey(n);
-    if (hoursSince(state.sent[key], at) >= config.alertRepeatHours) out.push({ kind: 'alert', key, text: `Mavren alert · ${name}\n${n.text}\n${footer}`, pre: false });
-  }
+  // All notable items that are due go in one grouped alert.
+  const due = report.notable.filter((n) => hoursSince(state.sent[notableKey(n)], at) >= config.alertRepeatHours);
+  if (due.length > 0) out.push({ kind: 'alert', keys: due.map(notableKey), text: renderAlert(report, due, tz), html: true });
   return out;
 }
 
@@ -118,12 +119,13 @@ export async function deliver(messages: Outgoing[], report: DailyReport, client:
   let sent = 0;
   for (const m of messages) {
     try {
-      await client.sendMessage(chatId, m.text, { pre: m.pre });
+      await client.sendMessage(chatId, m.text, { html: m.html });
     } catch (error) {
       return { state: next, sent, error };
     }
     sent++;
-    next.sent[m.key] = now;
+    for (const k of m.keys) next.sent[k] = now;
+    if (m.kind === 'status' || m.kind === 'recovered') next.lastStatus = report.status;
     if (m.kind === 'daily') {
       next.lastDailyDate = report.date;
       for (const n of report.notable) next.sent[notableKey(n)] = now; // already shown in the daily report

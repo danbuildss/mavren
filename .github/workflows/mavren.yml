@@ -1,4 +1,5 @@
-# Mavren automatic running (M6, D-020): hourly sync + Telegram alerts, daily report at 08:00 UTC.
+# Mavren automatic running (M6, D-020, D-021): hourly sync + Telegram alerts, daily brief at 08:00 UTC.
+# Triggered every hour by cron-job.org (workflow_dispatch, D-021); GitHub's own schedule below is a backup.
 # Read-only: no wallet, no keys except the Telegram bot's, repository permissions read-only.
 # Actions are pinned to exact commits (tags checked 2026-12-22): checkout v4.4.0, setup-node v4.4.0, cache v4.3.0.
 name: Mavren
@@ -84,8 +85,10 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Telegram secrets not set; cannot send the failure message."; exit 0; fi
+          MSG=$(printf 'Mavren · System notice (not market news)\n\nThe hourly run did not finish (task: %s). I will try again next hour. If this repeats, the details are here: %s' "$TASK" "$RUN_URL")
           code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=Mavren run FAILED (task: ${TASK}). Details: ${RUN_URL}" \
+            --data-urlencode "text=${MSG}" \
+            --data-urlencode "disable_web_page_preview=true" \
             "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage") || code=error
           echo "Telegram answered: ${code}"

@@ -1,7 +1,11 @@
 {
   "version": "notify/1",
-  "description": "When Mavren sends to Telegram (M6, D-020). Times are UTC.",
+  "description": "When and how Mavren sends to Telegram (M6, D-020, D-021). dailyReportHourUtc is in UTC; messages show times in timeZone.",
   "dailyReportHourUtc": 8,
   "alertRepeatHours": 24,
-  "statusRepeatHours": 6
+  "statusRepeatHours": 6,
+  "timeZone": {
+    "offsetMinutes": 60,
+    "label": "UTC+1"
+  }
 }

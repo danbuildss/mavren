@@ -18,7 +18,8 @@ export type TelegramFetch = (url: string, init: { method: 'POST'; headers: Recor
 const responseSchema = z.object({ ok: z.boolean(), description: z.string().optional(), result: z.unknown().optional() });
 
 export interface TelegramClient {
-  sendMessage(chatId: string, text: string, options?: { pre?: boolean }): Promise<void>;
+  /** pre: wrap plain text in a monospace block; html: the text is already Telegram HTML. */
+  sendMessage(chatId: string, text: string, options?: { pre?: boolean; html?: boolean }): Promise<void>;
   /** Private chats that have messaged the bot recently (Telegram keeps updates for 24 hours). */
   privateChats(): Promise<{ id: string; firstName: string | null }[]>;
 }
@@ -56,7 +57,11 @@ export function createTelegram(token: string, fetchFn: TelegramFetch = fetch as 
       if (!/^-?\d+$/.test(chatId)) throw new MavrenError('CONFIG_INVALID', 'TELEGRAM_CHAT_ID is missing or not a number; run the "connect Telegram" step');
       const room = MAX_MESSAGE - (options.pre ? 11 : 0) - 20;
       const clipped = text.length > room ? `${text.slice(0, room)}\n… (shortened)` : text;
-      const body = options.pre ? { chat_id: chatId, text: `<pre>${escapeHtml(clipped)}</pre>`, parse_mode: 'HTML' } : { chat_id: chatId, text: clipped };
+      const body = options.pre
+        ? { chat_id: chatId, text: `<pre>${escapeHtml(clipped)}</pre>`, parse_mode: 'HTML' }
+        : options.html
+          ? { chat_id: chatId, text: text.length > room ? text.slice(0, room).replace(/<[^>]*$/, '') : text, parse_mode: 'HTML' }
+          : { chat_id: chatId, text: clipped };
       await call('sendMessage', { ...body, disable_web_page_preview: true });
     },
     async privateChats() {

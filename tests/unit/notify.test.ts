@@ -100,8 +100,8 @@ describe('what to send, and when (D-020)', () => {
     expect(planMessages(r, EMPTY_STATE, CONFIG, at('2026-12-22T07:59:00Z')).filter((m) => m.kind === 'daily')).toHaveLength(0);
     const due = planMessages(r, EMPTY_STATE, CONFIG, at('2026-12-22T08:07:00Z'));
     expect(due.map((m) => m.kind)).toEqual(['daily']);
-    expect(due[0]!.pre).toBe(true);
-    expect(due[0]!.text).toContain('Mavren · keld-base daily');
+    expect(due[0]!.html).toBe(true);
+    expect(due[0]!.text).toContain('<b>KELD · Daily brief</b>');
     expect(planMessages(r, EMPTY_STATE, CONFIG, at('2026-12-22T11:07:00Z')).map((m) => m.kind)).toEqual(['daily']);
     const sentToday: NotifyState = { ...EMPTY_STATE, lastDailyDate: '2026-12-22', lastStatus: 'VERIFIED' };
     expect(planMessages(r, sentToday, CONFIG, at('2026-12-22T12:07:00Z'))).toEqual([]);
@@ -111,11 +111,15 @@ describe('what to send, and when (D-020)', () => {
     const r = notable(await report());
     const state: NotifyState = { ...EMPTY_STATE, lastDailyDate: r.date, lastStatus: 'VERIFIED' };
     const first = planMessages(r, state, CONFIG, at(`${r.date}T09:07:00Z`));
-    expect(first.map((m) => m.key)).toEqual(['price-move:up', 'holder-change:0xabc:out']);
+    // one grouped alert covering both items
+    expect(first.map((m) => m.kind)).toEqual(['alert']);
+    expect(first[0]!.keys).toEqual(['price-move:up', 'holder-change:0xabc:out']);
+    expect(first[0]!.text).toContain('Price up 25% in 24 hours');
+    expect(first[0]!.text).toContain('A large holder sold more than 1% of all tokens: 0xabc…xabc (2.0%).');
     const f = fakeFetch(() => ({ json: { ok: true } }));
     const { state: after } = await deliver(first, r, createTelegram(TOKEN, f.fn), '42', state, at(`${r.date}T09:07:00Z`));
     expect(planMessages(r, after, CONFIG, at(`${r.date}T10:07:00Z`))).toEqual([]);
-    expect(planMessages(r, after, CONFIG, at(new Date(Date.parse(`${r.date}T09:07:00Z`) + 24 * 3_600_000).toISOString())).map((m) => m.kind)).toEqual(['alert', 'alert']);
+    expect(planMessages(r, after, CONFIG, at(new Date(Date.parse(`${r.date}T09:07:00Z`) + 24 * 3_600_000).toISOString())).map((m) => m.kind)).toEqual(['alert']);
   });
 
   it('notable items shown in the daily report are not sent again as alerts', async () => {
@@ -137,7 +141,8 @@ describe('what to send, and when (D-020)', () => {
     const tg = createTelegram(TOKEN, f.fn);
     const m1 = planMessages(r, state, CONFIG, at(`${r.date}T09:07:00Z`));
     expect(m1.map((m) => m.kind)).toEqual(['status']);
-    expect(m1[0]!.text).toContain('status DEGRADED\n- data is 4000 s old');
+    expect(m1[0]!.text).toContain('System notice</b> (not market news)');
+    expect(m1[0]!.text).toContain('with a caution: the latest data is 67 minutes old.');
     const s1 = (await deliver(m1, r, tg, '42', state, at(`${r.date}T09:07:00Z`))).state;
     expect(planMessages(r, s1, CONFIG, at(`${r.date}T14:07:00Z`))).toEqual([]);
     expect(planMessages(r, s1, CONFIG, at(`${r.date}T15:07:00Z`)).map((m) => m.kind)).toEqual(['status']);
@@ -150,6 +155,8 @@ describe('what to send, and when (D-020)', () => {
 
   it('on a send failure, keeps what was sent and retries the rest next run', async () => {
     const r = notable(await report());
+    r.status = 'DEGRADED';
+    r.reasons = ['data is 4000 s old (limit 3600 s); run mavren sync'];
     const state: NotifyState = { ...EMPTY_STATE, lastDailyDate: r.date, lastStatus: 'VERIFIED' };
     let n = 0;
     const f = fakeFetch(() => (++n === 2 ? { status: 429, json: { ok: false, description: 'Too Many Requests' } } : { json: { ok: true } }));
@@ -157,7 +164,8 @@ describe('what to send, and when (D-020)', () => {
     const res = await deliver(msgs, r, createTelegram(TOKEN, f.fn), '42', state, at(`${r.date}T09:07:00Z`));
     expect(res.sent).toBe(1);
     expect(String((res.error as Error).message)).toBe('Telegram sendMessage: HTTP 429, Too Many Requests');
-    expect(planMessages(r, res.state, CONFIG, at(`${r.date}T10:07:00Z`)).map((m) => m.key)).toEqual(['holder-change:0xabc:out']);
+    // the status notice went out; the alert is retried
+    expect(planMessages(r, res.state, CONFIG, at(`${r.date}T10:07:00Z`)).map((m) => m.kind)).toEqual(['alert']);
   });
 
   it('notable keys are stable per kind, direction and address', () => {
