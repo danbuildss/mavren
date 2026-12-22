@@ -106,6 +106,16 @@ Run the tests (offline):
 npm test
 ```
 
+### Simulating a strategy
+
+Replay every real trade of the market with a strategy and compare it with doing nothing and with simply holding, using the same exact pool maths. It runs offline and is hypothetical: nothing is sent and no key is used.
+
+```bash
+node dist/cli/index.js simulate --strategy hold
+```
+
+Settings (capital, gas, how inventory is obtained, the optional second pool) are in `config/simulation.json`. Every run repeats with gas ×10. Add `--from <block>` and `--to <block>` to choose the window, and `--json` for the full result. Method and limits: `docs/methodology/simulation.md`.
+
 ## License
 
 Mavren is open source under the [Apache License 2.0](LICENSE).

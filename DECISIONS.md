@@ -34,6 +34,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-022 | Wallet stories, Basescan links and a rule-based market read in messages | APPROVED |
 | D-023 | GeckoTerminal cross-check at the same moment as Mavren's block | APPROVED |
 | D-024 | Retry passing Telegram errors within a run | APPROVED |
+| D-025 | M7 simulation engine and its three assumptions | APPROVED |
 
 ---
 
@@ -222,3 +223,14 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
   - Other refusals (such as 400 or 401) are not retried.
   - Known cost: if Telegram received a message but the answer was lost, the message may rarely arrive twice.
 - **Approved:** by the founder in chat on 2026-12-22 ("Approve the retry").
+
+### D-025 — M7 simulation engine and its three assumptions
+- **Date:** 2026-12-22 · **Status:** APPROVED · **Serves:** D-008 (evidence for options A and C)
+- **Decision:** build M7 as planned. The engine replays KELD's real trades in order and runs a hypothetical second pool beside the launch pool, with arbitrage between the two and a ledger compared against simply holding. It ships with the strategies "do nothing" and "hold"; candidate strategies are compared in M8.
+- **Assumptions:**
+  1. **Only arbitrageurs use the second pool.** Real traders keep using the launch pool. Routing to the second pool is tested in M8.
+  2. **Gas is a fixed setting per transaction,** shown in every result, with a 10× re-run.
+  3. **Real trades are re-run with the same amount in** (all 1,800 stored swaps were exact-input), so a counterfactual price change flows through to later trades.
+- **Requirements:** with no strategy, the replay equals history to the wei. The same inputs give byte-identical output. Small cases are checked by hand.
+- **Out of scope:** real transactions, keys, LLM numbers, and strategies that trade against the taxed pool to create volume.
+- **Approved:** by the founder in chat on 2026-12-22 ("Approve M7").

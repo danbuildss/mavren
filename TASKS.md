@@ -104,6 +104,17 @@
 - [ ] **Founder:** review and merge the D-024 pull request
 - [ ] Before 2027-12-21: renew the GitHub key (it expires then); before 2028-03-10: move off GitHub API version 2022-11-28 (GitHub marks it deprecated)
 
+## Now — M7 Simulation engine (APPROVED 2026-12-22, D-025)
+
+- [x] **Founder:** approve M7 and its three assumptions (2026-12-22)
+- [x] Swap maths reports fees per step (existing results unchanged)
+- [x] Hypothetical pool: positions, fees, add/remove liquidity
+- [x] Engine: counterfactual replay of real trades, arbitrage between pools, ledger, daily snapshots
+- [x] Strategies: do nothing, hold
+- [x] `mavren simulate`; methodology; gas assumption from real receipts
+- [x] Tests: do nothing = history to the wei; byte-identical; hand-checked arbitrage and fees
+- [ ] **Founder:** review and merge the M7 pull request
+
 ## Later
 
 See `PLAN.md` (M2–M18, Versions 1–4).

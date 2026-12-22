@@ -1,0 +1,8 @@
+{
+  "version": "simulation-config/1",
+  "capitalEth": "1",
+  "inventory": "buy",
+  "gasPerTransactionEth": "0.00001",
+  "gasNote": "About 2.4 times the median all-in cost (L2 + L1) of 12 recent KELD swaps on Base, measured 2026-12-22: median 0.0000042 ETH, highest 0.0000258 ETH. Every run repeats with 10 times this.",
+  "secondPool": { "feePercent": "0.3", "tickSpacing": 60 }
+}

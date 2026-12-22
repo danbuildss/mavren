@@ -3,7 +3,7 @@
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
 - **Last updated:** 2026-12-22
-- **Phase:** M6 — Telegram and automatic running **live since 2026-12-22** (PR #9 merged; secrets saved; first live run and failure test passed). In its one-week observation period. M1–M5 merged (PRs #3–#8).
+- **Phase:** M7 — simulation engine built on the branch (D-025), pull request open, not merged. M6 (Telegram and hourly running) has been live since 2026-12-22 and is in its one-week observation period. M1–M6 and D-021–D-024 are merged (PRs #3–#13).
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
@@ -18,12 +18,14 @@
   - the connect step reached the founder's chat without logging its ID
   - the first full run (9 min, from an empty cache) was VERIFIED and sent 3 alerts
   - a deliberate failure sent "Mavren run FAILED" (Telegram answered HTTP 200)
-- **Founder-level messages and cron-job.org trigger** (D-021, on the branch, not merged yet):
+- **Founder-level messages and cron-job.org trigger** (D-021, merged in PR #10):
   - plain-language daily brief, one grouped alert per run, system notices kept apart from market news, times in UTC+1
   - the Chainlink check no longer fails on a round published seconds before the check
   - cron-job.org presses the workflow's "Run workflow" button every hour; its test on 2026-12-22 started run 51029584971, which succeeded (VERIFIED sync to block 73711706, daily report sent)
-- **Wallet stories and market read** (D-022, on the branch, not merged yet): every large-holder alert tells the wallet's story from chain data, with a Basescan link. Example: 0x7DeE…0a83 bought 1.1% of supply on 21 Dec for 0.066 ETH and sold out in two steps for 0.186 ETH, 2.84×. The daily brief adds a rule-based phase, the busiest hour and what to watch. Rendered on live data on 2026-12-22; not yet delivered on Telegram.
-- **GeckoTerminal cross-check at the same moment** (D-023, on the branch, not merged yet): live at block 73800184 the price agreed within 1.79% and the volume within 0.79%, and the report was VERIFIED. The old live comparison gave 15% at the same block, and 26% (a false caution) at 14:00 UTC.
+- **Wallet stories and market read** (D-022, merged in PR #11): every large-holder alert tells the wallet's story from chain data, with a Basescan link. Example: 0x7DeE…0a83 bought 1.1% of supply on 21 Dec for 0.066 ETH and sold out in two steps for 0.186 ETH, 2.84×. The daily brief adds a rule-based phase, the busiest hour and what to watch. Rendered on live data on 2026-12-22; not yet delivered on Telegram.
+- **GeckoTerminal cross-check at the same moment** (D-023, merged in PR #12; live on the 16:00 UTC run, VERIFIED): live at block 73800184 the price agreed within 1.79% and the volume within 0.79%, and the report was VERIFIED. The old live comparison gave 15% at the same block, and 26% (a false caution) at 14:00 UTC.
+- **Telegram retries** (D-024, merged in PR #13): a passing network error or a server error is retried twice, 3 s apart, within the run.
+- **`mavren simulate`** (M7, D-025, on the branch, not merged yet): replays every real KELD trade with a strategy, against "do nothing" and "hold", with an optional hypothetical second pool and arbitrage. It uses exact integer maths, gives byte-identical output, and repeats with gas ×10. On 2026-12-22 at block 73825032, "do nothing" reproduced **1,852 of 1,852** real trades and the creator tax (1.178575 ETH) to the wei. See `docs/methodology/simulation.md`.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified

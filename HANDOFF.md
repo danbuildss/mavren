@@ -114,3 +114,17 @@ The founder approved D-021, and the fixes are on the branch:
 **2026-12-22, later still:** the 14:00 UTC run sent a false caution, because GeckoTerminal's live price was 26% from Mavren's finalized block in a fast market. The founder approved D-023: compare GeckoTerminal's own candles at the same minute and the same 24 full hours (`report-thresholds/2`). 171 tests pass, and the change is VERIFIED live. **Next:** the founder merges the PR.
 
 **2026-12-22, evening:** a run failed on a one-off Telegram network error. The founder approved D-024 (retries), and the PR is open. 172 tests pass.
+
+**2026-12-22, night:** the 16:00 UTC run, on PR #12's commit, was VERIFIED with the same-moment GeckoTerminal check, and it delivered the alert that missed at 15:46. The founder approved **M7** and its three assumptions (D-025), and M7 is built:
+- `src/sim/` holds the pool, engine, strategies and run code; the command is `mavren simulate`.
+- Settings are in `config/simulation.json`; the methodology is in `docs/methodology/simulation.md`.
+- 187 tests pass. On live data, "do nothing" reproduces every one of the 1,852 trades.
+
+**Next:**
+1. The founder merges the PR.
+2. Plan M8 (compare candidate strategies, including routing), but only on request.
+3. The week review on 2026-12-29 still stands.
+
+**Practical notes:**
+- A run with a second pool takes about 12 s, because arbitrage is searched after every trade.
+- `simulate` refuses a window in which the launch pool's liquidity changed.

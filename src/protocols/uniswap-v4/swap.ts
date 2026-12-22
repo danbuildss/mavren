@@ -51,6 +51,8 @@ export interface SwapResult {
   /** True when the swap stopped at the price limit before the specified amount was used. */
   hitLimit: boolean;
   ticksCrossed: number;
+  /** Each step's LP fee (in the input currency), with the active liquidity and the tick it was earned at (M7: fee attribution). */
+  steps: { feeAmount: bigint; liquidity: bigint; tick: number }[];
 }
 
 /** Builds the liquidity map from position changes (ModifyLiquidity events). */
@@ -77,7 +79,7 @@ export function simulateSwap(state: PoolState, map: LiquidityMap, params: SwapPa
   const { zeroForOne, amountSpecified } = params;
   const fee = params.feePips ?? 0n;
   const limit = params.sqrtPriceLimitX96 ?? (zeroForOne ? MIN_SQRT_PRICE + 1n : MAX_SQRT_PRICE - 1n);
-  if (amountSpecified === 0n) return { amount0: 0n, amount1: 0n, state: { ...state }, hitLimit: false, ticksCrossed: 0 };
+  if (amountSpecified === 0n) return { amount0: 0n, amount1: 0n, state: { ...state }, hitLimit: false, ticksCrossed: 0, steps: [] };
   if (zeroForOne ? limit >= state.sqrtPriceX96 || limit <= MIN_SQRT_PRICE : limit <= state.sqrtPriceX96 || limit >= MAX_SQRT_PRICE) {
     throw new UniswapMathError('price limit already exceeded or out of bounds');
   }
@@ -87,6 +89,7 @@ export function simulateSwap(state: PoolState, map: LiquidityMap, params: SwapPa
   let calculated = 0n;
   let { sqrtPriceX96, tick, liquidity } = state;
   let crossed = 0;
+  const steps: SwapResult['steps'] = [];
 
   while (remaining !== 0n && sqrtPriceX96 !== limit) {
     const start = sqrtPriceX96;
@@ -96,6 +99,7 @@ export function simulateSwap(state: PoolState, map: LiquidityMap, params: SwapPa
     const sqrtPriceNext = getSqrtPriceAtTick(next);
 
     const step = computeSwapStep(sqrtPriceX96, getSqrtPriceTarget(zeroForOne, sqrtPriceNext, limit), liquidity, remaining, fee);
+    if (step.feeAmount > 0n) steps.push({ feeAmount: step.feeAmount, liquidity, tick });
     sqrtPriceX96 = step.sqrtPriceNextX96;
     if (amountSpecified > 0n) {
       remaining -= step.amountOut;
@@ -127,5 +131,6 @@ export function simulateSwap(state: PoolState, map: LiquidityMap, params: SwapPa
     state: { sqrtPriceX96, tick, liquidity },
     hitLimit: remaining !== 0n,
     ticksCrossed: crossed,
+    steps,
   };
 }
