@@ -58,7 +58,10 @@
 | 2026-12-22 | M6 | `npm run typecheck` | Pass, 0 errors | — |
 | 2026-12-22 | M6 | `npm test` | **152/152 passed** (15 files) | Adds 12 tests with a fake Telegram: HTML escaping; the bot key never in an error (network error and Telegram error); key and chat ID validated before any call; long messages clipped to 4096; connect step lists distinct private chats; daily report from 08:00 UTC once per day, and late runs; alerts once with a 24h repeat; daily report suppressing duplicate alerts; status every 6h and recovery once; partial send failure retried next run; stable alert keys; state file round trip and corrupt-file refusal |
 | 2026-12-22 | M6 | `mavren notify --dry-run` | Live data: 3 alerts at 00:20 UTC; the daily report at 08:07 UTC | Missing secrets give a clear error |
-| 2026-12-22 | M6 | Workflow YAML | Parses | **Not run yet:** it only runs from `main` after merge |
+| 2026-12-22 | M6 | Workflow YAML | Parses | Before merge |
+| 2026-12-22 | M6 | Live: `connect-telegram` on GitHub Actions | 1st run: failed as designed ("nobody has messaged the bot"); 2nd run, after the founder messaged the bot: success | The log shows only "Found one chat"; no chat ID |
+| 2026-12-22 | M6 | Live: `run` on GitHub Actions (run 50937626630) | **Success**, 9 min. Empty cache, so a full sync to block 73544797 (12,743 logs). Status VERIFIED. "Sent 3 of 3 message(s): alert, alert, alert". Cache saved | First real Telegram delivery |
+| 2026-12-22 | M6 | Live: `test-failure` on GitHub Actions | Run failed on purpose; the failure step sent "Mavren run FAILED": Telegram answered **HTTP 200** | Founder confirms Telegram messages arrive |
 | 2026-12-22 | M6 | `npm audit` | 0 vulnerabilities | No new dependencies |
 
 M1 note: GitHub Actions CI passed on PR #3.

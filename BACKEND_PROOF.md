@@ -94,3 +94,12 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Output:** `status VERIFIED`, 24/24 checks. Price +42.7% in 24h; two new wallets at 9.63% and 1.11% of supply. See [`docs/evidence/2026-12-22-m5-daily-report.md`](docs/evidence/2026-12-22-m5-daily-report.md).
 - **Independent check:** the price change and both holder changes confirmed with StateView and `balanceOf` read onchain at both blocks. Same inputs gave byte-identical output; old data gave DEGRADED.
 - **Result:** PASS.
+
+### Automatic running and Telegram (M6) — 2026-12-22
+- **Where:** GitHub Actions, workflow `Mavren` (`.github/workflows/mavren.yml`), on `main`.
+- **Runs:**
+  - `connect-telegram`: success.
+  - `run` 50937626630: success in 9 min. Full sync to block 73544797, status VERIFIED, 3 alerts sent.
+  - `test-failure`: failed on purpose, and the failure message was delivered (Telegram HTTP 200).
+- **Privacy check:** the public logs show neither the bot key (masked) nor the chat ID.
+- **Result:** PASS for setup and delivery. The one-week on-time check is still running (to 2026-12-29).

@@ -79,9 +79,10 @@
 - [x] `mavren notify`: daily report once a day, new notable items and status problems once each, state remembered
 - [x] GitHub Actions workflow: hourly, cached database, failure message, manual connect and test-failure buttons
 - [x] Tests with a fake Telegram; setup guide; docs; pull request
-- [ ] **Founder:** review and merge the M6 pull request
-- [ ] **Founder:** after merge, save `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as GitHub secrets (guided)
-- [ ] One week of reports on time; a deliberate failure produces a message
+- [x] **Founder:** review and merge the M6 pull request (PR #9)
+- [x] **Founder:** after merge, save `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as GitHub secrets (guided) (2026-12-22)
+- [x] A deliberate failure produces a message (2026-12-22)
+- [ ] One week of reports on time (2026-12-22 to 2026-12-29), then tune thresholds; consider a daily report archive
 
 ## Later
 

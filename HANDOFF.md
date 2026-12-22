@@ -74,7 +74,16 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 - 152 offline tests pass. Not yet run on GitHub or against real Telegram.
 - Guide: `docs/operations/automatic-running.md`.
 
-**Next:** the founder merges, saves `TELEGRAM_BOT_TOKEN`, runs connect-telegram, saves `TELEGRAM_CHAT_ID`, then tests with run and test-failure. M6 is done after a week of on-time reports. After that, M7 (simulation engine) needs approval.
+**M6 merged (PR #9) and live (2026-12-22):**
+- The founder saved both secrets.
+- connect-telegram succeeded.
+- The first `run` (full sync, 9 min) was VERIFIED and sent 3 alerts.
+- `test-failure` delivered the failure message.
+
+**Next:**
+1. Watch one week (to 2026-12-29): daily reports on time, hourly runs green, cache reused.
+2. Then tune the notable thresholds, and propose a daily report archive (reports now exist only in Telegram).
+3. Close M6. M7 (simulation engine) needs founder approval.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.
