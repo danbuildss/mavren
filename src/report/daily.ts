@@ -18,6 +18,7 @@ import { MavrenError } from '../util/errors.js';
  * Status rules: D-019.
  */
 
+import { marketRead, walletStory, type MarketRead, type WalletStory } from './wallets.js';
 export const REPORT_METHODOLOGY = 'daily-report/1';
 export const DAY = 86_400;
 
@@ -85,6 +86,10 @@ export interface DailyReport {
   notable: Notable[];
   /** The same figures at the compared block (24 hours earlier); null with less than a day of history. */
   previous: { priceEth: string; priceUsd: string | null; volume24hEth: string; volume24hUsd: string | null; trades: number; holders: number; top10PercentOfCirculating: string } | null;
+  /** Who and what moved the market (market-read/1). */
+  read: MarketRead;
+  /** The story of every wallet in a holder-change notable item, by address. */
+  wallets: Record<string, WalletStory>;
   sources: { stats: HistoryStats['status']; metrics: MarketMetrics['status']; fees: FeeReport['status'] };
   checks: (Check & { source: 'stats' | 'metrics' | 'fees' })[];
 }
@@ -244,6 +249,19 @@ export function buildDailyReport(db: Db, options: { at: Date; toBlock?: bigint; 
           top10PercentOfCirculating: prev.holders.top10PercentOfCirculating,
         }
       : null,
+    read: marketRead(db, plan, {
+      toBlock: Number(toBlock),
+      at,
+      supply: BigInt(getMeta(db, 'total_supply') ?? '0'),
+      priceChange24hPercent: priceChange,
+      volume24hEth: metrics.volume.find((w) => w.window === '24h')!.quoteGross,
+      previousVolume24hEth: prev ? prev.volume.find((w) => w.window === '24h')!.quoteGross : null,
+    }),
+    wallets: Object.fromEntries(
+      notable
+        .filter((n) => n.id === 'holder-change')
+        .map((n) => [n.facts.address!, walletStory(db, plan, n.facts.address!, Number(toBlock), BigInt(getMeta(db, 'total_supply') ?? '0'))]),
+    ),
     sources: { stats: stats.status, metrics: metrics.status, fees: fees.status },
     checks,
   };

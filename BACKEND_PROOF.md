@@ -109,3 +109,12 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Trigger:** cron-job.org test request → HTTP 204 → run 51029584971 started at 10:05:17 UTC and succeeded (VERIFIED, block 73711706).
 - **Messages:** the new brief and grouped alert rendered from the live database of 2026-12-22; delivery in the new format follows the merge.
 - **Result:** PASS for the fix and the trigger; hourly reliability and the new format on Telegram not yet observed.
+
+### Wallet stories and market read (D-022) — 2026-12-22
+- **Check by hand:** wallet 0x7DeEE50560a986aF8719756A88f06b63bC500a83 has 3 Transfers in the database:
+  - a buy at block 73163868 (0.065611 ETH gross)
+  - sells at 73617745 and 73737491 (0.186092 ETH net in total)
+
+  `walletStory` gives a multiple of 2.84, sold out. This matches the hand calculation.
+- **A transfer, not a buy:** 0xb62A…dbac's 3.8% came by transfer from 0x40b8…8f9F (38,143,306 tokens out of one, the same into the other). The story names the source.
+- **Result:** PASS on live data. Delivery on Telegram follows the merge.

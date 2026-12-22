@@ -93,6 +93,9 @@
 - [x] **Founder:** create a GitHub key limited to mavren + Actions, and the cron-job.org job; test run answered 204 and started run 51029584971 (success) (2026-12-22)
 - [ ] **Founder:** review and merge the pull request
 - [ ] Watch the first runs after merge: one run per hour, the new brief at 09:00 UTC+1
+- [x] **Founder:** approve wallet stories, Basescan links and a market read (D-022) (2026-12-22)
+- [x] `market-read/1`: wallet stories, phase, busiest hour, what to watch; tests; methodology
+- [ ] **Founder:** review and merge the D-022 pull request
 - [ ] Before 2027-12-21: renew the GitHub key (it expires then); before 2028-03-10: move off GitHub API version 2022-11-28 (GitHub marks it deprecated)
 
 ## Later

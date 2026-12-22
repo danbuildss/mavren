@@ -22,6 +22,7 @@
   - plain-language daily brief, one grouped alert per run, system notices kept apart from market news, times in UTC+1
   - the Chainlink check no longer fails on a round published seconds before the check
   - cron-job.org presses the workflow's "Run workflow" button every hour; its test on 2026-12-22 started run 51029584971, which succeeded (VERIFIED sync to block 73711706, daily report sent)
+- **Wallet stories and market read** (D-022, on the branch, not merged yet): every large-holder alert tells the wallet's story from chain data, with a Basescan link. Example: 0x7DeE…0a83 bought 1.1% of supply on 21 Dec for 0.066 ETH and sold out in two steps for 0.186 ETH, 2.84×. The daily brief adds a rule-based phase, the busiest hour and what to watch. Rendered on live data on 2026-12-22; not yet delivered on Telegram.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified

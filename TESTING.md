@@ -70,5 +70,8 @@
 | 2026-12-22 | D-021 | `mavren notify --dry-run` on live data | One alert (price +151%, 1 seller, 9 buyers grouped) instead of 10 messages; the brief renders | Text reviewed |
 | 2026-12-22 | D-021 | Live: cron-job.org test run | GitHub answered **204**; run 51029584971 (`workflow_dispatch`) succeeded: VERIFIED sync to block 73711706, daily report sent | Old message format (before merge) |
 | 2026-12-22 | D-021 | Workflow YAML | Parses | — |
+| 2026-12-22 | D-022 | `npm test` | **166/166 passed** (16 files) | Adds 5 tests: a buyer who sold out (cost, proceeds, 2.50×, sold out, money back, first seen); a wallet that only received tokens (no cost, source named); the story at an earlier block (3.00×, not sold out); the read on real KELD history ("too early"); phase wording and watch list |
+| 2026-12-22 | D-022 | Live: report on the database at block 73755913 | Brief and alert rendered; 0x7DeE…0a83: bought 0.065611 ETH, sold 0.186092 ETH, 2.84×, sold out (matches a manual check of its 3 transfers and 3 trades); phase momentum, 92% of buying from new wallets; report in about 2 s | Text reviewed |
+| 2026-12-22 | D-022 | `npm run typecheck` | Pass, 0 errors | — |
 
 M1 note: GitHub Actions CI passed on PR #3.
