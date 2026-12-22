@@ -110,3 +110,5 @@ The founder approved D-021, and the fixes are on the branch:
 161 tests pass. **Next:** the founder merges the PR. Then watch for one run per hour and the new brief at 08:00 UTC, and keep the week review on 2026-12-29. The GitHub key expires on 2027-12-21.
 
 **2026-12-22, later:** the founder approved D-022: wallet stories, Basescan links and a rule-based market read (`src/report/wallets.ts`, `docs/methodology/market-read.md`). 166 tests pass. **Next:** the founder merges the PR, then the first brief with the read arrives at 09:00 UTC+1 tomorrow. Thresholds are to be reviewed on 2026-12-29.
+
+**2026-12-22, later still:** the 14:00 UTC run sent a false caution, because GeckoTerminal's live price was 26% from Mavren's finalized block in a fast market. The founder approved D-023: compare GeckoTerminal's own candles at the same minute and the same 24 full hours (`report-thresholds/2`). 171 tests pass, and the change is VERIFIED live. **Next:** the founder merges the PR.

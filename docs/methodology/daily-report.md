@@ -44,7 +44,11 @@ These are observations with full addresses, not advice or accusations. M6 will s
   - the ETH/USD price is stale or missing
   - GeckoTerminal disagrees beyond tolerance: its ETH price more than 3% from Mavren's mid price, or its 24h USD volume more than 10% from Mavren's
 
-  GeckoTerminal is compared only when its snapshot was fetched within 1 hour after the report block. If it was unavailable (for example HTTP 429), that is noted and does not degrade the report. It never supplies a number (D-018).
+  GeckoTerminal is compared **at the same moment** (D-023, `report-thresholds/2`):
+  - **price:** its last one-minute candle that closed before the block, against Mavren's mid price at the end of that minute
+  - **volume:** its hourly candles for the 24 full hours before the block's hour, against Mavren's gross ETH volume for the same hours
+
+  Mavren reads only finalized blocks, which are about 20 minutes old on Base, so GeckoTerminal's live snapshot describes a later moment. On 2026-12-22 that gap produced a 26% false caution. The live snapshot now counts only if it was fetched within 300 s of the block, which in practice means it is not used. If it was unavailable (for example HTTP 429), that is noted and does not degrade the report. It never supplies a number (D-018).
 - **VERIFIED:** none of the above.
 
 ## Readable page

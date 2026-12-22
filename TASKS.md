@@ -96,6 +96,9 @@
 - [x] **Founder:** approve wallet stories, Basescan links and a market read (D-022) (2026-12-22)
 - [x] `market-read/1`: wallet stories, phase, busiest hour, what to watch; tests; methodology
 - [ ] **Founder:** review and merge the D-022 pull request
+- [x] **Founder:** approve comparing GeckoTerminal at the same moment (D-023) (2026-12-22)
+- [x] Same-minute price and same-24-hours volume from GeckoTerminal's candles; `report-thresholds/2`; tests
+- [ ] **Founder:** review and merge the D-023 pull request
 - [ ] Before 2027-12-21: renew the GitHub key (it expires then); before 2028-03-10: move off GitHub API version 2022-11-28 (GitHub marks it deprecated)
 
 ## Later

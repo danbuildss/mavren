@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { computeFees } from '../../src/fees/accounting.js';
-import { computeMetrics } from '../../src/metrics/market.js';
+import { computeMetrics, SAME_HOURS_VOLUME_ROW, SAME_MINUTE_PRICE_ROW } from '../../src/metrics/market.js';
 import { buildDailyReport, DAY, loadThresholds, renderDailyReport, round, sig, type ReportThresholds } from '../../src/report/daily.js';
 import { openDb, setMeta, type Db } from '../../src/store/db.js';
 import { toReportJson } from '../../src/util/json.js';
@@ -114,6 +114,41 @@ describe('daily report on real KELD history (recorded)', () => {
     expect(bad.price).toEqual(ok.price);
   });
 
+  it('D-023: GeckoTerminal is compared at the same minute and the same 24 full hours, not with its live snapshot', async () => {
+    const db = await synced();
+    const history = (closeQuote: string, volumeQuote: string) =>
+      setMeta(
+        db,
+        'crosscheck_geckoterminal_history',
+        JSON.stringify({ source: 'geckoterminal-ohlcv', fetchedAt: new Date((TARGET_TS + 1200) * 1000).toISOString(), blockTimestamp: TARGET_TS, ok: true, minute: { start: TARGET_TS - 120, closeQuote }, hours: { from: Math.floor(TARGET_TS / 3600) * 3600 - DAY, to: Math.floor(TARGET_TS / 3600) * 3600, volumeQuote, candles: 3 } }),
+      );
+    // a live snapshot 26% off, fetched 20 minutes after the block (the false caution of 2026-12-22)
+    const m0 = computeMetrics(db);
+    const live = (BigInt(m0.price.quotePerToken.replace('.', '')) * 126n) / 100n;
+    setMeta(db, 'crosscheck_geckoterminal', JSON.stringify({ source: 'geckoterminal', url: 'x', fetchedAt: new Date((TARGET_TS + 1200) * 1000).toISOString(), ok: true, pool: { priceUsd: '1', priceQuote: `0.${live.toString().padStart(18, '0')}`, quoteUsd: '1', reserveUsd: '1', volumeUsd24h: '1', buys24h: 1, sells24h: 1, uniqueTraders24h: null } }));
+
+    // only the live snapshot: not comparable (more than 300 s after the block), so no caution
+    const onlyLive = buildDailyReport(db, { at: fresh, thresholds: THRESHOLDS });
+    expect(onlyLive.crossCheck).toMatchObject({ compared: false });
+    expect(onlyLive.status).toBe('VERIFIED');
+
+    history('1', '1');
+    const rows = computeMetrics(db).crossCheck!.rows;
+    const mineP = rows.find((r) => r.item === SAME_MINUTE_PRICE_ROW)!.mavren!;
+    const mineV = rows.find((r) => r.item === SAME_HOURS_VOLUME_ROW)!.mavren!;
+    history(mineP, mineV);
+    const same = buildDailyReport(db, { at: fresh, thresholds: THRESHOLDS });
+    expect(same.crossCheck).toMatchObject({ compared: true, priceDifferencePercent: '0.00', volume24hDifferencePercent: Number(mineV) === 0 ? null : '0.00' });
+    expect(same.status).toBe('VERIFIED');
+
+    const off = (BigInt(mineP.replace('.', '')) * 104n) / 100n;
+    history(`0.${off.toString().padStart(18, '0')}`, mineV);
+    const bad = buildDailyReport(db, { at: fresh, thresholds: THRESHOLDS });
+    expect(bad.status).toBe('DEGRADED');
+    expect(bad.reasons[0]).toBe("GeckoTerminal's price differs by 4.00% (tolerance 3%)");
+    expect(bad.price).toEqual(same.price);
+  });
+
   it('a GeckoTerminal failure is noted but does not degrade', async () => {
     const db = await synced();
     setMeta(db, 'crosscheck_geckoterminal', JSON.stringify({ source: 'geckoterminal', url: 'x', fetchedAt: new Date((TARGET_TS + 30) * 1000).toISOString(), ok: false, error: 'HTTP 429' }));
@@ -149,7 +184,9 @@ describe('daily report on real KELD history (recorded)', () => {
   it('rejects an invalid thresholds file', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'mavren-'));
     const p = join(dir, 't.json');
-    writeFileSync(p, JSON.stringify({ version: 'report-thresholds/1', status: {}, notable: {} }));
-    await expect(loadThresholds(p)).rejects.toThrow(/not a valid report-thresholds\/1/);
+    writeFileSync(p, JSON.stringify({ version: 'report-thresholds/2', status: {}, notable: {} }));
+    await expect(loadThresholds(p)).rejects.toThrow(/not a valid report-thresholds\/2/);
+    writeFileSync(p, JSON.stringify({ ...THRESHOLDS, version: 'report-thresholds/1' }));
+    await expect(loadThresholds(p)).rejects.toThrow(/not a valid report-thresholds\/2/);
   });
 });

@@ -18,12 +18,13 @@ import { MavrenError } from '../util/errors.js';
  * Status rules: D-019.
  */
 
+import { SAME_HOURS_VOLUME_ROW, SAME_MINUTE_PRICE_ROW } from '../metrics/market.js';
 import { marketRead, walletStory, type MarketRead, type WalletStory } from './wallets.js';
 export const REPORT_METHODOLOGY = 'daily-report/1';
 export const DAY = 86_400;
 
 const thresholdsSchema = z.object({
-  version: z.literal('report-thresholds/1'),
+  version: z.literal('report-thresholds/2'),
   description: z.string().optional(),
   status: z.object({
     maxDataAgeSeconds: z.number().int().positive(),
@@ -49,7 +50,7 @@ export async function loadThresholds(path: string): Promise<ReportThresholds> {
   try {
     return thresholdsSchema.parse(JSON.parse(raw));
   } catch (cause) {
-    throw new MavrenError('CONFIG_INVALID', `${path} is not a valid report-thresholds/1 file`, { cause });
+    throw new MavrenError('CONFIG_INVALID', `${path} is not a valid report-thresholds/2 file`, { cause });
   }
 }
 
@@ -189,7 +190,14 @@ export function buildDailyReport(db: Db, options: { at: Date; toBlock?: bigint; 
   let crossCheck: DailyReport['crossCheck'];
   if (!cc) crossCheck = { compared: false, note: toBlock === synced ? 'no GeckoTerminal snapshot stored' : 'only compared at the synced block', priceDifferencePercent: null, volume24hDifferencePercent: null };
   else if (!cc.ok) crossCheck = { compared: false, note: `GeckoTerminal unavailable (${cc.error ?? 'unknown error'})`, priceDifferencePercent: null, volume24hDifferencePercent: null };
-  else if (cc.secondsAfterBlock === null || cc.secondsAfterBlock > t.status.crossCheckMaxSecondsAfterBlock || cc.secondsAfterBlock < 0)
+  else if (cc.rows.some((r) => r.item === SAME_MINUTE_PRICE_ROW || r.item === SAME_HOURS_VOLUME_ROW)) {
+    // D-023: GeckoTerminal's own candles at the block's time, so both sides describe the same moment.
+    const p = cc.rows.find((r) => r.item === SAME_MINUTE_PRICE_ROW)?.differencePercent ?? null;
+    const v = cc.rows.find((r) => r.item === SAME_HOURS_VOLUME_ROW)?.differencePercent ?? null;
+    crossCheck = { compared: true, note: 'GeckoTerminal compared at the same minute (price) and the same 24 full hours (volume)', priceDifferencePercent: p, volume24hDifferencePercent: v };
+    if (p !== null && abs(fixed(p)) > fixed(String(t.status.crossCheckMaxPriceDifferencePercent))) reasons.push(`GeckoTerminal's price differs by ${p}% (tolerance ${t.status.crossCheckMaxPriceDifferencePercent}%)`);
+    if (v !== null && abs(fixed(v)) > fixed(String(t.status.crossCheckMaxVolume24hDifferencePercent))) reasons.push(`GeckoTerminal's 24h volume differs by ${v}% (tolerance ${t.status.crossCheckMaxVolume24hDifferencePercent}%)`);
+  } else if (cc.secondsAfterBlock === null || cc.secondsAfterBlock > t.status.crossCheckMaxSecondsAfterBlock || cc.secondsAfterBlock < 0)
     crossCheck = { compared: false, note: `GeckoTerminal snapshot is ${cc.secondsAfterBlock ?? 'an unknown number of'} s from the block; not comparable`, priceDifferencePercent: null, volume24hDifferencePercent: null };
   else {
     const p = ccRow('price (ETH per token), Mavren mid');

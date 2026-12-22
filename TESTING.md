@@ -73,5 +73,9 @@
 | 2026-12-22 | D-022 | `npm test` | **166/166 passed** (16 files) | Adds 5 tests: a buyer who sold out (cost, proceeds, 2.50×, sold out, money back, first seen); a wallet that only received tokens (no cost, source named); the story at an earlier block (3.00×, not sold out); the read on real KELD history ("too early"); phase wording and watch list |
 | 2026-12-22 | D-022 | Live: report on the database at block 73755913 | Brief and alert rendered; 0x7DeE…0a83: bought 0.065611 ETH, sold 0.186092 ETH, 2.84×, sold out (matches a manual check of its 3 transfers and 3 trades); phase momentum, 92% of buying from new wallets; report in about 2 s | Text reviewed |
 | 2026-12-22 | D-022 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-22 | D-023 | `npm test` | **171/171 passed** (17 files) | Adds 5 tests: GeckoTerminal history from real candles (URLs, the closed minute candle, the 24 full hours, older candles left out); a still-open candle not used; errors recorded; float conversion; in the report, a live snapshot 26% off and 20 minutes late gives no caution, the same-minute agreement stays VERIFIED, and 4% off gives DEGRADED with no number changed. Thresholds file: v1 now refused |
+| 2026-12-22 | D-023 | Live: `mavren sync` and report at block 73800184 | Both GeckoTerminal requests saved; price −1.79%, volume −0.79%; **VERIFIED** | The live snapshot at the same block: −15.08% |
+| 2026-12-22 | D-023 | Live: GeckoTerminal vs Mavren by hand at block 73782717 | Minute 13:40 close 3.0361e-8 vs Mavren 3.0507e-8 (0.5%); 12:00–13:00 volume 0.2021 vs 0.2038 ETH (0.8%) | The run that sent the false caution (26%) |
+| 2026-12-22 | D-023 | `npm run typecheck` | Pass, 0 errors | — |
 
 M1 note: GitHub Actions CI passed on PR #3.
