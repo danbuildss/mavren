@@ -3,12 +3,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { deliver, EMPTY_STATE, loadNotifyConfig, loadNotifyState, notableKey, planMessages, saveNotifyState, type NotifyState } from '../../src/notify/run.js';
-import { createTelegram, MAX_MESSAGE, type TelegramFetch } from '../../src/notify/telegram.js';
+import { createTelegram, MAX_MESSAGE, type RetryOptions, type TelegramFetch } from '../../src/notify/telegram.js';
 import { buildDailyReport, loadThresholds, type DailyReport } from '../../src/report/daily.js';
 import { openDb } from '../../src/store/db.js';
 import { fixture, syncFixture } from './helpers/keldFixture.js';
 
 const TOKEN = '123456789:AAFakeTokenForTestsOnly_abcdefghij';
+const waits: number[] = [];
+/** Retries without real waiting; the asked-for waits are recorded. */
+const NO_WAIT: RetryOptions = { retries: 2, delayMs: 3_000, pause: async (ms) => void waits.push(ms) };
 const CONFIG = await loadNotifyConfig('config/notify.json');
 const THRESHOLDS = await loadThresholds('config/report-thresholds.json');
 
@@ -54,11 +57,41 @@ describe('Telegram client (send-only)', () => {
 
   it('never puts the bot key in an error', async () => {
     const leaky = fakeFetch(() => new Error(`connect failed for https://api.telegram.org/bot${TOKEN}/sendMessage`));
-    const e1 = await createTelegram(TOKEN, leaky.fn).sendMessage('42', 'x').catch((e: Error) => e);
+    const e1 = await createTelegram(TOKEN, leaky.fn, 15_000, NO_WAIT).sendMessage('42', 'x').catch((e: Error) => e);
     expect(String((e1 as Error).message)).not.toContain(TOKEN);
     const denied = fakeFetch(() => ({ status: 401, json: { ok: false, description: `Unauthorized ${TOKEN}` } }));
     const e2 = await createTelegram(TOKEN, denied.fn).sendMessage('42', 'x').catch((e: Error) => e);
     expect((e2 as Error).message).toBe('Telegram sendMessage: HTTP 401, Unauthorized <bot key>');
+  });
+
+  it('D-024: retries a network error, a 5xx and a 429 (as long as Telegram asks), but not a refusal', async () => {
+    waits.length = 0;
+    let n = 0;
+    const blip = fakeFetch(() => (++n === 1 ? new TypeError('fetch failed') : { json: { ok: true } }));
+    await createTelegram(TOKEN, blip.fn, 15_000, NO_WAIT).sendMessage('42', 'x');
+    expect(blip.calls).toHaveLength(2);
+    expect(waits).toEqual([3000]);
+
+    waits.length = 0;
+    n = 0;
+    const busy = fakeFetch(() => (++n === 1 ? { status: 429, json: { ok: false, description: 'Too Many Requests: retry after 7', parameters: { retry_after: 7 } } } : n === 2 ? { status: 502, json: { ok: false } } : { json: { ok: true } }));
+    await createTelegram(TOKEN, busy.fn, 15_000, NO_WAIT).sendMessage('42', 'x');
+    expect(busy.calls).toHaveLength(3);
+    expect(waits).toEqual([7000, 3000]);
+
+    waits.length = 0;
+    const long = fakeFetch(() => ({ status: 429, json: { ok: false, description: 'Too Many Requests: retry after 120', parameters: { retry_after: 120 } } }));
+    await expect(createTelegram(TOKEN, long.fn, 15_000, NO_WAIT).sendMessage('42', 'x')).rejects.toThrow('HTTP 429');
+    expect(long.calls).toHaveLength(1); // too long to wait within a run: left for the next run
+    expect(waits).toEqual([]);
+
+    const refused = fakeFetch(() => ({ status: 400, json: { ok: false, description: 'Bad Request: chat not found' } }));
+    await expect(createTelegram(TOKEN, refused.fn, 15_000, NO_WAIT).sendMessage('42', 'x')).rejects.toThrow('HTTP 400, Bad Request: chat not found');
+    expect(refused.calls).toHaveLength(1);
+
+    const down = fakeFetch(() => new TypeError('fetch failed'));
+    await expect(createTelegram(TOKEN, down.fn, 15_000, NO_WAIT).sendMessage('42', 'x')).rejects.toThrow('Telegram sendMessage: request failed (TypeError)');
+    expect(down.calls).toHaveLength(3);
   });
 
   it('rejects a malformed key or chat ID before calling Telegram', async () => {
@@ -159,9 +192,11 @@ describe('what to send, and when (D-020)', () => {
     r.reasons = ['data is 4000 s old (limit 3600 s); run mavren sync'];
     const state: NotifyState = { ...EMPTY_STATE, lastDailyDate: r.date, lastStatus: 'VERIFIED' };
     let n = 0;
-    const f = fakeFetch(() => (++n === 2 ? { status: 429, json: { ok: false, description: 'Too Many Requests' } } : { json: { ok: true } }));
+    // the second message keeps failing, through every retry
+    const f = fakeFetch(() => (++n >= 2 ? { status: 429, json: { ok: false, description: 'Too Many Requests' } } : { json: { ok: true } }));
     const msgs = planMessages(r, state, CONFIG, at(`${r.date}T09:07:00Z`));
-    const res = await deliver(msgs, r, createTelegram(TOKEN, f.fn), '42', state, at(`${r.date}T09:07:00Z`));
+    const res = await deliver(msgs, r, createTelegram(TOKEN, f.fn, 15_000, NO_WAIT), '42', state, at(`${r.date}T09:07:00Z`));
+    expect(f.calls).toHaveLength(4); // 1 + (1 + 2 retries)
     expect(res.sent).toBe(1);
     expect(String((res.error as Error).message)).toBe('Telegram sendMessage: HTTP 429, Too Many Requests');
     // the status notice went out; the alert is retried

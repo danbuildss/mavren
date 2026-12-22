@@ -55,6 +55,7 @@ From then on it runs every hour by itself.
 ## Known limits, and what to do
 
 - **Late or skipped runs:** GitHub's own schedule started only 1 of about 8 runs on its first night, which is why cron-job.org now starts the runs (D-021). If cron-job.org fails, it emails its account owner; GitHub's schedule still runs when it can. The next run always catches up.
+- **A brief network problem with Telegram:** Mavren tries again twice, 3 seconds apart, before giving up on that run (D-024). Anything not sent is sent by the next run. Rarely, a message may then arrive twice.
 - **cron-job.org shows 401:** the key has expired or was revoked. Create a new one (mavren only, Actions: Read and write) and paste it into the job's `Authorization` header.
 - **Schedule switched off:** GitHub switches off schedules in public repositories after 60 days without any repository activity. It emails a warning first. To turn it back on: **Actions** → **Mavren** → **Enable workflow**.
 - **Saved database lost:** if GitHub drops it (a cache unused for 7 days is removed), the next run downloads the full history again. That takes about 8 minutes and needs no action.

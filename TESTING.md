@@ -77,5 +77,7 @@
 | 2026-12-22 | D-023 | Live: `mavren sync` and report at block 73800184 | Both GeckoTerminal requests saved; price −1.79%, volume −0.79%; **VERIFIED** | The live snapshot at the same block: −15.08% |
 | 2026-12-22 | D-023 | Live: GeckoTerminal vs Mavren by hand at block 73782717 | Minute 13:40 close 3.0361e-8 vs Mavren 3.0507e-8 (0.5%); 12:00–13:00 volume 0.2021 vs 0.2038 ETH (0.8%) | The run that sent the false caution (26%) |
 | 2026-12-22 | D-023 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-22 | D-024 | `npm test` | **172/172 passed** (17 files) | Adds 1 test: a network error retried once after 3 s and then sent; a 429 that asks for 7 s waits 7 s, then a 502 waits 3 s, then sent; a 429 asking for 120 s not retried; a 400 not retried; a network error that persists, tried 3 times. The partial-failure test now fails through every retry |
+| 2026-12-22 | D-024 | `npm run typecheck` | Pass, 0 errors | — |
 
 M1 note: GitHub Actions CI passed on PR #3.
