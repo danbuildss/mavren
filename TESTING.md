@@ -50,5 +50,10 @@
 | 2026-12-21 | M4 | `npm run test:live` | **4/4 passed** | New: escrow `owed` equals the ledger at the fixture end, one block before the real claim (0.392064961492953879 ETH) and at the claim block (0) |
 | 2026-12-21 | M4 | `mavren fees` | VERIFIED, 5/5 | Block 73523703 |
 | 2026-12-21 | M4 | `npm audit` | 0 vulnerabilities | No new dependencies |
+| 2026-12-22 | M5 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-22 | M5 | `npm test` | **140/140 passed** (14 files) | Adds 10 tests: display rounding; on real KELD history, VERIFIED with every figure equal to metrics and fees; byte-identical repeat reports; DEGRADED at 3601 s and VERIFIED at exactly 3600 s; FAILED naming the failed check; a report time before the block refused; GeckoTerminal agreement vs a 4% disagreement (DEGRADED, no number changed); a GeckoTerminal failure noted without degrading; 24h changes and notable items against the right block; an invalid thresholds file rejected |
+| 2026-12-22 | M5 | `npm run test:live` | **4/4 passed** | Unchanged |
+| 2026-12-22 | M5 | `mavren report` | VERIFIED, 24/24 | Block 73533191; repeated with the same `--at`: byte-identical; 2 hours later: DEGRADED |
+| 2026-12-22 | M5 | `npm audit` | 0 vulnerabilities | No new dependencies |
 
 M1 note: GitHub Actions CI passed on PR #3.

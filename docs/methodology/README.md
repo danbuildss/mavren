@@ -8,3 +8,4 @@ How each number Mavren reports is calculated. Every output records the methodolo
 | [Trade history](trade-history.md) | `trade-history/1` | `mavren sync`, `mavren stats` | M2 |
 | [Market metrics](market-metrics.md) | `market-metrics/1` | `mavren metrics` | M3 (parts A and B) |
 | [Fee accounting](fee-accounting.md) | `fee-accounting/1` | `mavren fees` | M4 |
+| [Daily report](daily-report.md) | `daily-report/1` | `mavren report` | M5 |

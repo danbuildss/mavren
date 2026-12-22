@@ -1,0 +1,15 @@
+{
+  "version": "report-thresholds/1",
+  "description": "Thresholds for the daily market-health report (M5). Status rules approved in D-019; notable-item thresholds are a starting point to be tuned after a week of reports.",
+  "status": {
+    "maxDataAgeSeconds": 3600,
+    "crossCheckMaxPriceDifferencePercent": 3,
+    "crossCheckMaxVolume24hDifferencePercent": 10,
+    "crossCheckMaxSecondsAfterBlock": 3600
+  },
+  "notable": {
+    "priceMove24hPercent": 20,
+    "depthDrop24hPercent": 30,
+    "holderChangePercentOfSupply": 1
+  }
+}

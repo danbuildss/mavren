@@ -84,6 +84,14 @@ node dist/cli/index.js fees
 
 Mavren only reads these balances; it never claims. Method: `docs/methodology/fee-accounting.md`.
 
+Get the daily market-health report: one page with price, volume, depth, holders and creator tax, 24-hour changes, anything notable, and a single status (VERIFIED, DEGRADED or FAILED):
+
+```bash
+node dist/cli/index.js report
+```
+
+It is saved in `data/reports/<market>/` as `<date>.md` and `<date>.json`. Add `--at <time>` to reproduce an earlier report exactly. Method: `docs/methodology/daily-report.md`.
+
 Run the tests (offline):
 
 ```bash

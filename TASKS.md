@@ -52,15 +52,24 @@
 - [x] Part B: volume windows, unique traders, volatility, holder classification and concentration, toxic flow, holder anomalies, GeckoTerminal cross-check; pull request
 - [x] **Founder:** review and merge the M3 part B pull request (PR #6)
 
-## Now — M4 Creator fee accounting (APPROVED 2026-12-21, in progress)
+## Done — M4 Creator fee accounting (merged 2026-12-21, PR #7)
 
 - [x] **Founder:** approve M4, D-012 (proportional claim attribution) and D-015 (no automatic claims) (2026-12-21)
 - [x] Escrow balance read at every sync; claim block timestamps
 - [x] `mavren fees`: earned (exact, windows, USD), claims, unclaimed, recipients, Clanker share; attribution per D-012
 - [x] Checks: creator credits in escrow, claims within balance, attribution sums, escrow balance equals onchain
 - [x] Tests, methodology (`docs/methodology/fee-accounting.md`), evidence, docs; pull request
-- [ ] **Founder:** review and merge the M4 pull request
+- [x] **Founder:** review and merge the M4 pull request (PR #7)
 - [ ] **Founder (optional):** confirm whether the creator reward address `0x0AC6…9726` is yours
+
+## Now — M5 Daily market-health report (APPROVED 2026-12-22, in progress)
+
+- [x] **Founder:** approve M5 and the status rules (D-019) (2026-12-22)
+- [x] `mavren report`: one daily JSON + Markdown from stats, metrics and fees; 24h changes; notable items; status with reasons
+- [x] Thresholds in `config/report-thresholds.json` (versioned)
+- [x] Tests: byte-identical repeat runs, stale data gives DEGRADED, failed check gives FAILED, numbers equal metrics/fees
+- [x] Methodology (`docs/methodology/daily-report.md`), evidence, docs; pull request
+- [ ] **Founder:** review and merge the M5 pull request
 
 ## Later
 

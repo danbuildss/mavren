@@ -12,6 +12,7 @@ import { resolveUsdFeed } from '../indexer/onlineChecks.js';
 import { planFromPassport } from '../indexer/plan.js';
 import { computeStats, renderStats } from '../indexer/stats.js';
 import { computeFees, renderFees } from '../fees/accounting.js';
+import { buildDailyReport, loadThresholds, renderDailyReport } from '../report/daily.js';
 import { computeMetrics, DEFAULT_SIZES, renderMetrics } from '../metrics/market.js';
 import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
 import { clankerV5HookAbi } from '../protocols/clanker-v5/abis.js';
@@ -24,12 +25,14 @@ const DEFAULT_RPC = 'https://mainnet.base.org';
 /** Chosen by test in M2 (D-014): free, no key, 50,000 blocks per log query. See docs/research/2026-12-21-history-provider-test.md. */
 const DEFAULT_HISTORY_RPC = 'https://base-rpc.publicnode.com';
 const DEFAULT_MARKET = 'config/markets/keld-base.json';
+const DEFAULT_THRESHOLDS = 'config/report-thresholds.json';
 
 const USAGE = `Usage: mavren verify [options]
        mavren sync [options]
        mavren stats [options]
        mavren metrics [options]
        mavren fees [options]
+       mavren report [options]
 
 Commands:
   verify   Read the chain and prove a token's pool configuration (market passport)
@@ -37,6 +40,7 @@ Commands:
   stats    Summarise the local history and run consistency checks (offline)
   metrics  Price, depth, impact, volume, traders, volatility and holders from the local history (offline)
   fees     Creator tax earned, claimed and unclaimed, reconciled with the fee escrow (offline; never claims)
+  report   The daily market-health report: one page from stats, metrics and fees, saved as JSON and text (offline)
 
 Common options:
   --market <file>   Market config (default: ${DEFAULT_MARKET})
@@ -48,12 +52,17 @@ verify options:
   --out <dir>       Where to write the passport JSON (default: data/passports)
   --record <file>   Also save every chain response as a replay fixture
 
-sync, stats, metrics and fees options:
+sync, stats, metrics, fees and report options:
   --db <file>       Database file (default: data/<market id>.sqlite)
   --to <number>     sync: stop at this block (default: latest finalized block)
-                    stats, metrics, fees: report up to this block (default: last synced block)
+                    stats, metrics, fees, report: report up to this block (default: last synced block)
   --chunk <blocks>  sync: blocks per history request (default: ${DEFAULT_CHUNK})
   --sizes <list>    metrics: trade sizes in ETH for price impact (default: ${DEFAULT_SIZES.join(',')})
+
+report options:
+  --at <time>          Report time, ISO 8601 (default: now). Same data, block and time give an identical report
+  --out <dir>          Where to save <date>.json and <date>.md (default: data/reports/<market id>)
+  --thresholds <file>  Status and notable thresholds (default: ${DEFAULT_THRESHOLDS})
 
 Environment:
   MAVREN_RPC_URL          Official JSON-RPC endpoint (default: ${DEFAULT_RPC})
@@ -61,7 +70,7 @@ Environment:
   Both are treated as secrets: never printed in full.
   MAVREN_CROSSCHECK=off   sync: skip the GeckoTerminal snapshot (cross-check only, D-018)
 
-Exit codes: 0 verified (metrics, fees: also DEGRADED, when only the USD price is stale) · 2 a check failed · 1 error`;
+Exit codes: 0 verified (metrics, fees: also DEGRADED, when only the USD price is stale; report: also DEGRADED) · 2 a check failed · 1 error`;
 
 export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
@@ -74,7 +83,9 @@ export async function main(argv: string[]): Promise<number> {
     options: {
       market: { type: 'string', default: DEFAULT_MARKET },
       block: { type: 'string' },
-      out: { type: 'string', default: 'data/passports' },
+      out: { type: 'string' },
+      at: { type: 'string' },
+      thresholds: { type: 'string', default: DEFAULT_THRESHOLDS },
       record: { type: 'string' },
       db: { type: 'string' },
       to: { type: 'string' },
@@ -95,15 +106,17 @@ export async function main(argv: string[]): Promise<number> {
     stats: ['db', 'to'],
     metrics: ['db', 'to', 'sizes'],
     fees: ['db', 'to'],
+    report: ['db', 'to', 'at', 'out', 'thresholds'],
   };
   if (!(command in allowed)) {
     console.error(`Unknown command "${command}".\n\n${USAGE}`);
     return 1;
   }
-  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes'] as const) {
+  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at'] as const) {
     if (values[key] !== undefined && !allowed[command]!.includes(key)) throw new MavrenError('USAGE', `--${key} does not apply to ${command}`);
   }
 
+  if (values.thresholds !== DEFAULT_THRESHOLDS && command !== 'report') throw new MavrenError('USAGE', `--thresholds does not apply to ${command}`);
   const block = blockArg('--block', values.block);
   const to = blockArg('--to', values.to);
   const chunk = blockArg('--chunk', values.chunk);
@@ -119,6 +132,28 @@ export async function main(argv: string[]): Promise<number> {
       const metrics = computeMetrics(db, { ...(to === undefined ? {} : { toBlock: to }), ...(sizes ? { sizes } : {}) });
       console.log(values.json ? toReportJson(metrics) : renderMetrics(metrics));
       return metrics.status === 'FAILED' ? 2 : 0;
+    } finally {
+      db.close();
+    }
+  }
+
+  if (command === 'report') {
+    const at = values.at === undefined ? new Date() : new Date(values.at);
+    if (Number.isNaN(at.getTime())) throw new MavrenError('USAGE', `--at must be an ISO 8601 time, got "${values.at}"`);
+    const thresholds = await loadThresholds(values.thresholds);
+    const db = openDb(dbPath);
+    try {
+      const report = buildDailyReport(db, { at, thresholds, ...(to === undefined ? {} : { toBlock: to }) });
+      const json = toReportJson(report) + '\n';
+      const text = renderDailyReport(report);
+      const outDir = values.out ?? join('data', 'reports', market.id);
+      await mkdir(outDir, { recursive: true });
+      await writeFile(join(outDir, `${report.date}.json`), json);
+      // Markdown: the fixed-width text in a code block, so it keeps its layout wherever it is shown.
+      await writeFile(join(outDir, `${report.date}.md`), `# Mavren daily report: ${report.market.id}, ${report.date}\n\n\`\`\`text\n${text}\`\`\`\n`);
+      process.stdout.write(values.json ? json : text);
+      console.error(`Saved ${join(outDir, `${report.date}.json`)} and .md`);
+      return report.status === 'FAILED' ? 2 : 0;
     } finally {
       db.close();
     }
@@ -153,8 +188,9 @@ export async function main(argv: string[]): Promise<number> {
     console.error(`Reading ${market.name} on chain ${market.chainId} via ${describeRpcUrl(rpcUrl)} …`);
     const recorder = values.record ? recordingChain(official) : undefined;
     const passport = await buildPassport(recorder?.chain ?? official, market, block === undefined ? {} : { blockNumber: block });
-    await mkdir(values.out, { recursive: true });
-    const file = join(values.out, `passport-${market.id}-${passport.block.number}.json`);
+    const outDir = values.out ?? 'data/passports';
+    await mkdir(outDir, { recursive: true });
+    const file = join(outDir, `passport-${market.id}-${passport.block.number}.json`);
     await writeFile(file, toReportJson(passport) + '\n', 'utf8');
     if (recorder && values.record) {
       recorder.fixture.description = `Chain responses for mavren verify, market ${market.id}, block ${passport.block.number}`;
