@@ -1,0 +1,91 @@
+# Mavren automatic running (M6, D-020): hourly sync + Telegram alerts, daily report at 08:00 UTC.
+# Read-only: no wallet, no keys except the Telegram bot's, repository permissions read-only.
+# Actions are pinned to exact commits (tags checked 2026-12-22): checkout v4.4.0, setup-node v4.4.0, cache v4.3.0.
+name: Mavren
+
+on:
+  schedule:
+    - cron: '7 * * * *' # every hour at :07 UTC (away from the busy top of the hour)
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'What to do'
+        type: choice
+        default: run
+        options:
+          - run
+          - connect-telegram
+          - test-failure
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mavren-run
+  cancel-in-progress: false
+
+jobs:
+  mavren:
+    # Schedules only run on the default branch; manual runs are limited to main as well.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TASK: ${{ inputs.task || 'run' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Connect Telegram (one-time setup)
+        if: env.TASK == 'connect-telegram'
+        run: node dist/cli/index.js telegram-connect
+
+      - name: Deliberate failure (to test the failure message)
+        if: env.TASK == 'test-failure'
+        run: |
+          echo "This run fails on purpose to check that a failure message reaches Telegram."
+          exit 1
+
+      - name: Restore the database from the last run
+        if: env.TASK == 'run'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: data
+          key: mavren-data-${{ github.run_id }}
+          restore-keys: mavren-data-
+
+      - name: Sync (update the history from Base)
+        if: env.TASK == 'run'
+        run: node dist/cli/index.js sync
+
+      - name: Notify (daily report, alerts, status)
+        if: env.TASK == 'run'
+        run: node dist/cli/index.js notify
+
+      - name: Save the database for the next run
+        if: always() && env.TASK == 'run'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: data
+          key: mavren-data-${{ github.run_id }}
+
+      - name: Tell Telegram that the run failed
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Telegram secrets not set; cannot send the failure message."; exit 0; fi
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=Mavren run FAILED (task: ${TASK}). Details: ${RUN_URL}" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage") || code=error
+          echo "Telegram answered: ${code}"

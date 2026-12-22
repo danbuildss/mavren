@@ -67,7 +67,14 @@ Continuity between sessions and agents. Read it after `STATUS.md`. Overwrite thi
 - Byte-identical for the same inputs. 24/24 checks on 2026-12-22. 140 offline and 4 live tests pass.
 - Method: `docs/methodology/daily-report.md`. Evidence: `docs/evidence/2026-12-22-m5-daily-report.md`.
 
-**Stop and wait for the founder's review of the M5 pull request.** Recommended next milestone: M6 (Telegram and automatic running), per `PLAN.md`. It needs the founder to create a Telegram bot and store its token as a secret, and a choice of where Mavren runs (GitHub Actions or a small server). Do not start it without approval.
+**M5 merged** (PR #8). **M6 approved (2026-12-22):** GitHub Actions, hourly alerts, daily report at 08:00 UTC (D-020). The founder has created the bot.
+
+**M6 built:**
+- The Telegram sender, `mavren notify`, `mavren telegram-connect`, and `.github/workflows/mavren.yml`.
+- 152 offline tests pass. Not yet run on GitHub or against real Telegram.
+- Guide: `docs/operations/automatic-running.md`.
+
+**Next:** the founder merges, saves `TELEGRAM_BOT_TOKEN`, runs connect-telegram, saves `TELEGRAM_CHAT_ID`, then tests with run and test-failure. M6 is done after a week of on-time reports. After that, M7 (simulation engine) needs approval.
 
 **Watch out for:**
 - Market figures in earlier chats are old snapshots. Do not reuse them.

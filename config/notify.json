@@ -1,0 +1,7 @@
+{
+  "version": "notify/1",
+  "description": "When Mavren sends to Telegram (M6, D-020). Times are UTC.",
+  "dailyReportHourUtc": 8,
+  "alertRepeatHours": 24,
+  "statusRepeatHours": 6
+}

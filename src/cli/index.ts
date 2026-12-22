@@ -13,6 +13,8 @@ import { planFromPassport } from '../indexer/plan.js';
 import { computeStats, renderStats } from '../indexer/stats.js';
 import { computeFees, renderFees } from '../fees/accounting.js';
 import { buildDailyReport, loadThresholds, renderDailyReport } from '../report/daily.js';
+import { deliver, loadNotifyConfig, loadNotifyState, planMessages, saveNotifyState } from '../notify/run.js';
+import { createTelegram } from '../notify/telegram.js';
 import { computeMetrics, DEFAULT_SIZES, renderMetrics } from '../metrics/market.js';
 import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
 import { clankerV5HookAbi } from '../protocols/clanker-v5/abis.js';
@@ -26,6 +28,7 @@ const DEFAULT_RPC = 'https://mainnet.base.org';
 const DEFAULT_HISTORY_RPC = 'https://base-rpc.publicnode.com';
 const DEFAULT_MARKET = 'config/markets/keld-base.json';
 const DEFAULT_THRESHOLDS = 'config/report-thresholds.json';
+const DEFAULT_NOTIFY = 'config/notify.json';
 
 const USAGE = `Usage: mavren verify [options]
        mavren sync [options]
@@ -33,6 +36,8 @@ const USAGE = `Usage: mavren verify [options]
        mavren metrics [options]
        mavren fees [options]
        mavren report [options]
+       mavren notify [options]
+       mavren telegram-connect
 
 Commands:
   verify   Read the chain and prove a token's pool configuration (market passport)
@@ -41,6 +46,8 @@ Commands:
   metrics  Price, depth, impact, volume, traders, volatility and holders from the local history (offline)
   fees     Creator tax earned, claimed and unclaimed, reconciled with the fee escrow (offline; never claims)
   report   The daily market-health report: one page from stats, metrics and fees, saved as JSON and text (offline)
+  notify   Send to Telegram what is due: the daily report, new notable items, status problems (send-only)
+  telegram-connect  One-time setup: find the chat that messaged your bot and send it the next step
 
 Common options:
   --market <file>   Market config (default: ${DEFAULT_MARKET})
@@ -64,11 +71,18 @@ report options:
   --out <dir>          Where to save <date>.json and <date>.md (default: data/reports/<market id>)
   --thresholds <file>  Status and notable thresholds (default: ${DEFAULT_THRESHOLDS})
 
+notify options (also --db, --at, --thresholds):
+  --state <file>       What was already sent (default: data/notify-state-<market id>.json)
+  --notify-config <f>  When to send (default: ${DEFAULT_NOTIFY})
+  --dry-run            Print the messages instead of sending them
+
 Environment:
   MAVREN_RPC_URL          Official JSON-RPC endpoint (default: ${DEFAULT_RPC})
   MAVREN_HISTORY_RPC_URL  Endpoint for log history (default: ${DEFAULT_HISTORY_RPC})
   Both are treated as secrets: never printed in full.
   MAVREN_CROSSCHECK=off   sync: skip the GeckoTerminal snapshot (cross-check only, D-018)
+  TELEGRAM_BOT_TOKEN      notify, telegram-connect: the bot key from BotFather (secret; never printed)
+  TELEGRAM_CHAT_ID        notify: your chat, as telegram-connect tells you (secret; never printed)
 
 Exit codes: 0 verified (metrics, fees: also DEGRADED, when only the USD price is stale; report: also DEGRADED) · 2 a check failed · 1 error`;
 
@@ -86,6 +100,9 @@ export async function main(argv: string[]): Promise<number> {
       out: { type: 'string' },
       at: { type: 'string' },
       thresholds: { type: 'string', default: DEFAULT_THRESHOLDS },
+      state: { type: 'string' },
+      'notify-config': { type: 'string', default: DEFAULT_NOTIFY },
+      'dry-run': { type: 'boolean', default: false },
       record: { type: 'string' },
       db: { type: 'string' },
       to: { type: 'string' },
@@ -107,16 +124,43 @@ export async function main(argv: string[]): Promise<number> {
     metrics: ['db', 'to', 'sizes'],
     fees: ['db', 'to'],
     report: ['db', 'to', 'at', 'out', 'thresholds'],
+    notify: ['db', 'at', 'thresholds', 'state', 'notify-config', 'dry-run'],
+    'telegram-connect': [],
   };
   if (!(command in allowed)) {
     console.error(`Unknown command "${command}".\n\n${USAGE}`);
     return 1;
   }
-  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at'] as const) {
+  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state'] as const) {
     if (values[key] !== undefined && !allowed[command]!.includes(key)) throw new MavrenError('USAGE', `--${key} does not apply to ${command}`);
   }
 
-  if (values.thresholds !== DEFAULT_THRESHOLDS && command !== 'report') throw new MavrenError('USAGE', `--thresholds does not apply to ${command}`);
+  if (values.thresholds !== DEFAULT_THRESHOLDS && command !== 'report' && command !== 'notify') throw new MavrenError('USAGE', `--thresholds does not apply to ${command}`);
+  if ((values['notify-config'] !== DEFAULT_NOTIFY || values['dry-run']) && command !== 'notify') throw new MavrenError('USAGE', `--notify-config and --dry-run apply only to notify`);
+
+  if (command === 'telegram-connect') {
+    const telegram = createTelegram(process.env.TELEGRAM_BOT_TOKEN ?? '');
+    const chats = await telegram.privateChats();
+    if (chats.length === 0) throw new MavrenError('USAGE', 'nobody has messaged the bot in the last 24 hours. Open your bot in Telegram, send it any message, then run this again');
+    if (chats.length > 1) throw new MavrenError('USAGE', `${chats.length} different people have messaged the bot, so Mavren cannot tell which chat is yours. Nothing was sent. Make a new bot (or wait 24 hours), message it only from your own account, and run this again`);
+    const chat = chats[0]!;
+    await telegram.sendMessage(
+      chat.id,
+      [
+        'Mavren is connected to this chat.',
+        '',
+        `Your chat ID is: ${chat.id}`,
+        '',
+        'Last step: in GitHub, open the mavren repository → Settings → Secrets and variables → Actions → New repository secret.',
+        'Name: TELEGRAM_CHAT_ID',
+        'Secret: the number above.',
+        '',
+        'This bot only sends; it does not read or act on messages.',
+      ].join('\n'),
+    );
+    console.log('Found one chat and sent it a message with the last step. (The chat ID is not printed here, because these logs can be public.)');
+    return 0;
+  }
   const block = blockArg('--block', values.block);
   const to = blockArg('--to', values.to);
   const chunk = blockArg('--chunk', values.chunk);
@@ -157,6 +201,33 @@ export async function main(argv: string[]): Promise<number> {
     } finally {
       db.close();
     }
+  }
+
+  if (command === 'notify') {
+    const at = values.at === undefined ? new Date() : new Date(values.at);
+    if (Number.isNaN(at.getTime())) throw new MavrenError('USAGE', `--at must be an ISO 8601 time, got "${values.at}"`);
+    const [thresholds, config] = await Promise.all([loadThresholds(values.thresholds), loadNotifyConfig(values['notify-config'])]);
+    const statePath = values.state ?? join('data', `notify-state-${market.id}.json`);
+    const state = await loadNotifyState(statePath);
+    const db = openDb(dbPath);
+    let report;
+    try {
+      report = buildDailyReport(db, { at, thresholds });
+    } finally {
+      db.close();
+    }
+    const messages = planMessages(report, state, config, at);
+    if (values['dry-run']) {
+      console.log(messages.length === 0 ? 'Nothing to send.' : messages.map((m) => `--- ${m.kind} (${m.key})\n${m.text}`).join('\n'));
+      return report.status === 'FAILED' ? 2 : 0;
+    }
+    const chatId = process.env.TELEGRAM_CHAT_ID ?? '';
+    const telegram = createTelegram(process.env.TELEGRAM_BOT_TOKEN ?? '');
+    const result = await deliver(messages, report, telegram, chatId, state, at);
+    await saveNotifyState(statePath, result.state);
+    console.log(`Report status ${report.status}. Sent ${result.sent} of ${messages.length} message(s): ${messages.map((m) => m.kind).join(', ') || 'none due'}.`);
+    if (result.error) throw result.error;
+    return report.status === 'FAILED' ? 2 : 0;
   }
 
   if (command === 'fees') {

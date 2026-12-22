@@ -29,6 +29,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-017 | Dollar values from the Chainlink ETH/USD feed on Base | APPROVED |
 | D-018 | GeckoTerminal public API as a cross-check only | APPROVED |
 | D-019 | Daily report status rules: stale after 1 hour; GeckoTerminal disagreement degrades | APPROVED |
+| D-020 | Automatic running on GitHub Actions; Telegram delivery (daily 08:00 UTC, hourly alerts) | APPROVED |
 
 ---
 
@@ -154,4 +155,17 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
   - It is FAILED when any check in `stats`, `metrics` or `fees` fails.
   - The thresholds live in a versioned config file, `config/report-thresholds.json`.
 - **Approved:** by the founder in chat on 2026-12-22, together with M5 ("Approve M5 as proposed").
+
+### D-020 — Automatic running on GitHub Actions; Telegram delivery
+- **Date:** 2026-12-22 · **Status:** APPROVED
+- **Context:** M6 needs Mavren to run without anyone pressing a button. The options were GitHub Actions (free and unlimited for standard runners on public repositories) or a rented server (about $5 a month, plus upkeep).
+- **Decision:**
+  - **Where:** Mavren runs on GitHub Actions from `main`, with read-only repository permissions and actions pinned to exact commits.
+  - **When:** every hour it syncs and sends new notable items and status problems as alerts. It sends the daily report at 08:00 UTC, or at the first run after that if GitHub's schedule is late.
+  - **Failures:** a failed run sends a failure message.
+  - **The bot:** send-only. Its key and the chat ID are GitHub secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) and are never logged.
+- **Known limits:**
+  - GitHub may delay scheduled runs, or rarely drop one.
+  - Schedules in public repositories are switched off after 60 days without repository activity; GitHub emails first, and turning them back on takes one click.
+- **Approved:** by the founder in chat on 2026-12-22, together with M6 ("Approve M6, GitHub Actions, hourly alerts, 08:00 UTC").
 
