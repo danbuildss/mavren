@@ -16,7 +16,7 @@
 - [ ] **Founder:** review the documents
 - [x] **Founder:** decide D-007: keep public (2026-12-21)
 - [x] **Founder:** approve the push of this branch (2026-12-21)
-- [ ] **Founder:** approve or amend PROPOSED decisions D-009 to D-011 (D-005, D-013, D-014 approved with M1; D-006 with M2; D-012 and D-015 with M4)
+- [ ] **Founder:** approve or amend PROPOSED decisions D-009 and D-010 (D-011 approved 2026-12-29 with D-008) (D-005, D-013, D-014 approved with M1; D-006 with M2; D-012 and D-015 with M4)
 - [x] **Founder:** approve M1 (2026-12-21)
 - [x] **Founder:** choose the open-source license → Apache-2.0 (D-016, 2026-12-21)
 
@@ -123,7 +123,7 @@
 - [x] **Founder** approved: holder alerts from 2% of supply; the brief keeps 1% (2026-12-29)
 - [x] **Founder:** review and merge the close-out pull request (PR #15)
 
-## Now — M8 Strategy library and benchmarks (APPROVED 2026-12-29, D-027)
+## Done — M8 Strategy library and benchmarks (merged 2026-12-29, PR #16)
 
 - [x] **Founder:** approve M8 and its three assumptions (2026-12-29)
 - [x] Routing evidence: 40 second pools (fee ≤ 1%) of 19 Clanker tokens got 0.44% of trading, but none held real liquidity → no usable evidence; benchmark shows 0/50/100% (`docs/research/2026-12-29-second-pool-routing.md`)
@@ -131,7 +131,13 @@
 - [x] Strategies: fixed full/wide/narrow ranges at 0.05%, 0.3% and 1%; re-centring at most hourly, by swapping or beside the price (21 in all)
 - [x] Benchmark grid (3 starts × 4 amounts × 21 strategies × 3 routing shares, plus gas ×10) and its results (`docs/evidence/2026-12-29-m8-benchmark.md`)
 - [x] Tests; methodology; evidence
-- [ ] **Founder:** review and merge the M8 pull request
+- [x] **Founder:** review and merge the M8 pull request (PR #16)
+
+## Done — D-008 decided (2026-12-29)
+
+- [x] **Founder:** chose option C (intelligence only for KELD) with three conditions to revisit a second pool; D-011 approved
+- [ ] **Founder:** review and merge the decision pull request
+- [ ] Next milestone: to be planned and approved (nothing started)
 
 ## Later
 

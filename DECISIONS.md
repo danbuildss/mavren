@@ -17,10 +17,10 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-005 | Core stack: TypeScript + viem + Vitest | APPROVED |
 | D-006 | Storage: SQLite first, Postgres later, no Supabase in v0.1 | APPROVED |
 | D-007 | Notes.MD in a public repository | APPROVED |
-| D-008 | Where Mavren may ever make markets for KELD | OPEN |
+| D-008 | Where Mavren may ever make markets for KELD: option C, intelligence only, with conditions to revisit | APPROVED |
 | D-009 | Bankr wallet integration deferred to after v0.1 | PROPOSED |
 | D-010 | LLM narrative off by default; numbers never from the LLM | PROPOSED |
-| D-011 | No capital, funded wallet or new pool before simulation evidence | PROPOSED |
+| D-011 | No capital, funded wallet or new pool before simulation evidence | APPROVED |
 | D-012 | Creator-fee attribution method | APPROVED |
 | D-013 | Vendor V5 ABIs; port tick math with Uniswap test vectors | APPROVED |
 | D-014 | RPC behind an adapter; provider chosen by test in M2 | APPROVED |
@@ -88,12 +88,18 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Consequences:** Everything in Notes.MD and the other documents is public. Write nothing there that should stay private. Secrets never go in the repository (`SECURITY.md` §3).
 
 ### D-008 — Where Mavren may ever make markets for KELD
-- **Date:** 2026-12-21 · **Status:** OPEN
+- **Date:** 2026-12-21; decided 2026-12-29 · **Status:** APPROVED (option C)
 - **Context:** Clanker V5's hook blocks every liquidity add and removal on KELD's launch pool (`docs/research/2026-12-21-protocol-research.md` §4).
 - **Options:** (A) a separate pool on another venue · (B) inventory trading through the taxed pool · (C) intelligence only for KELD; liquidity engine built for venues where LP is possible.
 - **Evidence and risks:** A fragments liquidity, competes with creator tax income and needs capital and a new pool. B pays 1% per trade, partly back to the creator, which resembles wash trading and may be refused by Bankr.
 - **Recommendation:** C for v0.x. Use the v0.2 simulator to quantify A. Treat B as out of scope unless a legal review says otherwise.
-
+- **Evidence (M8, `docs/evidence/2026-12-29-m8-benchmark.md`):** from launch (KELD ×6.8) holding beat every second-pool strategy at 0.5–2 ETH (best −9% to −20%); from 25 December the best fixed 1% range beat holding by 4–6% at 0.5–1 ETH (about 0.02–0.06 ETH); narrow re-centring lost in 213 of 216 cases; a 1 ETH wide range made the market 26–49% deeper; routed trades skip the creator's 1% tax; no evidence that routers use a funded second Clanker pool.
+- **Decision:** **C.** Mavren stays intelligence-only for KELD: it reads, measures, alerts and simulates, and puts no money into any KELD market. Any liquidity engine is built for venues where providing liquidity is possible. **B** stays out of scope.
+- **When to revisit A** (all three, and then only as a new decision):
+  1. KELD's hourly price swing has stayed well below today's 9–13% for several weeks (Mavren measures it).
+  2. Onchain evidence shows routers sending real trades to a funded second pool of a Clanker token.
+  3. The aim is market quality, not profit, with capital the founder can afford to lose; any real transaction also needs its own execution scope (D-002, D-011).
+- **Approved:** by the founder in chat on 2026-12-29 ("Approve C"), answering the question "Do you approve option C for D-008, together with D-011 and the three conditions?" 
 ### D-009 — Bankr wallet integration deferred to after v0.1
 - **Date:** 2026-12-21 · **Status:** PROPOSED
 - **Evidence:** Read-only Bankr keys can call `/wallet/me` and `/wallet/portfolio` (Bankr skill docs, 2026-12-20). Everything v0.1 needs (balances, escrow `owed`) is readable directly onchain.
@@ -105,9 +111,10 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Recommendation:** v0.1 reports are fully deterministic. A later optional narrative layer receives the locked JSON and may only explain it. A post-check rejects any narrative that contains a number not present in the JSON. Spending on credits needs approval.
 
 ### D-011 — No capital, funded wallet or new pool before simulation evidence
-- **Date:** 2026-12-21 · **Status:** PROPOSED
+- **Date:** 2026-12-21 · **Status:** APPROVED
 - **Context:** Bankr suggested committing $300–$500. A later message suggested giving Mavren its own wallet from day one.
 - **Recommendation:** No funds, no signing wallet and no new pool until v0.2 simulations show a positive expected result after tax, gas and impermanent loss, and the founder approves an execution scope. A **watch-only** address list in config is fine.
+- **Status:** APPROVED on 2026-12-29, together with D-008 option C ("Approve C"). M8 did not show such a result for KELD.
 
 ### D-012 — Creator-fee attribution method
 - **Date:** 2026-12-21 · **Status:** APPROVED
@@ -265,4 +272,4 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
   3. **Re-centring** at most once an hour, paying gas each time.
 - **Out of scope:** trading against the taxed pool to create volume or to hold the price; any real transaction.
 - **Approved:** by the founder in chat on 2026-12-29 ("Approve M8").
-- **Result (2026-12-29):** routing evidence found none usable, so the benchmark shows 0/50/100% (assumption 1). A re-centring variant that places assets beside the price without swapping was added next to the swapping one, under the same hourly limit. Results: `docs/evidence/2026-12-29-m8-benchmark.md`. This is evidence for D-008, which stays OPEN.
+- **Result (2026-12-29):** routing evidence found none usable, so the benchmark shows 0/50/100% (assumption 1). A re-centring variant that places assets beside the price without swapping was added next to the swapping one, under the same hourly limit. Results: `docs/evidence/2026-12-29-m8-benchmark.md`. This was the evidence for D-008, decided as option C on 2026-12-29.

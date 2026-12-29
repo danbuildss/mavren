@@ -154,3 +154,7 @@ The founder approved D-021, and the fixes are on the branch:
 - `vs hold` in the benchmark compares with a separate hold run, each valued at its own end price; at 5 ETH the strategy's own liquidity holds the end price up, so check `endPriceVsHoldPercent` before trusting a win.
 - `simulate`'s own `vs hold` uses the strategy's starting inventory instead, so the two differ slightly.
 - Run the benchmark with the CPUs free; tests with a 5 s limit can time out while it runs.
+
+**2026-12-29, later:** PR #16 (M8) merged; CI passed on b8e6b02. The founder chose **D-008 option C** ("Approve C"): Mavren stays intelligence-only for KELD, with three conditions for revisiting a second pool (calmer price for weeks; onchain proof that routers use a funded Clanker second pool; aim is market quality with affordable capital, plus its own execution scope). D-011 approved with it. Recorded in `DECISIONS.md` and `PLAN.md`; delivered as a docs-only PR.
+
+**Next:** the founder merges the decision PR; the 08:12 UTC check on 2026-12-30 still stands. The next milestone needs a new plan and approval.

@@ -113,6 +113,8 @@ Assumptions & caveats: …
 
 **Version 2 checkpoint:** decide D-008. If no strategy is worthwhile, Mavren stays an intelligence product, and that's a valid result.
 
+> **Decided 2026-12-29 (D-008, option C):** for KELD, Mavren stays intelligence-only. The M8 evidence answered the D-008 question, so the decision did not wait for M10. Whether M10's report is still wanted, and what comes next, needs a new plan and approval.
+
 ---
 
 ## Version 3 — "Mavren proves" (v0.3)
