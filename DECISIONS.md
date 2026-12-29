@@ -35,6 +35,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-023 | GeckoTerminal cross-check at the same moment as Mavren's block | APPROVED |
 | D-024 | Retry passing Telegram errors within a run | APPROVED |
 | D-025 | M7 simulation engine and its three assumptions | APPROVED |
+| D-026 | M6 close-out: daily-report archive and an alert-tuning proposal | APPROVED |
 
 ---
 
@@ -234,3 +235,17 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Requirements:** with no strategy, the replay equals history to the wei. The same inputs give byte-identical output. Small cases are checked by hand.
 - **Out of scope:** real transactions, keys, LLM numbers, and strategies that trade against the taxed pool to create volume.
 - **Approved:** by the founder in chat on 2026-12-22 ("Approve M7").
+
+### D-026 — M6 close-out: daily-report archive and an alert-tuning proposal
+- **Date:** 2026-12-29 · **Status:** APPROVED · **Follows:** the one-week review of M6
+- **Week reviewed (2026-12-22 17:00 to 2026-12-29 08:00 UTC):**
+  - cron-job.org started 160 of 160 hourly runs, each within 11 s of the hour; GitHub's schedule added 25 backup runs; 0 failures
+  - median run time 94 s; GitHub queued two runs for 11 and 48 minutes before giving them a machine
+  - the saved database was restored on every sampled run (12 of 12)
+  - the daily brief went out at 08:00 UTC on 7 of 7 days
+  - 85 messages in total
+- **Decision:**
+  1. **Archive:** when `notify` sends the daily brief, it also saves the full report (`--archive`), and the workflow keeps it as a run download for 90 days (`actions/upload-artifact` v4.6.2, pinned).
+  2. **Alert tuning:** replay the week's alerts by kind and propose new thresholds with their effect. Thresholds change only after a separate founder approval.
+  3. **Link preview on the failure message:** already disabled in D-021; nothing to do.
+- **Approved:** by the founder in chat on 2026-12-29 ("Approve close-out").

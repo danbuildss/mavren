@@ -77,6 +77,7 @@ notify options (also --db, --at, --thresholds):
   --state <file>       What was already sent (default: data/notify-state-<market id>.json)
   --notify-config <f>  When to send (default: ${DEFAULT_NOTIFY})
   --dry-run            Print the messages instead of sending them
+  --archive <dir>      When the daily brief is sent, also save its full report there as <date>.json and .md
 
 simulate options (also --db, --to):
   --strategy <id>      do-nothing or hold (default: hold). Second-pool strategies arrive in M8
@@ -111,6 +112,7 @@ export async function main(argv: string[]): Promise<number> {
       state: { type: 'string' },
       'notify-config': { type: 'string', default: DEFAULT_NOTIFY },
       'dry-run': { type: 'boolean', default: false },
+      archive: { type: 'string' },
       record: { type: 'string' },
       db: { type: 'string' },
       to: { type: 'string' },
@@ -135,7 +137,7 @@ export async function main(argv: string[]): Promise<number> {
     metrics: ['db', 'to', 'sizes'],
     fees: ['db', 'to'],
     report: ['db', 'to', 'at', 'out', 'thresholds'],
-    notify: ['db', 'at', 'thresholds', 'state', 'notify-config', 'dry-run'],
+    notify: ['db', 'at', 'thresholds', 'state', 'notify-config', 'dry-run', 'archive'],
     'telegram-connect': [],
     simulate: ['db', 'to', 'strategy', 'from'],
   };
@@ -143,7 +145,7 @@ export async function main(argv: string[]): Promise<number> {
     console.error(`Unknown command "${command}".\n\n${USAGE}`);
     return 1;
   }
-  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state', 'strategy', 'from'] as const) {
+  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state', 'strategy', 'from', 'archive'] as const) {
     if (values[key] !== undefined && !allowed[command]!.includes(key)) throw new MavrenError('USAGE', `--${key} does not apply to ${command}`);
   }
 
@@ -217,13 +219,8 @@ export async function main(argv: string[]): Promise<number> {
     const db = openDb(dbPath);
     try {
       const report = buildDailyReport(db, { at, thresholds, ...(to === undefined ? {} : { toBlock: to }) });
-      const json = toReportJson(report) + '\n';
-      const text = renderDailyReport(report);
       const outDir = values.out ?? join('data', 'reports', market.id);
-      await mkdir(outDir, { recursive: true });
-      await writeFile(join(outDir, `${report.date}.json`), json);
-      // Markdown: the fixed-width text in a code block, so it keeps its layout wherever it is shown.
-      await writeFile(join(outDir, `${report.date}.md`), `# Mavren daily report: ${report.market.id}, ${report.date}\n\n\`\`\`text\n${text}\`\`\`\n`);
+      const { json, text } = await saveReport(report, outDir);
       process.stdout.write(values.json ? json : text);
       console.error(`Saved ${join(outDir, `${report.date}.json`)} and .md`);
       return report.status === 'FAILED' ? 2 : 0;
@@ -254,6 +251,11 @@ export async function main(argv: string[]): Promise<number> {
     const telegram = createTelegram(process.env.TELEGRAM_BOT_TOKEN ?? '');
     const result = await deliver(messages, report, telegram, chatId, state, at);
     await saveNotifyState(statePath, result.state);
+    // D-026: keep the full report behind each daily brief, for the run's 90-day archive.
+    if (values.archive !== undefined && result.state.lastDailyDate === report.date && state.lastDailyDate !== report.date) {
+      await saveReport(report, values.archive);
+      console.log(`Archived the daily report for ${report.date} in ${values.archive}.`);
+    }
     console.log(`Report status ${report.status}. Sent ${result.sent} of ${messages.length} message(s): ${messages.map((m) => m.kind).join(', ') || 'none due'}.`);
     if (result.error) throw result.error;
     // A FAILED report has already been explained in a system notice; the run itself succeeded.
@@ -367,6 +369,16 @@ export async function main(argv: string[]): Promise<number> {
   } finally {
     db.close();
   }
+}
+
+/** Saves a report as <date>.json and <date>.md (the fixed-width text in a code block, so it keeps its layout). */
+async function saveReport(report: ReturnType<typeof buildDailyReport>, outDir: string): Promise<{ json: string; text: string }> {
+  const json = toReportJson(report) + '\n';
+  const text = renderDailyReport(report);
+  await mkdir(outDir, { recursive: true });
+  await writeFile(join(outDir, `${report.date}.json`), json);
+  await writeFile(join(outDir, `${report.date}.md`), `# Mavren daily report: ${report.market.id}, ${report.date}\n\n\`\`\`text\n${text}\`\`\`\n`);
+  return { json, text };
 }
 
 function blockArg(name: string, value: string | undefined): bigint | undefined {

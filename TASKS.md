@@ -115,6 +115,13 @@
 - [x] Tests: do nothing = history to the wei; byte-identical; hand-checked arbitrage and fees
 - [ ] **Founder:** review and merge the M7 pull request
 
+## Now — M6 close-out (APPROVED 2026-12-29, D-026)
+
+- [x] One-week review of the hourly running (2026-12-29)
+- [x] Daily-report archive (`notify --archive`, 90-day run download)
+- [ ] Alert replay by kind and a threshold proposal → **founder decides**
+- [ ] **Founder:** review and merge the close-out pull request
+
 ## Later
 
 See `PLAN.md` (M2–M18, Versions 1–4).

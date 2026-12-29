@@ -1,7 +1,8 @@
 # Mavren automatic running (M6, D-020, D-021): hourly sync + Telegram alerts, daily brief at 08:00 UTC.
 # Triggered every hour by cron-job.org (workflow_dispatch, D-021); GitHub's own schedule below is a backup.
 # Read-only: no wallet, no keys except the Telegram bot's, repository permissions read-only.
-# Actions are pinned to exact commits (tags checked 2026-12-22): checkout v4.4.0, setup-node v4.4.0, cache v4.3.0.
+# Actions are pinned to exact commits (tags checked 2026-12-22): checkout v4.4.0, setup-node v4.4.0, cache v4.3.0;
+# upload-artifact v4.6.2 (checked 2026-12-29).
 name: Mavren
 
 on:
@@ -70,7 +71,16 @@ jobs:
 
       - name: Notify (daily report, alerts, status)
         if: env.TASK == 'run'
-        run: node dist/cli/index.js notify
+        run: node dist/cli/index.js notify --archive daily-report
+
+      - name: Archive the daily report (D-026; kept 90 days, only on the run that sent the brief)
+        if: always() && env.TASK == 'run'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: daily-report
+          path: daily-report/
+          if-no-files-found: ignore
+          retention-days: 90
 
       - name: Save the database for the next run
         if: always() && env.TASK == 'run'
