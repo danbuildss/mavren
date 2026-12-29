@@ -3,7 +3,7 @@
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
 - **Last updated:** 2026-12-29
-- **Phase:** M8 (D-027) built on the branch, not merged. M1–M7, the M6 close-out and D-021–D-026 are merged (PRs #3–#15). The one-week review on 2026-12-29 found 160 of 160 hourly runs and 0 failures (`docs/evidence/2026-12-29-m6-week-review.md`).
+- **Phase:** M8 merged (PR #16). D-008 decided on 2026-12-29: option C, intelligence only for KELD (D-011 approved with it). M1–M8 and D-021–D-027 are merged (PRs #3–#16). Next milestone not yet planned. The one-week review on 2026-12-29 found 160 of 160 hourly runs and 0 failures (`docs/evidence/2026-12-29-m6-week-review.md`).
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
@@ -27,7 +27,7 @@
 - **Telegram retries** (D-024, merged in PR #13): a passing network error or a server error is retried twice, 3 s apart, within the run.
 - **`mavren simulate`** (M7, D-025, merged in PR #14): replays every real KELD trade with a strategy, against "do nothing" and "hold", with an optional hypothetical second pool and arbitrage. It uses exact integer maths, gives byte-identical output, and repeats with gas ×10. On 2026-12-22 at block 73825032, "do nothing" reproduced **1,852 of 1,852** real trades and the creator tax (1.178575 ETH) to the wei. See `docs/methodology/simulation.md`.
 - **M6 close-out** (D-026, merged in PR #15): the daily brief's full report is saved as a 90-day download from the run; hourly holder alerts start at 2% of supply, the brief keeps 1%. The 11:00 and 12:00 UTC runs after the merge were VERIFIED.
-- **`mavren benchmark` and 21 second-pool strategies** (M8, D-027, on the branch): fixed and re-centred ranges at 0.05%, 0.3% and 1%, optional best-price routing of real trades (simulation/2), across 3 starts × 4 amounts × 3 routing shares, against holding. At block 76708904: 843 runs, "do nothing" equal to history at every start; holding beat almost everything from launch (KELD ×6.8); fixed 1% ranges beat holding by 4–6% at 0.5–1 ETH from 25 December; narrow re-centring lost in 213 of 216 cases. Other Clanker tokens' second pools took 0.44% of trading but held no real liquidity. See `docs/evidence/2026-12-29-m8-benchmark.md`.
+- **`mavren benchmark` and 21 second-pool strategies** (M8, D-027, merged in PR #16): fixed and re-centred ranges at 0.05%, 0.3% and 1%, optional best-price routing of real trades (simulation/2), across 3 starts × 4 amounts × 3 routing shares, against holding. At block 76708904: 843 runs, "do nothing" equal to history at every start; holding beat almost everything from launch (KELD ×6.8); fixed 1% ranges beat holding by 4–6% at 0.5–1 ETH from 25 December; narrow re-centring lost in 213 of 216 cases. Other Clanker tokens' second pools took 0.44% of trading but held no real liquidity. See `docs/evidence/2026-12-29-m8-benchmark.md`.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
