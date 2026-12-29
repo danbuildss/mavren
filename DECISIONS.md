@@ -247,5 +247,6 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Decision:**
   1. **Archive:** when `notify` sends the daily brief, it also saves the full report (`--archive`), and the workflow keeps it as a run download for 90 days (`actions/upload-artifact` v4.6.2, pinned).
   2. **Alert tuning:** replay the week's alerts by kind and propose new thresholds with their effect. Thresholds change only after a separate founder approval.
+     - **Approved 2026-12-29 ("Approve 2 percent"):** a holder change becomes an hourly alert only from **2% of supply** (`alertHolderChangePercentOfSupply` in `config/notify.json`, `notify/2`). The report and the daily brief keep 1% (`report-thresholds/2`, unchanged), so smaller moves still appear in the brief. The replay of the week gives 61 → 32 alerts. Price, depth and claim alerts are unchanged.
   3. **Link preview on the failure message:** already disabled in D-021; nothing to do.
 - **Approved:** by the founder in chat on 2026-12-29 ("Approve close-out").

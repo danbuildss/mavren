@@ -2,7 +2,7 @@
 
 - **Command:** `mavren report` (offline, from the database `mavren sync` builds).
 - **Code:** `src/report/daily.ts`.
-- **Thresholds:** `config/report-thresholds.json` (`report-thresholds/1`).
+- **Thresholds:** `config/report-thresholds.json` (`report-thresholds/2`).
 - **Status rules:** D-019 (APPROVED).
 
 ## What it is
@@ -34,7 +34,7 @@ The output depends on nothing else: no clock is read inside the report, there is
 | Holder change | a non-protocol address's balance changed by at least 1% of total supply in 24h |
 | Claim | creator fees were claimed in the last 24h |
 
-These are observations with full addresses, not advice or accusations. M6 will send them as alerts. The thresholds are a first guess, to be tuned after a week of reports.
+These are observations with full addresses, not advice or accusations. The daily brief shows them all. Hourly alerts send them too, except holder changes below 2% of supply (D-026, `config/notify.json`). The thresholds are a first guess, to be tuned after a week of reports.
 
 ## Status (D-019)
 

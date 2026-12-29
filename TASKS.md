@@ -119,7 +119,8 @@
 
 - [x] One-week review of the hourly running (2026-12-29)
 - [x] Daily-report archive (`notify --archive`, 90-day run download)
-- [ ] Alert replay by kind and a threshold proposal → **founder decides**
+- [x] Alert replay by kind and a threshold proposal
+- [x] **Founder** approved: holder alerts from 2% of supply; the brief keeps 1% (2026-12-29)
 - [ ] **Founder:** review and merge the close-out pull request
 
 ## Later

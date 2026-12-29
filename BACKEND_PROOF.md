@@ -137,4 +137,5 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Claim:** the hourly running is reliable, and the alert volume is driven by holder changes.
 - **Evidence:** 160 of 160 hourly runs and 0 of 185 failures; the daily brief at 08:00 UTC on 7 of 7 days. A replay of 160 hours gives 61 alert messages, against 62 real alert runs; 100 of 115 alerted items were holder changes. See `docs/evidence/2026-12-29-m6-week-review.md`.
 - **Archive:** `notify --archive` writes the brief's full report once per day; the workflow keeps it for 90 days. Verified by a CLI test. The first live archive will be the 08:00 UTC run after the merge.
+- **Alert level:** holder alerts from 2% of supply; the brief keeps 1%. Tested.
 - **Result:** PASS (archive live check pending).

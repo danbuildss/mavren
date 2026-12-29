@@ -83,6 +83,7 @@
 | 2026-12-22 | M7 | Live: `mavren simulate` at block 73825032 | "do nothing": **1,852/1,852** trades equal to history; tax 1.178575 ETH both ways; end price equal to the wei. Two `--json` runs byte-identical (`cmp`). Each run takes about 0.1 s; with a second pool and arbitrage, about 12 s | — |
 | 2026-12-22 | M7 | `npm run typecheck`; `npm audit --omit=dev` | Pass, 0 errors; 0 vulnerabilities | — |
 | 2026-12-29 | D-026 | `npm test` | **189/189 passed** (18 files) | Adds 2 CLI tests: `notify --archive` saves the report only on the run that sends the brief (none at 07:30, both files at 08:05, none again at 09:05 the same day); `--archive` is refused on other commands |
+| 2026-12-29 | D-026 | `npm test` (after the 2% change) | **192/192 passed** (18 files) | Adds 3 notify tests: the shipped settings alert from 2%; a 1.5% change is in the brief but sends no alert, ±2.5% do; `notify/1` refused |
 | 2026-12-29 | D-026 | Week review (GitHub API + 185 job logs) | 160/160 hourly runs, 0 failures, median 94 s, brief at 08:00 UTC 7/7 | `docs/evidence/2026-12-29-m6-week-review.md` |
 | 2026-12-29 | D-026 | Alert replay, 160 hours | 61 alert messages vs 62 real alert runs; holder 2% → 32 | Same file |
 
