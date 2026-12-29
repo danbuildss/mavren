@@ -55,11 +55,11 @@ export function fakeHistory(
       if (options.maxRange !== undefined && params.toBlock - params.fromBlock + 1n > options.maxRange) {
         throw new Error(`exceed maximum block range: ${options.maxRange}`);
       }
-      const wanted = encodeEventTopics({ abi: [params.event], eventName: params.event.name, args: params.args } as never) as (Hex | null)[];
+      const wanted = encodeEventTopics({ abi: [params.event], eventName: params.event.name, args: params.args } as never) as (Hex | Hex[] | null)[];
       return logs
         .filter((l) => getAddress(l.address) === getAddress(params.address))
         .filter((l) => BigInt(l.blockNumber) >= params.fromBlock && BigInt(l.blockNumber) <= params.toBlock)
-        .filter((l) => wanted.every((t, i) => t === null || t === undefined || l.topics[i]?.toLowerCase() === t.toLowerCase()))
+        .filter((l) => wanted.every((t, i) => t === null || t === undefined || (Array.isArray(t) ? t : [t]).some((x) => l.topics[i]?.toLowerCase() === (x as Hex).toLowerCase())))
         .map((l) => (options.tamper ? options.tamper(l) : l))
         .map((l) => ({ ...l, blockNumber: BigInt(l.blockNumber), removed: false }));
     }) as never,

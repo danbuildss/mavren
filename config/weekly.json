@@ -1,0 +1,16 @@
+{
+  "version": "weekly-config/1",
+  "description": "Weekly market review (M9, D-028). The week ends on weekEndsOnUtcWeekday at 00:00 UTC (1 = Monday). watch: the D-008 conditions for revisiting a second pool, reported only, never acted on. calm: the hourly price swing below calmHourlySwingPercent for calmWeeksNeeded full weeks in a row (KELD's was 9-13% when D-008 was decided). routing: a second pool of a Clanker token taking at least routedSharePercent of its token's trading in the week while holding at least minSecondPoolLiquidityEth of active liquidity. census.fromBlock: where the scan of other Clanker tokens' pools starts on its first run (the block the 2026-12-29 second-pool research started at; the free history provider keeps only about the last 310 days of logs).",
+  "weekEndsOnUtcWeekday": 1,
+  "biggestMoves": 3,
+  "topWallets": 3,
+  "census": {
+    "fromBlock": 67800000
+  },
+  "watch": {
+    "calmHourlySwingPercent": 5,
+    "calmWeeksNeeded": 4,
+    "routedSharePercent": 10,
+    "minSecondPoolLiquidityEth": "1"
+  }
+}

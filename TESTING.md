@@ -91,5 +91,9 @@
 | 2026-12-29 | M8 | M7 regression, live database to block 73800184 | Identical to M7: do-nothing 1,800/1,800; hold 6.894714; full-range LP 4.132902, 846 arbitrage trades | Final code |
 | 2026-12-29 | M8 | `mavren benchmark --jobs 4 --to 76708904` | 843 runs in 393 s; "do nothing" equals history at all 3 starts (3,270, 1,842 and 1,129 trades) | `docs/evidence/2026-12-29-m8-benchmark.md` |
 | 2026-12-29 | M8 | Determinism | Small grid: 1 and 4 threads byte-identical; full grid run twice, identical apart from the column added between runs | — |
+| 2026-12-29 | M9 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-29 | M9 | `npm test` | **224/224 passed** (20 files) | Adds 16 weekly tests: week boundaries; totals against the database on real KELD trades spread over two weeks; byte-identical for any time in the week; refused weeks (too little history, before launch, before the first trade); a week without trades; calm condition met / not met; routing condition met, not met, liquidity around one trade, census behind; census against a fake chain (classification, tracking, resume, range halving, strict decoding); `mavren weekly` writes what the library builds; `notify` sends on Monday once and archives. Notify: `notify/1` and `notify/2` refused; an older state file still reads |
+| 2026-12-29 | M9 | `mavren census`, live (publicnode) | Blocks 67,800,000–76,708,904 in 147 s; 40 second pools for 19 tokens, as in the D-008 research; KELD launch-pool swaps equal Mavren's own history (1,085, 67.152376 ETH) | `docs/evidence/2026-12-29-m9-weekly-review.md` |
+| 2026-12-29 | M9 | `mavren weekly --at 2026-12-29T08:30:00Z`, live database to block 76708904 | VERIFIED; volume, buys and sells equal a direct SQL sum; repeat runs and a run later in the week byte-identical | Same |
 
 M1 note: GitHub Actions CI passed on PR #3.

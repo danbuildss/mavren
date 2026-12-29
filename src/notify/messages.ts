@@ -1,5 +1,6 @@
 import { fixed, round, sig, thousands, type DailyReport, type Notable } from '../report/daily.js';
 import { escapeHtml } from './telegram.js';
+import type { WeeklyReview } from '../report/weekly.js';
 
 /**
  * Founder-level Telegram messages (D-021). Plain language, from fixed rules: every number comes from the
@@ -306,4 +307,85 @@ export function renderStatusNotice(r: DailyReport, tz: TimeZone): string {
 export function renderRecovered(r: DailyReport, tz: TimeZone): string {
   const t = localTime(r.at, tz);
   return [`<b>Mavren · System notice</b> (not market news) · ${t.time} (${e(tz.label)})`, '', e(`All good again: every check passes and the data is fresh.`)].join('\n');
+}
+
+// ---- weekly review (M9, D-028)
+
+const eth = (s: string, places = 2) => `${thousands(round(s.replace('-', ''), places))} ETH`;
+const usdOr = (u: string | null, ethFig: string, places = 2) => (u === null ? eth(ethFig, places) : `$${thousands(round(u, 0))}`);
+const met = (m: boolean | null) => (m === null ? 'unknown' : m ? '<b>MET</b>' : 'not met');
+
+/** The Monday message: the week in plain words. Every figure comes from the weekly review. */
+export function renderWeeklyBrief(w: WeeklyReview, tz: TimeZone): string {
+  // The week is a UTC week; its dates are shown in UTC so that it reads Monday to Sunday.
+  const utc = { offsetMinutes: 0, label: 'UTC' };
+  const first = localTime(w.week.start, utc).date;
+  const last = localTime(new Date(Date.parse(w.week.end) - 1000).toISOString(), utc).date;
+  const g = w.glance;
+  const L: string[] = [];
+  L.push(`<b>KELD · Weekly review</b> · ${e(first)} – ${e(last)}`, '');
+  if (w.status !== 'VERIFIED') L.push(`⚠️ ${e(`Caution: ${w.reasons.join('; ')}.`)}`, '');
+
+  L.push('<b>The week at a glance</b>');
+  const ch = g.priceEth.changePercent;
+  const dir = ch === null ? 'unchanged' : num(ch) > 0 ? `up ${pct(ch)}` : num(ch) < 0 ? `down ${pct(ch)}` : 'unchanged';
+  L.push(e(`Price ${dir} over the week. Market cap ${usdOr(g.marketCapUsd.start, g.marketCapEth.start, 2)} → ${usdOr(g.marketCapUsd.end, g.marketCapEth.end, 2)} (${eth(g.marketCapEth.start)} → ${eth(g.marketCapEth.end)}).`));
+  if (g.high && g.low) {
+    const hi = localTime(g.high.at, tz);
+    const lo = localTime(g.low.at, tz);
+    L.push(e(`Highest: ${eth(g.high.marketCapEth)} market cap on ${hi.date} ${hi.time}. Lowest: ${eth(g.low.marketCapEth)} on ${lo.date} ${lo.time}.`));
+  } else L.push('No trades this week.');
+
+  if (w.moves.length > 0) {
+    L.push('', '<b>Why it moved</b> (the biggest one-hour moves)');
+    for (const m of w.moves) {
+      const t = localTime(m.hourStart, tz);
+      const end = localTime(new Date(Date.parse(m.hourStart) + 3_600_000).toISOString(), tz).time;
+      const up = num(m.changePercent) >= 0;
+      const who = m.wallets.map((x) => `${link(x.address)} ${e(eth(x.netEth))}`).join(', ');
+      L.push(`• ${e(`${t.date} ${t.time}–${end}: ${up ? 'up' : 'down'} ${pct(m.changePercent)} in ${m.trades} trades.`)}${who ? ` ${up ? 'Biggest buyers' : 'Biggest sellers'}: ${who}.` : ''}`);
+    }
+  }
+
+  const tr = w.trading;
+  L.push('', '<b>Who traded</b>');
+  L.push(e(`${eth(tr.volumeEth)}${tr.volumeUsd === null ? '' : ` (${usd(tr.volumeUsd)})`} traded in ${thousands(String(tr.trades))} trades: buys ${eth(tr.buyEth)}, sells ${eth(tr.sellEth)}.`));
+  if (tr.traders > 0) L.push(e(`${tr.traders} wallets traded; ${tr.boughtAndSold} of them both bought and sold (${Math.round((100 * tr.boughtAndSold) / tr.traders)}%), so much of the volume is the same money going in and out.`));
+  const b = tr.topBuyers[0];
+  const s = tr.topSellers[0];
+  if (b) L.push(`Biggest net buyer: ${link(b.address)} ${e(`+${eth(b.netEth)}`)}.`);
+  if (s) L.push(`Biggest net seller: ${link(s.address)} ${e(`−${eth(s.netEth)}`)}.`);
+
+  const h = w.health;
+  const d0 = Math.min(num(h.depth5Eth.start.down), num(h.depth5Eth.start.up));
+  const d1 = Math.min(num(h.depth5Eth.end.down), num(h.depth5Eth.end.up));
+  L.push('', '<b>Market health</b>');
+  const better = d0 > 0 && d1 / d0 >= 1.1 ? 'deeper (better)' : d0 > 0 && d1 / d0 <= 0.9 ? 'thinner (worse)' : 'about the same';
+  L.push(e(`To move the price 5% took about ${d0.toFixed(3)} ETH at the start of the week and ${d1.toFixed(3)} ETH at the end: ${better}.`));
+  if (h.hourlySwingPercent !== null) L.push(e(`In a typical hour the price moved about ${round(h.hourlySwingPercent, 1)}%.`));
+
+  L.push('', '<b>Holders and creator fees</b>');
+  const t0 = num(w.holders.start.top10Percent);
+  const t1 = num(w.holders.end.top10Percent);
+  L.push(e(`Holders ${w.holders.start.count} → ${w.holders.end.count}. The top 10 own ${t0.toFixed(0)}% → ${t1.toFixed(0)}%${t1 <= t0 - 2 ? ' (more spread out)' : t1 >= t0 + 2 ? ' (more concentrated)' : ''}.`));
+  const c = w.creatorTax;
+  const claimed = c.claims.reduce((a, x) => a + num(x.thisMarketEth), 0);
+  L.push(e(`Creator tax earned this week: ${c.earnedUsd === null ? eth(c.earnedEth, 4) : `${usd(c.earnedUsd)} (${eth(c.earnedEth, 4)})`}.${c.claims.length ? ` Claimed ${c.claims.length} time(s), ${claimed.toFixed(4)} ETH from KELD.` : ''}`));
+
+  const cw = w.watch;
+  L.push('', '<b>Second-pool watch</b> (the conditions from decision D-008)');
+  const latest = cw.calm.weeks[0]?.hourlySwingPercent;
+  L.push(`• Calmer price: ${met(cw.calm.met)}. ${e(`Needs the typical hourly move below ${cw.calm.thresholdPercent}% for ${cw.calm.weeksNeeded} weeks in a row; this week ${latest == null ? 'unknown' : `${round(latest, 1)}%`}.`)}`);
+  const top = cw.routing.pools[0];
+  const routingDetail =
+    cw.routing.scannedTo === null
+      ? 'The scan of other Clanker tokens has not run yet.'
+      : cw.routing.secondPools === 0
+        ? 'No other Clanker token has a second pool with a fee of 1% or less.'
+        : `Of ${cw.routing.secondPools} second pools of Clanker tokens, ${cw.routing.pools.filter((p) => p.qualifies).length || 'none'} took ${cw.routing.sharePercentNeeded}% of their token's trading with ${cw.routing.minLiquidityEth} ETH of liquidity.${top && top.sharePercent !== null ? ` The busiest took ${round(top.sharePercent, 1)}%.` : ''}`;
+  L.push(`• Real trading in second pools: ${met(cw.routing.met)}. ${e(routingDetail)}`);
+  L.push(e('Mavren only reports this; it changes nothing.'));
+
+  L.push('', `<i>${e(`Times in ${tz.label}. A small market: weekly figures swing a lot and one wallet can change them. Full review in the run’s download (daily-report).`)}</i>`, '<i>Information, not advice.</i>');
+  return L.join('\n');
 }

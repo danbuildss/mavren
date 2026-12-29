@@ -69,11 +69,19 @@ jobs:
         if: env.TASK == 'run'
         run: node dist/cli/index.js sync
 
-      - name: Notify (daily report, alerts, status)
+      # D-028: other Clanker tokens' second pools, for the weekly review's second-pool watch. Read-only.
+      # A failure here never stops the daily work: the weekly review then says the census is behind.
+      - name: Census (second pools of other Clanker tokens)
+        if: env.TASK == 'run'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: node dist/cli/index.js census
+
+      - name: Notify (daily report, weekly review on Mondays, alerts, status)
         if: env.TASK == 'run'
         run: node dist/cli/index.js notify --archive daily-report
 
-      - name: Archive the daily report (D-026; kept 90 days, only on the run that sent the brief)
+      - name: Archive the daily report and the weekly review (D-026, D-028; kept 90 days, only on the run that sent them)
         if: always() && env.TASK == 'run'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

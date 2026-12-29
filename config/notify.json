@@ -1,10 +1,12 @@
 {
-  "version": "notify/2",
-  "description": "When and how Mavren sends to Telegram (M6, D-020, D-021, D-026). dailyReportHourUtc is in UTC; messages show times in timeZone. alertHolderChangePercentOfSupply: a holder change becomes an hourly alert only from this share of supply; the daily brief still shows every change from the report threshold (1%).",
+  "version": "notify/3",
+  "description": "When and how Mavren sends to Telegram (M6, D-020, D-021, D-026). dailyReportHourUtc is in UTC; messages show times in timeZone. alertHolderChangePercentOfSupply: a holder change becomes an hourly alert only from this share of supply; the daily brief still shows every change from the report threshold (1%). weeklyReviewHourUtc: the weekly review (D-028) goes from this hour on the day set in config/weekly.json; a missed one is still sent for weeklyCatchUpHours.",
   "dailyReportHourUtc": 8,
   "alertRepeatHours": 24,
   "statusRepeatHours": 6,
   "alertHolderChangePercentOfSupply": 2,
+  "weeklyReviewHourUtc": 8,
+  "weeklyCatchUpHours": 24,
   "timeZone": {
     "offsetMinutes": 60,
     "label": "UTC+1"

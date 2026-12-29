@@ -37,6 +37,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-025 | M7 simulation engine and its three assumptions | APPROVED |
 | D-026 | M6 close-out: daily-report archive and an alert-tuning proposal | APPROVED |
 | D-027 | M8 strategy library and benchmarks, with three assumptions | APPROVED |
+| D-028 | M9 is a weekly market review with a second-pool watch; Bankr and LLM add-ons deferred; Version 3 on hold | APPROVED |
 
 ---
 
@@ -273,3 +274,13 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Out of scope:** trading against the taxed pool to create volume or to hold the price; any real transaction.
 - **Approved:** by the founder in chat on 2026-12-29 ("Approve M8").
 - **Result (2026-12-29):** routing evidence found none usable, so the benchmark shows 0/50/100% (assumption 1). A re-centring variant that places assets beside the price without swapping was added next to the swapping one, under the same hourly limit. Results: `docs/evidence/2026-12-29-m8-benchmark.md`. This was the evidence for D-008, decided as option C on 2026-12-29.
+
+### D-028 — M9: weekly market review; Bankr and LLM add-ons deferred; Version 3 on hold
+- **Date:** 2026-12-29 · **Status:** APPROVED · **Follows:** D-008 (option C)
+- **Context:** with D-008 decided as intelligence only, Version 3 (risk engine, ledger, shadow mode) has no strategy to run for KELD, and the original M9 (Bankr read-only wallet view, LLM explanations) is not needed yet and the LLM part costs money. On 2026-12-29 the founder asked for an explanation of the week and of the market-cap swings; that was answered by hand.
+- **Decision:**
+  1. **M9 becomes a weekly market review**, sent on Telegram on Mondays at 08:00 UTC (09:00 UTC+1) and archived like the daily report: the week at a glance; the biggest hourly moves and which trades and wallets caused them; who traded; depth and price swings; holders and creator tax; and a **second-pool watch** that checks the D-008 conditions (calmer price for several weeks; a funded second pool of a Clanker token getting real trades). The watch only reports; it changes nothing.
+  2. The original M9 items (D-009 Bankr read-only view, D-010 LLM narrative) are **deferred**.
+  3. **Version 3 is on hold** for KELD; it returns only if D-008 is revisited.
+- **Cost:** $0; uses the existing data plus a weekly scan of public Base logs.
+- **Approved:** by the founder in chat on 2026-12-29 ("Approve weekly review").
