@@ -98,13 +98,13 @@
 - [ ] **Founder:** review and merge the D-022 pull request
 - [x] **Founder:** approve comparing GeckoTerminal at the same moment (D-023) (2026-12-22)
 - [x] Same-minute price and same-24-hours volume from GeckoTerminal's candles; `report-thresholds/2`; tests
-- [ ] **Founder:** review and merge the D-023 pull request
+- [x] **Founder:** review and merge the D-023 pull request (PR #12)
 - [x] **Founder:** approve retries for passing Telegram errors (D-024) (2026-12-22)
 - [x] Retry a network error or 5xx twice (3 s apart), and a 429 as long as Telegram asks (≤ 30 s); tests
-- [ ] **Founder:** review and merge the D-024 pull request
+- [x] **Founder:** review and merge the D-024 pull request (PR #13)
 - [ ] Before 2027-12-21: renew the GitHub key (it expires then); before 2028-03-10: move off GitHub API version 2022-11-28 (GitHub marks it deprecated)
 
-## Now — M7 Simulation engine (APPROVED 2026-12-22, D-025)
+## Done — M7 Simulation engine (merged 2026-12-22, PR #14)
 
 - [x] **Founder:** approve M7 and its three assumptions (2026-12-22)
 - [x] Swap maths reports fees per step (existing results unchanged)
@@ -113,15 +113,25 @@
 - [x] Strategies: do nothing, hold
 - [x] `mavren simulate`; methodology; gas assumption from real receipts
 - [x] Tests: do nothing = history to the wei; byte-identical; hand-checked arbitrage and fees
-- [ ] **Founder:** review and merge the M7 pull request
+- [x] **Founder:** review and merge the M7 pull request (PR #14)
 
-## Now — M6 close-out (APPROVED 2026-12-29, D-026)
+## Done — M6 close-out (merged 2026-12-29, PR #15)
 
 - [x] One-week review of the hourly running (2026-12-29)
 - [x] Daily-report archive (`notify --archive`, 90-day run download)
 - [x] Alert replay by kind and a threshold proposal
 - [x] **Founder** approved: holder alerts from 2% of supply; the brief keeps 1% (2026-12-29)
-- [ ] **Founder:** review and merge the close-out pull request
+- [x] **Founder:** review and merge the close-out pull request (PR #15)
+
+## Now — M8 Strategy library and benchmarks (APPROVED 2026-12-29, D-027)
+
+- [x] **Founder:** approve M8 and its three assumptions (2026-12-29)
+- [x] Routing evidence: 40 second pools (fee ≤ 1%) of 19 Clanker tokens got 0.44% of trading, but none held real liquidity → no usable evidence; benchmark shows 0/50/100% (`docs/research/2026-12-29-second-pool-routing.md`)
+- [x] Engine (simulation/2): best-price routing of real trades between pools; hourly depth and swing measures; exact arbitrage shortcut; trades capped at a pool's liquidity
+- [x] Strategies: fixed full/wide/narrow ranges at 0.05%, 0.3% and 1%; re-centring at most hourly, by swapping or beside the price (21 in all)
+- [x] Benchmark grid (3 starts × 4 amounts × 21 strategies × 3 routing shares, plus gas ×10) and its results (`docs/evidence/2026-12-29-m8-benchmark.md`)
+- [x] Tests; methodology; evidence
+- [ ] **Founder:** review and merge the M8 pull request
 
 ## Later
 

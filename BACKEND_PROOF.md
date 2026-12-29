@@ -139,3 +139,10 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Archive:** `notify --archive` writes the brief's full report once per day; the workflow keeps it for 90 days. Verified by a CLI test. The first live archive will be the 08:00 UTC run after the merge.
 - **Alert level:** holder alerts from 2% of supply; the brief keeps 1%. Tested.
 - **Result:** PASS (archive live check pending).
+
+### Strategy library and benchmark (M8, D-027) — 2026-12-29
+- **Claim:** `mavren benchmark` compares 21 second-pool strategies across 3 starts, 4 amounts and 3 routing shares against holding, with exact maths and byte-identical output.
+- **Routing evidence:** 40 second pools (fee ≤ 1%) of 19 Clanker tokens on Base took 3.85 of 871.22 ETH traded (0.44%), but the largest holds 0.0012 ETH of liquidity now, so there is no evidence for a funded pool; the benchmark shows 0/50/100%. See `docs/research/2026-12-29-second-pool-routing.md`.
+- **Evidence (live database to block 76708904):** 843 runs; "do nothing" equals history at every start; 156 of 756 grid cases beat holding, 55 of them with an end price within 1% of the hold run's. Fixed 1% ranges did best; narrow re-centring lost in 213 of 216 cases. See `docs/evidence/2026-12-29-m8-benchmark.md`.
+- **simulation/1 unchanged:** the M7 checks give identical figures on the final code.
+- **Result:** PASS.

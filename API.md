@@ -36,4 +36,4 @@ Used by `mavren verify` since M1 (VERIFIED live at blocks 73300293 and 73493405)
 
 ## 3. Interfaces Mavren will expose
 
-None in v0.1 except the CLI (`mavren verify | sync | stats | metrics | fees | report | notify | simulate`) and report files. `simulate --json` prints the `simulation/1` result (fields in `docs/methodology/simulation.md`). The JSON report schema will be defined and versioned in M5.
+None in v0.1 except the CLI (`mavren verify | sync | stats | metrics | fees | report | notify | simulate | benchmark`) and report files. `simulate --json` prints the `simulation/2` result; `benchmark` saves a `benchmark/1` JSON and Markdown file (fields in `docs/methodology/simulation.md`). The JSON report schema will be defined and versioned in M5.

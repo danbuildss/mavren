@@ -56,6 +56,15 @@ export class SimPool {
     this.state.liquidity = liquidityAtTick(this.map, this.state.tick);
   }
 
+  /**
+   * Moves the price of a pool that holds no liquidity at all (M8). Any trade through an empty pool moves its price
+   * at no cost, so before liquidity is added again, the pool starts from the market price.
+   */
+  setPriceIfEmpty(sqrtPriceX96: bigint): void {
+    if (this.map.net.size !== 0) throw new Error('the pool holds liquidity; its price moves only by trading');
+    this.state = { sqrtPriceX96, tick: getTickAtSqrtPrice(sqrtPriceX96), liquidity: 0n };
+  }
+
   /** Trial swap: the result without changing the pool. */
   quote(zeroForOne: boolean, amountSpecified: bigint, sqrtPriceLimitX96?: bigint): SwapResult {
     return simulateSwap(this.state, this.map, { zeroForOne, amountSpecified, feePips: this.feePips, ...(sqrtPriceLimitX96 === undefined ? {} : { sqrtPriceLimitX96 }) });
@@ -127,6 +136,25 @@ export class SimPool {
     return { amount0: 0n, amount1: getAmount1Delta(sa, sb, liquidity, roundUp) };
   }
 
+  /** Whether the pool holds any liquidity at all, active at the current price or not. */
+  hasLiquidity(): boolean {
+    return this.map.net.size !== 0;
+  }
+
+  /**
+   * The most input a swap in this direction can use before the pool runs out of liquidity (M8). A router or
+   * arbitrageur never sends more, so the price never runs past the last position into empty ticks.
+   */
+  capacityIn(zeroForOne: boolean): bigint {
+    if (this.map.net.size === 0) return 0n;
+    const keys = [...this.map.net.keys()];
+    const edge = getSqrtPriceAtTick(zeroForOne ? Math.min(...keys) : Math.max(...keys));
+    const s = this.state.sqrtPriceX96;
+    if (zeroForOne ? s <= edge || edge <= MIN_SQRT_PRICE : s >= edge || edge >= MAX_SQRT_PRICE) return 0n;
+    const r = this.quote(zeroForOne, -(1n << 200n), edge);
+    return zeroForOne ? -r.amount0 : -r.amount1;
+  }
+
   /**
    * The amount of currency in needed to move the price by a factor num/den of the price of currency0 in currency1
    * (num > den: up; num < den: down), within the pool's liquidity.
@@ -136,11 +164,16 @@ export class SimPool {
     let target = isqrt((s * s * num) / den);
     if (target <= MIN_SQRT_PRICE) target = MIN_SQRT_PRICE + 1n;
     if (target >= MAX_SQRT_PRICE) target = MAX_SQRT_PRICE - 1n;
+    if (target === s) return 0n;
     const zeroForOne = target < s;
     if (this.state.liquidity === 0n && this.map.net.size === 0) return 0n;
     const r = this.quote(zeroForOne, -(1n << 200n), target);
     return zeroForOne ? -r.amount0 : -r.amount1;
   }
+}
+
+export interface SimPoolCapacity {
+  capacityIn(zeroForOne: boolean): bigint;
 }
 
 /** The widest ticks usable with a tick spacing (a "full range" position). */

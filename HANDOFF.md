@@ -138,3 +138,19 @@ The founder approved D-021, and the fixes are on the branch:
 2. Then plan M8, which the founder has asked for after the close-out.
 
 **Note:** the replay script took 10 minutes for 160 hours (about 3.7 s per report).
+
+**2026-12-29 (M8):** the founder merged PR #15 and approved M8 (D-027). Built on the branch:
+- routing research: 40 second pools of 19 Clanker tokens took 0.44% of trading but held no real liquidity, so there is no usable evidence (`docs/research/2026-12-29-second-pool-routing.md`, scripts beside it)
+- simulation/2: best-price routing, an exact arbitrage shortcut, trades capped at a pool's capacity, empty pools take the market price, hourly depth and swing
+- 21 range strategies; `mavren benchmark --jobs 4` (about 7 minutes for the full grid on 4 cores); `simulate --strategy list`
+- results at block 76708904 in `docs/evidence/2026-12-29-m8-benchmark.md`; 207 tests pass
+
+**Next:**
+1. The founder reviews and merges the M8 PR.
+2. The scheduled check at 08:12 UTC on 2026-12-30 looks at the first archived daily report and the holder-alert count.
+3. D-008 can now be discussed with the M8 evidence. Do not start M9 or M10 without approval.
+
+**Practical notes:**
+- `vs hold` in the benchmark compares with a separate hold run, each valued at its own end price; at 5 ETH the strategy's own liquidity holds the end price up, so check `endPriceVsHoldPercent` before trusting a win.
+- `simulate`'s own `vs hold` uses the strategy's starting inventory instead, so the two differ slightly.
+- Run the benchmark with the CPUs free; tests with a 5 s limit can time out while it runs.

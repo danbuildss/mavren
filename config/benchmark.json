@@ -1,0 +1,14 @@
+{
+  "version": "benchmark-config/1",
+  "description": "M8 benchmark grid (D-027). Routing shares: the share of each real trade a best-price router may split between the pools; 0/50/100 are the none/some/most cases of D-027 assumption 1.",
+  "starts": [
+    { "label": "launch", "at": "launch" },
+    { "label": "2026-12-22", "at": "2026-12-22T00:00:00Z" },
+    { "label": "2026-12-25", "at": "2026-12-25T00:00:00Z" }
+  ],
+  "capitalsEth": ["0.5", "1", "2", "5"],
+  "routingSharePercents": ["0", "50", "100"],
+  "gasPerTransactionEth": "0.00001",
+  "gasSensitivityFactor": 10,
+  "inventory": "buy"
+}

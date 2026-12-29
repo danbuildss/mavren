@@ -22,7 +22,8 @@ import { openDb, setMeta } from '../store/db.js';
 import { MavrenError } from '../util/errors.js';
 import { fetchGeckoTerminalHistory, fetchGeckoTerminalPool } from '../crosscheck/geckoterminal.js';
 import { toReportJson } from '../util/json.js';
-import { DEFAULT_SIMULATION, renderSimulation, runSimulation } from '../sim/run.js';
+import { DEFAULT_SIMULATION, renderSimulation, runSimulation, strategyIds } from '../sim/run.js';
+import { DEFAULT_BENCHMARK, loadBenchmarkFile, renderBenchmark, runBenchmarkParallel } from '../sim/benchmark.js';
 
 const DEFAULT_RPC = 'https://mainnet.base.org';
 /** Chosen by test in M2 (D-014): free, no key, 50,000 blocks per log query. See docs/research/2026-12-21-history-provider-test.md. */
@@ -39,6 +40,8 @@ const USAGE = `Usage: mavren verify [options]
        mavren report [options]
        mavren notify [options]
        mavren telegram-connect
+       mavren simulate [options]
+       mavren benchmark [options]
 
 Commands:
   verify   Read the chain and prove a token's pool configuration (market passport)
@@ -50,6 +53,7 @@ Commands:
   notify   Send to Telegram what is due: the daily report, new notable items, status problems (send-only)
   telegram-connect  One-time setup: find the chat that messaged your bot and send it the next step
   simulate Replay the market's real trades with a strategy, against "do nothing" and "hold" (offline; nothing is sent)
+  benchmark  Every second-pool strategy × start × capital × routing share, against "hold" (offline; nothing is sent)
 
 Common options:
   --market <file>   Market config (default: ${DEFAULT_MARKET})
@@ -80,10 +84,16 @@ notify options (also --db, --at, --thresholds):
   --archive <dir>      When the daily brief is sent, also save its full report there as <date>.json and .md
 
 simulate options (also --db, --to):
-  --strategy <id>      do-nothing or hold (default: hold). Second-pool strategies arrive in M8
+  --strategy <id>      do-nothing, hold, or a second-pool strategy such as range-0.3%-full or
+                       recentre-swap-1%-wide (default: hold). mavren simulate --strategy list shows them all
   --from <number>      The strategy starts after this block (default: launch block)
   --sim-config <file>  Capital, gas and how inventory is obtained (default: ${DEFAULT_SIMULATION})
   Every run repeats with gas ×10 (D-025 assumption 2). Same data and options give byte-identical output.
+
+benchmark options (also --db, --to):
+  --bench-config <f>   Starts, capitals, routing shares and gas (default: ${DEFAULT_BENCHMARK})
+  --out <dir>          Where to save benchmark-<block>.json and .md (default: data/benchmarks/<market id>)
+  --jobs <n>           Threads to run on (default: 1). The output is the same for any number
 
 Environment:
   MAVREN_RPC_URL          Official JSON-RPC endpoint (default: ${DEFAULT_RPC})
@@ -121,6 +131,8 @@ export async function main(argv: string[]): Promise<number> {
       strategy: { type: 'string' },
       from: { type: 'string' },
       'sim-config': { type: 'string', default: DEFAULT_SIMULATION },
+      'bench-config': { type: 'string', default: DEFAULT_BENCHMARK },
+      jobs: { type: 'string' },
       json: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
@@ -140,17 +152,23 @@ export async function main(argv: string[]): Promise<number> {
     notify: ['db', 'at', 'thresholds', 'state', 'notify-config', 'dry-run', 'archive'],
     'telegram-connect': [],
     simulate: ['db', 'to', 'strategy', 'from'],
+    benchmark: ['db', 'to', 'out', 'jobs'],
   };
   if (!(command in allowed)) {
     console.error(`Unknown command "${command}".\n\n${USAGE}`);
     return 1;
   }
-  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state', 'strategy', 'from', 'archive'] as const) {
+  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state', 'strategy', 'from', 'archive', 'jobs'] as const) {
     if (values[key] !== undefined && !allowed[command]!.includes(key)) throw new MavrenError('USAGE', `--${key} does not apply to ${command}`);
   }
 
   if (values.thresholds !== DEFAULT_THRESHOLDS && command !== 'report' && command !== 'notify') throw new MavrenError('USAGE', `--thresholds does not apply to ${command}`);
   if (values['sim-config'] !== DEFAULT_SIMULATION && command !== 'simulate') throw new MavrenError('USAGE', '--sim-config applies only to simulate');
+  if (values['bench-config'] !== DEFAULT_BENCHMARK && command !== 'benchmark') throw new MavrenError('USAGE', '--bench-config applies only to benchmark');
+  if (command === 'simulate' && values.strategy === 'list') {
+    console.log(strategyIds().join('\n'));
+    return 0;
+  }
   if ((values['notify-config'] !== DEFAULT_NOTIFY || values['dry-run']) && command !== 'notify') throw new MavrenError('USAGE', `--notify-config and --dry-run apply only to notify`);
 
   if (command === 'telegram-connect') {
@@ -194,6 +212,38 @@ export async function main(argv: string[]): Promise<number> {
         ...(values.from === undefined ? {} : { fromBlock: blockArg('--from', values.from)! }),
       });
       console.log(values.json ? toReportJson(out) : renderSimulation(out));
+      return 0;
+    } finally {
+      db.close();
+    }
+  }
+
+  if (command === 'benchmark') {
+    const jobs = values.jobs === undefined ? 1 : Number(values.jobs);
+    if (!Number.isInteger(jobs) || jobs < 1 || jobs > 64) throw new MavrenError('USAGE', '--jobs must be a whole number from 1 to 64');
+    const file = await loadBenchmarkFile(values['bench-config']);
+    const db = openDb(dbPath);
+    try {
+      let shown = -1;
+      const out = await runBenchmarkParallel(dbPath, db, file, {
+        jobs,
+        ...(to === undefined ? {} : { toBlock: Number(to) }),
+        onProgress: (d, n) => {
+          const p = Math.floor((d * 10) / n);
+          if (p !== shown) {
+            shown = p;
+            console.error(`benchmark: ${d}/${n} runs`);
+          }
+        },
+      });
+      const outDir = values.out ?? join('data', 'benchmarks', market.id);
+      await mkdir(outDir, { recursive: true });
+      const json = toReportJson(out);
+      const md = renderBenchmark(out);
+      await writeFile(join(outDir, `benchmark-${out.toBlock}.json`), json + '\n');
+      await writeFile(join(outDir, `benchmark-${out.toBlock}.md`), md);
+      console.log(values.json ? json : md);
+      console.error(`Saved benchmark-${out.toBlock}.json and .md in ${outDir}`);
       return 0;
     } finally {
       db.close();

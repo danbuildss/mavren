@@ -2,8 +2,8 @@
 
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
-- **Last updated:** 2026-12-22
-- **Phase:** M6 close-out (D-026) on the branch, not merged. M1–M7 and D-021–D-025 are merged (PRs #3–#14). The one-week review on 2026-12-29 found 160 of 160 hourly runs and 0 failures (`docs/evidence/2026-12-29-m6-week-review.md`).
+- **Last updated:** 2026-12-29
+- **Phase:** M8 (D-027) built on the branch, not merged. M1–M7, the M6 close-out and D-021–D-026 are merged (PRs #3–#15). The one-week review on 2026-12-29 found 160 of 160 hourly runs and 0 failures (`docs/evidence/2026-12-29-m6-week-review.md`).
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
@@ -26,6 +26,8 @@
 - **GeckoTerminal cross-check at the same moment** (D-023, merged in PR #12; live on the 16:00 UTC run, VERIFIED): live at block 73800184 the price agreed within 1.79% and the volume within 0.79%, and the report was VERIFIED. The old live comparison gave 15% at the same block, and 26% (a false caution) at 14:00 UTC.
 - **Telegram retries** (D-024, merged in PR #13): a passing network error or a server error is retried twice, 3 s apart, within the run.
 - **`mavren simulate`** (M7, D-025, merged in PR #14): replays every real KELD trade with a strategy, against "do nothing" and "hold", with an optional hypothetical second pool and arbitrage. It uses exact integer maths, gives byte-identical output, and repeats with gas ×10. On 2026-12-22 at block 73825032, "do nothing" reproduced **1,852 of 1,852** real trades and the creator tax (1.178575 ETH) to the wei. See `docs/methodology/simulation.md`.
+- **M6 close-out** (D-026, merged in PR #15): the daily brief's full report is saved as a 90-day download from the run; hourly holder alerts start at 2% of supply, the brief keeps 1%. The 11:00 and 12:00 UTC runs after the merge were VERIFIED.
+- **`mavren benchmark` and 21 second-pool strategies** (M8, D-027, on the branch): fixed and re-centred ranges at 0.05%, 0.3% and 1%, optional best-price routing of real trades (simulation/2), across 3 starts × 4 amounts × 3 routing shares, against holding. At block 76708904: 843 runs, "do nothing" equal to history at every start; holding beat almost everything from launch (KELD ×6.8); fixed 1% ranges beat holding by 4–6% at 0.5–1 ETH from 25 December; narrow re-centring lost in 213 of 216 cases. Other Clanker tokens' second pools took 0.44% of trading but held no real liquidity. See `docs/evidence/2026-12-29-m8-benchmark.md`.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
@@ -72,11 +74,13 @@
 - **Notable-item thresholds** (20% price, 30% depth, 1% of supply): a first guess, not yet tuned on real days.
 - **A full week of on-time daily reports:** observation runs 2026-12-22 to 2026-12-29. On the first night GitHub's own schedule started 1 of about 8 hourly runs; cron-job.org (D-021) is meant to fix that, but its hourly reliability has not been observed yet.
 - **The new message format on Telegram:** rendered and tested offline on real data; not yet delivered (needs the merge).
-- **Archive of daily reports:** reports currently exist only in Telegram (and inside the run cache). A downloadable archive is a proposed follow-up.
+- **The first archived daily report:** due from the 08:00 UTC run on 2026-12-30.
+- **How routers would treat a funded second KELD pool:** no evidence exists (no Clanker second pool has held real liquidity); M8 shows 0/50/100% side by side.
+- **Benchmark results as a forecast:** they are the past, replayed; they assume the same trades would have happened.
 - **Alchemy limits:** not checked; not needed now.
 
 ## Blockers
 
 1. ~~Base RPC blocked.~~ Resolved: a personal `mavren` cloud environment now allows `mainnet.base.org`, `base.blockscout.com` and the Bankr, Uniswap and Clanker docs.
 2. ~~D-007~~ Decided: public repo, Notes.MD in git. Branch pushed 2026-12-21.
-3. None. M6 is in its one-week observation period (through 2026-12-29).
+3. None.

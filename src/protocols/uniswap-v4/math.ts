@@ -74,7 +74,20 @@ const TICK_FACTORS: [number, bigint][] = [
   [0x80000, 0x48a170391f7dc42444e8fa2n],
 ];
 
+/** getSqrtPriceAtTick is pure, so answers are remembered (M8: simulations ask for the same ticks millions of times). */
+const SQRT_PRICE_CACHE = new Map<number, bigint>();
+const SQRT_PRICE_CACHE_MAX = 1_000_000;
+
 export function getSqrtPriceAtTick(tick: number): bigint {
+  const hit = SQRT_PRICE_CACHE.get(tick);
+  if (hit !== undefined) return hit;
+  const v = computeSqrtPriceAtTick(tick);
+  if (SQRT_PRICE_CACHE.size >= SQRT_PRICE_CACHE_MAX) SQRT_PRICE_CACHE.clear();
+  SQRT_PRICE_CACHE.set(tick, v);
+  return v;
+}
+
+function computeSqrtPriceAtTick(tick: number): bigint {
   if (!Number.isInteger(tick)) fail('tick must be an integer');
   const absTick = Math.abs(tick);
   if (absTick > MAX_TICK) fail(`InvalidTick(${tick})`);

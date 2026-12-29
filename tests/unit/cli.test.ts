@@ -87,3 +87,26 @@ describe('notify --archive (D-026)', () => {
     await expect(main(['report', '--archive', 'x'])).rejects.toMatchObject({ code: 'USAGE' });
   });
 });
+
+describe('benchmark and strategy list (M8)', () => {
+  it('lists every strategy', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    expect(await main(['simulate', '--strategy', 'list'])).toBe(0);
+    const ids = String(log.mock.calls[0]?.[0]).split('\n');
+    expect(ids).toHaveLength(23);
+    expect(ids).toContain('recentre-side-0.05%-narrow');
+  });
+
+  it('refuses benchmark options on other commands and a bad --jobs', async () => {
+    await expect(main(['simulate', '--jobs', '2'])).rejects.toMatchObject({ code: 'USAGE' });
+    await expect(main(['report', '--bench-config', 'x.json'])).rejects.toMatchObject({ code: 'USAGE' });
+    await expect(main(['benchmark', '--strategy', 'hold'])).rejects.toMatchObject({ code: 'USAGE' });
+    await expect(main(['benchmark', '--jobs', '0'])).rejects.toMatchObject({ code: 'USAGE' });
+    await expect(main(['benchmark', '--jobs', 'two'])).rejects.toMatchObject({ code: 'USAGE' });
+  });
+
+  it('benchmark on a database that has never synced explains what to do', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mavren-bench-cli-'));
+    await expect(main(['benchmark', '--db', join(dir, 'empty.sqlite')])).rejects.toThrow(/run mavren sync first/);
+  });
+});
