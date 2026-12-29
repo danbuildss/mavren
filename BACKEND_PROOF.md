@@ -132,3 +132,9 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Gas assumption:** receipts of 12 recent KELD swaps on Base (2026-12-22) cost a median of 0.0000042 ETH all-in (L2 + L1), and at most 0.0000258 ETH. The setting is 0.00001 ETH, with a ×10 re-run every time.
 - **Engine check with a second pool (not a recommendation; strategies are compared in M8):** a full-range 0.3% position funded with about 1 ETH at launch earned 0.061 ETH in fees from 846 arbitrage trades, against a price-move effect of −2.44 ETH, because KELD's price rose about 15× after launch.
 - **Result:** PASS.
+
+### M6 one-week review and close-out (D-026) — 2026-12-29
+- **Claim:** the hourly running is reliable, and the alert volume is driven by holder changes.
+- **Evidence:** 160 of 160 hourly runs and 0 of 185 failures; the daily brief at 08:00 UTC on 7 of 7 days. A replay of 160 hours gives 61 alert messages, against 62 real alert runs; 100 of 115 alerted items were holder changes. See `docs/evidence/2026-12-29-m6-week-review.md`.
+- **Archive:** `notify --archive` writes the brief's full report once per day; the workflow keeps it for 90 days. Verified by a CLI test. The first live archive will be the 08:00 UTC run after the merge.
+- **Result:** PASS (archive live check pending).

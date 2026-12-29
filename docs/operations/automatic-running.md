@@ -13,6 +13,9 @@ Mavren runs on GitHub Actions: `.github/workflows/mavren.yml`. It is free for pu
 
 Messages are written from fixed rules in `src/notify/messages.ts`: every number comes from the report, and no AI writes any text (D-010, D-021). Times are shown in the time zone set in `config/notify.json` (`timeZone`, now UTC+1).
 
+### Daily-report archive (D-026)
+The run that sends the daily brief also saves that day's full report (`<date>.json` and `<date>.md`) as a download called **daily-report** on the run's page in GitHub (Actions → the run → Artifacts). GitHub keeps it for 90 days. Other runs save nothing.
+
 ## What starts each run (D-021)
 
 - **cron-job.org** (free) sends GitHub's "Run workflow" request every hour: `POST https://api.github.com/repos/danbuildss/mavren/actions/workflows/mavren.yml/dispatches` with body `{"ref":"main","inputs":{"task":"run"}}` and headers `Authorization: Bearer <key>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`. GitHub answers 204.

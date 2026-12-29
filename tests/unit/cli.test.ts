@@ -46,3 +46,44 @@ describe('cli', () => {
     await expect(main(['verify', '--private-key', 'x'])).rejects.toThrow();
   });
 });
+
+describe('notify --archive (D-026)', () => {
+  it('saves the full report once, on the run that sends the daily brief, and not again that day', async () => {
+    const { existsSync, readdirSync, readFileSync } = await import('node:fs');
+    const { openDb } = await import('../../src/store/db.js');
+    const { syncFixture } = await import('./helpers/keldFixture.js');
+    const dir = mkdtempSync(join(tmpdir(), 'mavren-archive-'));
+    const dbPath = join(dir, 'keld.sqlite');
+    const db = openDb(dbPath);
+    await syncFixture(db);
+    db.close();
+    const sent: string[] = [];
+    vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+      sent.push(JSON.parse(init.body).text as string);
+      return { ok: true, status: 200, json: async () => ({ ok: true, result: { message_id: 1 } }) };
+    });
+    vi.stubEnv('TELEGRAM_BOT_TOKEN', '123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef');
+    vi.stubEnv('TELEGRAM_CHAT_ID', '1');
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const archive = join(dir, 'daily-report');
+    const args = ['notify', '--db', dbPath, '--state', join(dir, 'state.json'), '--archive', archive];
+    // Before 08:00 UTC: no brief, nothing archived.
+    expect(await main([...args, '--at', '2026-12-09T07:30:00Z'])).toBe(0);
+    expect(existsSync(archive)).toBe(false);
+    // 08:05 UTC: the brief is sent and its report archived.
+    expect(await main([...args, '--at', '2026-12-09T08:05:00Z'])).toBe(0);
+    expect(readdirSync(archive).sort()).toEqual(['2026-12-09.json', '2026-12-09.md']);
+    expect(JSON.parse(readFileSync(join(archive, '2026-12-09.json'), 'utf8')).date).toBe('2026-12-09');
+    expect(log.mock.calls.some((c) => String(c[0]).startsWith('Archived the daily report for 2026-12-09'))).toBe(true);
+    // 09:05 UTC the same day: no second brief, so no second archive message.
+    log.mockClear();
+    expect(await main([...args, '--at', '2026-12-09T09:05:00Z'])).toBe(0);
+    expect(log.mock.calls.some((c) => String(c[0]).startsWith('Archived'))).toBe(false);
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('refuses --archive on another command', async () => {
+    await expect(main(['report', '--archive', 'x'])).rejects.toMatchObject({ code: 'USAGE' });
+  });
+});

@@ -128,3 +128,14 @@ The founder approved D-021, and the fixes are on the branch:
 **Practical notes:**
 - A run with a second pool takes about 12 s, because arbitrage is searched after every trade.
 - `simulate` refuses a window in which the launch pool's liquidity changed.
+
+**2026-12-29 (week review):** 160 of 160 hourly runs succeeded, the brief went out at 08:00 UTC every day, and about 85 messages were sent in the week. KELD's market-cap swings are explained to the founder: the pool is thin (about $280 moves the price 5%), and trading is mostly in-and-out. The founder approved the M6 close-out (D-026):
+- daily-report archive (`notify --archive`, kept 90 days)
+- an alert replay, with the proposal to raise the holder level from 1% to 2% of supply (61 → 32 alerts). This is **not applied**: it waits for founder approval.
+
+**Next:**
+1. The founder answers the 2% proposal.
+2. Merge, then check the first archived report at 08:00 UTC.
+3. Then plan M8, which the founder has asked for after the close-out.
+
+**Note:** the replay script took 10 minutes for 160 hours (about 3.7 s per report).

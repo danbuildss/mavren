@@ -3,7 +3,7 @@
 > The current, **verified** state of the product. Plans belong in `PLAN.md`; this file only says what is true.
 
 - **Last updated:** 2026-12-22
-- **Phase:** M7 — simulation engine built on the branch (D-025), pull request open, not merged. M6 (Telegram and hourly running) has been live since 2026-12-22 and is in its one-week observation period. M1–M6 and D-021–D-024 are merged (PRs #3–#13).
+- **Phase:** M6 close-out (D-026) on the branch, not merged. M1–M7 and D-021–D-025 are merged (PRs #3–#14). The one-week review on 2026-12-29 found 160 of 160 hourly runs and 0 failures (`docs/evidence/2026-12-29-m6-week-review.md`).
 - **Version:** 0.0.1 (unreleased)
 
 ## What works
@@ -25,7 +25,7 @@
 - **Wallet stories and market read** (D-022, merged in PR #11): every large-holder alert tells the wallet's story from chain data, with a Basescan link. Example: 0x7DeE…0a83 bought 1.1% of supply on 21 Dec for 0.066 ETH and sold out in two steps for 0.186 ETH, 2.84×. The daily brief adds a rule-based phase, the busiest hour and what to watch. Rendered on live data on 2026-12-22; not yet delivered on Telegram.
 - **GeckoTerminal cross-check at the same moment** (D-023, merged in PR #12; live on the 16:00 UTC run, VERIFIED): live at block 73800184 the price agreed within 1.79% and the volume within 0.79%, and the report was VERIFIED. The old live comparison gave 15% at the same block, and 26% (a false caution) at 14:00 UTC.
 - **Telegram retries** (D-024, merged in PR #13): a passing network error or a server error is retried twice, 3 s apart, within the run.
-- **`mavren simulate`** (M7, D-025, on the branch, not merged yet): replays every real KELD trade with a strategy, against "do nothing" and "hold", with an optional hypothetical second pool and arbitrage. It uses exact integer maths, gives byte-identical output, and repeats with gas ×10. On 2026-12-22 at block 73825032, "do nothing" reproduced **1,852 of 1,852** real trades and the creator tax (1.178575 ETH) to the wei. See `docs/methodology/simulation.md`.
+- **`mavren simulate`** (M7, D-025, merged in PR #14): replays every real KELD trade with a strategy, against "do nothing" and "hold", with an optional hypothetical second pool and arbitrage. It uses exact integer maths, gives byte-identical output, and repeats with gas ×10. On 2026-12-22 at block 73825032, "do nothing" reproduced **1,852 of 1,852** real trades and the creator tax (1.178575 ETH) to the wei. See `docs/methodology/simulation.md`.
 - Read-only chain access with request spacing and retries; record/replay of chain responses for reproducible tests.
 
 ## What is verified
