@@ -116,6 +116,14 @@ node dist/cli/index.js simulate --strategy hold
 
 Settings (capital, gas, how inventory is obtained, the optional second pool) are in `config/simulation.json`. Every run repeats with gas ×10. Add `--from <block>` and `--to <block>` to choose the window, and `--json` for the full result. Method and limits: `docs/methodology/simulation.md`.
 
+`--strategy list` prints every strategy, including 21 second-pool liquidity strategies (fee 0.05%, 0.3% or 1%; full, wide or narrow range; fixed or re-centred). To compare all of them across start dates, amounts and routing assumptions:
+
+```bash
+node dist/cli/index.js benchmark --jobs 4
+```
+
+The grid is in `config/benchmark.json`; results are saved in `data/benchmarks/`. The full grid takes about 7 minutes on 4 cores.
+
 ## License
 
 Mavren is open source under the [Apache License 2.0](LICENSE).

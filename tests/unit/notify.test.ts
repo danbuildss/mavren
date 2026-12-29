@@ -222,3 +222,35 @@ describe('notify state file', () => {
     await expect(loadNotifyState(p)).rejects.toThrow(/not a valid notify state file/);
   });
 });
+
+describe('alert level for holder changes (D-026)', () => {
+  const holder = (pct: string) => ({ id: 'holder-change' as const, text: 'x', facts: { address: '0x1111111111111111111111111111111111111111', from: '0', to: '1', changePercentOfSupply: pct } });
+
+  it('the shipped settings send holder changes as alerts only from 2% of supply', () => {
+    expect(CONFIG.version).toBe('notify/2');
+    expect(CONFIG.alertHolderChangePercentOfSupply).toBe(2);
+  });
+
+  it('a 1.5% change is in the daily brief but sends no hourly alert; 2.5% and -2.5% do', async () => {
+    const r = await report();
+    r.status = 'VERIFIED';
+    r.reasons = [];
+    r.notable = [holder('1.5000')];
+    const state: NotifyState = { ...EMPTY_STATE, lastDailyDate: r.date, lastStatus: 'VERIFIED' };
+    expect(planMessages(r, state, CONFIG, at('2026-12-22T11:07:00Z'))).toEqual([]);
+    const brief = planMessages(r, { ...state, lastDailyDate: null }, CONFIG, at('2026-12-22T08:07:00Z'));
+    expect(brief.map((m) => m.kind)).toEqual(['daily']);
+    expect(brief[0]!.text).toContain('0x1111');
+    for (const pct of ['2.5000', '-2.5000']) {
+      r.notable = [holder(pct)];
+      expect(planMessages(r, state, CONFIG, at('2026-12-22T11:07:00Z')).map((m) => m.kind)).toEqual(['alert']);
+    }
+  });
+
+  it('refuses the old notify/1 settings file', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mavren-'));
+    const p = join(dir, 'n.json');
+    writeFileSync(p, JSON.stringify({ ...CONFIG, version: 'notify/1' }));
+    await expect(loadNotifyConfig(p)).rejects.toThrow(/notify\/2/);
+  });
+});

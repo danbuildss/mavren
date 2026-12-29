@@ -36,6 +36,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-024 | Retry passing Telegram errors within a run | APPROVED |
 | D-025 | M7 simulation engine and its three assumptions | APPROVED |
 | D-026 | M6 close-out: daily-report archive and an alert-tuning proposal | APPROVED |
+| D-027 | M8 strategy library and benchmarks, with three assumptions | APPROVED |
 
 ---
 
@@ -247,5 +248,21 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 - **Decision:**
   1. **Archive:** when `notify` sends the daily brief, it also saves the full report (`--archive`), and the workflow keeps it as a run download for 90 days (`actions/upload-artifact` v4.6.2, pinned).
   2. **Alert tuning:** replay the week's alerts by kind and propose new thresholds with their effect. Thresholds change only after a separate founder approval.
+     - **Approved 2026-12-29 ("Approve 2 percent"):** a holder change becomes an hourly alert only from **2% of supply** (`alertHolderChangePercentOfSupply` in `config/notify.json`, `notify/2`). The report and the daily brief keep 1% (`report-thresholds/2`, unchanged), so smaller moves still appear in the brief. The replay of the week gives 61 → 32 alerts. Price, depth and claim alerts are unchanged.
   3. **Link preview on the failure message:** already disabled in D-021; nothing to do.
 - **Approved:** by the founder in chat on 2026-12-29 ("Approve close-out").
+
+### D-027 — M8 strategy library and benchmarks, with three assumptions
+- **Date:** 2026-12-29 · **Status:** APPROVED · **Serves:** D-008 (evidence); builds on D-025
+- **Decision:** build M8 as planned:
+  1. A **routing check** from onchain evidence: other Clanker tokens on Base with a second pool, and what share of their trading went there.
+  2. **Strategies** in the simulator: pool fees 0.05%, 0.3% and 1%; wide and narrow ranges; a re-centring strategy.
+  3. **Grid:** starts at launch, 22 and 25 December; 0.5, 1, 2 and 5 ETH.
+  4. **Measures**, against holding: depth (ETH to move the price 5%), hourly price swings, profit or loss after gas, tax and price moves, creator tax diverted, and "what would have to be true".
+- **Assumptions:**
+  1. **Routing** follows the evidence from other Clanker tokens. If there is none, the results show none, some and most routed, side by side.
+  2. **Start dates and amounts** as listed.
+  3. **Re-centring** at most once an hour, paying gas each time.
+- **Out of scope:** trading against the taxed pool to create volume or to hold the price; any real transaction.
+- **Approved:** by the founder in chat on 2026-12-29 ("Approve M8").
+- **Result (2026-12-29):** routing evidence found none usable, so the benchmark shows 0/50/100% (assumption 1). A re-centring variant that places assets beside the price without swapping was added next to the swapping one, under the same hourly limit. Results: `docs/evidence/2026-12-29-m8-benchmark.md`. This is evidence for D-008, which stays OPEN.

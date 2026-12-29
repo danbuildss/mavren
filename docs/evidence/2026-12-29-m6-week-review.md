@@ -45,6 +45,8 @@ For every hour, the report was rebuilt at the last stored block at least 20 minu
 
 Hour by hour, holder changes ≥ 1% occurred 1,317 times (median 1.57% of supply, highest 5.82%).
 
-## Proposal (needs founder approval; nothing changed)
+## Decision (approved by the founder on 2026-12-29)
 
-Raise `notable.holderChangePercentOfSupply` from **1 to 2** (`report-thresholds/3`). This halves the alerts (61 → 32 in this week), and every price, depth and creator-fee alert stays. A wallet moving 2% of supply is 20,000,000 KELD, about 0.38 ETH ($580) at the price on 29 Dec. Keep the price (20%) and depth (30%) levels: raising them barely changes the count.
+Hourly alerts for holder changes now start at **2% of supply** (`alertHolderChangePercentOfSupply: 2` in `config/notify.json`, `notify/2`).
+
+The report threshold stays 1%, so the daily brief still shows every move of 1% or more. The first proposal was to raise the report threshold itself, but that would also have removed those moves from the brief. This halves the alerts (61 → 32 in this week), and every price, depth and creator-fee alert stays. A wallet moving 2% of supply is 20,000,000 KELD, about 0.38 ETH ($580) at the price on 29 Dec. Keep the price (20%) and depth (30%) levels: raising them barely changes the count.

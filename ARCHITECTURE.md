@@ -171,3 +171,11 @@ What each capability needs, and whether that need is confirmed today.
 - `src/sim/strategies.ts` — the references `do-nothing` and `hold`. Strategies use a narrow context (buy, sell, provide, open pool, add, remove) and cannot overspend.
 - `src/sim/run.ts` — config (`config/simulation.json`, `simulation-config/1`), the chosen strategy plus the references, the gas ×10 re-run, and the text summary.
 - The swap maths now also returns `steps` (fee, liquidity, tick per step); existing results are unchanged.
+
+## M8 as built: strategy library and benchmark (simulation/2, D-027)
+- `src/sim/engine.ts` — optional best-price routing of a share of each real trade (`bestSplit`, `splitOutput`); an exact arbitrage shortcut (`roundTripCanPay`); trades capped at a pool's liquidity; hourly market measures (`market`) and routing totals (`routing`).
+- `src/sim/pool.ts` — `capacityIn`, `hasLiquidity`, `setPriceIfEmpty`.
+- `src/protocols/uniswap-v4/math.ts` — `getSqrtPriceAtTick` results are cached (bounded); same values, about 6× faster runs.
+- `src/sim/strategies.ts` — `rangeStrategy` (fixed, re-centred by swapping, re-centred beside the price), `rangeSpecs` (21), `strategyById`.
+- `src/sim/benchmark.ts` — the grid (`config/benchmark.json`, `benchmark-config/1`), split into independent units (start × capital) merged in a fixed order; `runBenchmarkParallel` runs units on worker threads (`benchmark-worker.ts`), each with its own read-only use of the database. Output `benchmark/1`.
+- CLI: `mavren benchmark [--jobs n] [--out dir] [--bench-config f]`; `simulate --strategy list`.

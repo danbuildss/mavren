@@ -15,11 +15,13 @@ import type { TelegramClient } from './telegram.js';
  */
 
 const configSchema = z.object({
-  version: z.literal('notify/1'),
+  version: z.literal('notify/2'),
   description: z.string().optional(),
   dailyReportHourUtc: z.number().int().min(0).max(23),
   alertRepeatHours: z.number().positive(),
   statusRepeatHours: z.number().positive(),
+  /** D-026: a holder change is sent as an hourly alert only from this share of supply (%); the report and the daily brief keep the report threshold. */
+  alertHolderChangePercentOfSupply: z.number().nonnegative(),
   timeZone: z.object({ offsetMinutes: z.number().int().min(-720).max(840), label: z.string().min(1) }),
 });
 export type NotifyConfig = z.infer<typeof configSchema>;
@@ -46,7 +48,7 @@ export async function loadNotifyConfig(path: string): Promise<NotifyConfig> {
   try {
     return configSchema.parse(JSON.parse(await readFile(path, 'utf8')));
   } catch (cause) {
-    throw new MavrenError('CONFIG_INVALID', `${path} is missing or not a valid notify/1 file`, { cause });
+    throw new MavrenError('CONFIG_INVALID', `${path} is missing or not a valid notify/2 file`, { cause });
   }
 }
 
@@ -85,6 +87,13 @@ export function notableKey(n: Notable): string {
 
 const hoursSince = (iso: string | undefined, at: Date) => (iso === undefined ? Infinity : (at.getTime() - Date.parse(iso)) / 3_600_000);
 
+/** Whether a notable item is big enough for an hourly alert (D-026). Every item still appears in the report and the daily brief. */
+export function alertWorthy(n: Notable, config: NotifyConfig): boolean {
+  if (n.id !== 'holder-change') return true;
+  const c = n.facts.changePercentOfSupply ?? '0';
+  return Math.abs(Number(c)) >= config.alertHolderChangePercentOfSupply;
+}
+
 export function planMessages(report: DailyReport, state: NotifyState, config: NotifyConfig, at: Date): Outgoing[] {
   const out: Outgoing[] = [];
   const tz = config.timeZone;
@@ -104,7 +113,7 @@ export function planMessages(report: DailyReport, state: NotifyState, config: No
     out.push({ kind: 'recovered', keys: ['status:VERIFIED'], text: renderRecovered(report, tz), html: true });
   }
   // All notable items that are due go in one grouped alert.
-  const due = report.notable.filter((n) => hoursSince(state.sent[notableKey(n)], at) >= config.alertRepeatHours);
+  const due = report.notable.filter((n) => alertWorthy(n, config) && hoursSince(state.sent[notableKey(n)], at) >= config.alertRepeatHours);
   if (due.length > 0) out.push({ kind: 'alert', keys: due.map(notableKey), text: renderAlert(report, due, tz), html: true });
   return out;
 }

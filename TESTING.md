@@ -83,7 +83,13 @@
 | 2026-12-22 | M7 | Live: `mavren simulate` at block 73825032 | "do nothing": **1,852/1,852** trades equal to history; tax 1.178575 ETH both ways; end price equal to the wei. Two `--json` runs byte-identical (`cmp`). Each run takes about 0.1 s; with a second pool and arbitrage, about 12 s | — |
 | 2026-12-22 | M7 | `npm run typecheck`; `npm audit --omit=dev` | Pass, 0 errors; 0 vulnerabilities | — |
 | 2026-12-29 | D-026 | `npm test` | **189/189 passed** (18 files) | Adds 2 CLI tests: `notify --archive` saves the report only on the run that sends the brief (none at 07:30, both files at 08:05, none again at 09:05 the same day); `--archive` is refused on other commands |
+| 2026-12-29 | D-026 | `npm test` (after the 2% change) | **192/192 passed** (18 files) | Adds 3 notify tests: the shipped settings alert from 2%; a 1.5% change is in the brief but sends no alert, ±2.5% do; `notify/1` refused |
 | 2026-12-29 | D-026 | Week review (GitHub API + 185 job logs) | 160/160 hourly runs, 0 failures, median 94 s, brief at 08:00 UTC 7/7 | `docs/evidence/2026-12-29-m6-week-review.md` |
 | 2026-12-29 | D-026 | Alert replay, 160 hours | 61 alert messages vs 62 real alert runs; holder 2% → 32 | Same file |
+| 2026-12-29 | M8 | `npm run typecheck` | Pass, 0 errors | — |
+| 2026-12-29 | M8 | `npm test` | **207/207 passed** (19 files) | Adds 12 benchmark tests: arbitrage shortcut gives the same result at 15 price gaps; `bestSplit` against a 401-point brute force; no split with an empty pool and never past a pool's capacity (a case that used to throw); empty pools take the market price; routing 0 = no routing, byte for byte; 21 strategy ids; re-centring (both kinds) at most hourly; determinism; config validation; grid shape and vs-hold arithmetic; units merged in any order give the same bytes. Adds 3 CLI tests (`--strategy list`, option checks, unsynced database) |
+| 2026-12-29 | M8 | M7 regression, live database to block 73800184 | Identical to M7: do-nothing 1,800/1,800; hold 6.894714; full-range LP 4.132902, 846 arbitrage trades | Final code |
+| 2026-12-29 | M8 | `mavren benchmark --jobs 4 --to 76708904` | 843 runs in 393 s; "do nothing" equals history at all 3 starts (3,270, 1,842 and 1,129 trades) | `docs/evidence/2026-12-29-m8-benchmark.md` |
+| 2026-12-29 | M8 | Determinism | Small grid: 1 and 4 threads byte-identical; full grid run twice, identical apart from the column added between runs | — |
 
 M1 note: GitHub Actions CI passed on PR #3.

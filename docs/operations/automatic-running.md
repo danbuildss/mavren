@@ -13,6 +13,9 @@ Mavren runs on GitHub Actions: `.github/workflows/mavren.yml`. It is free for pu
 
 Messages are written from fixed rules in `src/notify/messages.ts`: every number comes from the report, and no AI writes any text (D-010, D-021). Times are shown in the time zone set in `config/notify.json` (`timeZone`, now UTC+1).
 
+### Alert levels (D-026)
+A wallet's move becomes an hourly alert only from **2% of all tokens**. Moves from 1% still appear in the daily brief. To change the level, edit `alertHolderChangePercentOfSupply` in `config/notify.json`; it takes effect from the next run after the change is merged.
+
 ### Daily-report archive (D-026)
 The run that sends the daily brief also saves that day's full report (`<date>.json` and `<date>.md`) as a download called **daily-report** on the run's page in GitHub (Actions → the run → Artifacts). GitHub keeps it for 90 days. Other runs save nothing.
 

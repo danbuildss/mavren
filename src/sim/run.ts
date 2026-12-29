@@ -4,7 +4,7 @@ import { getMeta, type Db } from '../store/db.js';
 import { parseUnits } from '../metrics/market.js';
 import { MavrenError } from '../util/errors.js';
 import { simulate, SIMULATION_METHODOLOGY, type SimConfig, type SimResult } from './engine.js';
-import { STRATEGIES } from './strategies.js';
+import { FEE_TIERS, rangeId, rangeSpecs, STRATEGIES, strategyById } from './strategies.js';
 
 export const DEFAULT_SIMULATION = 'config/simulation.json';
 export const GAS_SENSITIVITY_FACTOR = 10n;
@@ -16,6 +16,8 @@ export interface SimulationFile {
   gasPerTransactionEth: string;
   gasNote?: string;
   secondPool?: { feePercent: string; tickSpacing: number };
+  /** Share of each real trade a best-price router may split between the pools (M8); default 0. */
+  routingSharePercent?: string;
 }
 
 export async function loadSimulationFile(path: string): Promise<SimulationFile> {
@@ -31,7 +33,13 @@ export async function loadSimulationFile(path: string): Promise<SimulationFile> 
   if (!decimal(c.capitalEth) || !decimal(c.gasPerTransactionEth)) throw new MavrenError('CONFIG_INVALID', `${path}: capitalEth and gasPerTransactionEth must be decimal strings`);
   if (c.inventory !== 'buy' && c.inventory !== 'provided') throw new MavrenError('CONFIG_INVALID', `${path}: inventory must be "buy" or "provided"`);
   if (c.secondPool && (!decimal(c.secondPool.feePercent) || !Number.isInteger(c.secondPool.tickSpacing) || c.secondPool.tickSpacing < 1)) throw new MavrenError('CONFIG_INVALID', `${path}: secondPool needs feePercent (decimal string) and a positive integer tickSpacing`);
+  if (c.routingSharePercent !== undefined && (!decimal(c.routingSharePercent) || Number(c.routingSharePercent) > 100)) throw new MavrenError('CONFIG_INVALID', `${path}: routingSharePercent must be a decimal string from 0 to 100`);
   return c as SimulationFile;
+}
+
+/** Every strategy id `simulate` accepts. */
+export function strategyIds(): string[] {
+  return [...Object.keys(STRATEGIES), ...rangeSpecs().map(rangeId)];
 }
 
 export interface SimulationOutput {
@@ -43,8 +51,10 @@ export interface SimulationOutput {
 }
 
 export async function runSimulation(db: Db, opts: { strategy: string; configFile: string; fromBlock?: bigint; toBlock?: bigint }): Promise<SimulationOutput> {
-  const strategy = STRATEGIES[opts.strategy];
-  if (!strategy) throw new MavrenError('USAGE', `unknown strategy "${opts.strategy}"; choose one of: ${Object.keys(STRATEGIES).join(', ')}`);
+  const strategy = strategyById(opts.strategy);
+  if (!strategy) throw new MavrenError('USAGE', `unknown strategy "${opts.strategy}"; choose one of: ${strategyIds().join(', ')}`);
+  // A range strategy brings its own fee tier; the file's secondPool is used for anything else.
+  const spec = rangeSpecs().find((s) => rangeId(s) === opts.strategy);
   const file = await loadSimulationFile(opts.configFile);
   const plan = loadPlan(db);
   const synced = getMeta(db, 'synced_block');
@@ -57,7 +67,8 @@ export async function runSimulation(db: Db, opts: { strategy: string; configFile
     capital: parseUnits(file.capitalEth, 18),
     inventory: file.inventory,
     gasPerTransaction: parseUnits(file.gasPerTransactionEth, 18),
-    ...(file.secondPool ? { secondPool: { feePips: parseUnits(file.secondPool.feePercent, 4), tickSpacing: file.secondPool.tickSpacing } } : {}),
+    ...(spec ? { secondPool: FEE_TIERS[spec.tier] } : file.secondPool ? { secondPool: { feePips: parseUnits(file.secondPool.feePercent, 4), tickSpacing: file.secondPool.tickSpacing } } : {}),
+    ...(file.routingSharePercent && file.routingSharePercent !== '0' ? { routingSharePips: parseUnits(file.routingSharePercent, 4) } : {}),
   };
   const order = [strategy, ...Object.values(STRATEGIES).filter((s) => s.id !== strategy.id)];
   const runs = order.map((s) => simulate(db, plan, config, s));
@@ -73,10 +84,10 @@ export function renderSimulation(o: SimulationOutput): string {
   lines.push(`Window: blocks ${c.fromBlock}–${c.toBlock} (${main.period.from ?? '—'} to ${main.period.to ?? '—'}), ${main.period.tradesReplayed} real trades re-run`);
   lines.push(`Capital ${c.capitalEth} ETH · inventory ${c.inventory === 'buy' ? 'bought on the launch pool (tax and price impact)' : 'provided at the launch price'} · gas ${c.gasPerTransactionEth} ETH per transaction`);
   lines.push('');
-  lines.push('Strategy        End value ETH   vs capital     vs hold        Tax paid   Gas paid     Real trades unchanged');
+  lines.push(`${'Strategy'.padEnd(26)} End value ETH   vs capital     vs hold        Tax paid   Gas paid     Real trades unchanged`);
   for (const r of o.runs) {
     lines.push(
-      `${r.strategy.id.padEnd(15)} ${r.result.valueEth.padStart(13)}   ${r.result.vsCapitalEth.padStart(12)}   ${r.result.vsHoldEth.padStart(12)}   ${r.costs.taxPaidEth.padStart(8)}   ${r.costs.gasPaidEth.padStart(10)}   ${r.tradesEqualToHistory}/${r.period.tradesReplayed}`,
+      `${r.strategy.id.padEnd(26)} ${r.result.valueEth.padStart(13)}   ${r.result.vsCapitalEth.padStart(12)}   ${r.result.vsHoldEth.padStart(12)}   ${r.costs.taxPaidEth.padStart(8)}   ${r.costs.gasPaidEth.padStart(10)}   ${r.tradesEqualToHistory}/${r.period.tradesReplayed}`,
     );
   }
   lines.push('');

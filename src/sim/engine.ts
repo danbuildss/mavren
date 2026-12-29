@@ -1,5 +1,6 @@
 import { lastUsdAnswer, stateFromHistory } from '../indexer/onlineChecks.js';
 import type { IndexPlan } from '../indexer/plan.js';
+import { logTokenPrice } from '../metrics/flow.js';
 import { grossForNet, taxOn } from '../metrics/pool.js';
 import type { Db } from '../store/db.js';
 import { ratioToFixed, unitsToFixed } from '../util/decimal.js';
@@ -7,15 +8,21 @@ import { MavrenError } from '../util/errors.js';
 import { fullRange, Q96, SimPool } from './pool.js';
 
 /**
- * M7 simulation engine (D-025, methodology `simulation/1`, docs/methodology/simulation.md).
+ * Simulation engine (M7, D-025; routing and market measures M8, D-027; methodology `simulation/2`,
+ * docs/methodology/simulation.md).
  *
  * Replays KELD's real swaps in order through a simulated launch pool. A strategy may act at the start and after
  * any trade; it may hold inventory, trade on the launch pool (paying the Clanker tax) and run a hypothetical
  * second pool. Arbitrageurs align the two pools whenever that pays after costs (assumption 1: they are the only
  * users of the second pool). Real trades are re-run with the same amount in (assumption 3). Gas is a fixed
- * amount per transaction (assumption 2). Every figure is exact integer maths; no estimate enters a number.
+ * amount per transaction (assumption 2). Every amount is exact integer maths; the hourly-swing statistic uses
+ * float64, as the volatility in `metrics` does.
+ *
+ * simulation/2 (M8): optionally, a share of each real trade is split by a best-price router between the two
+ * pools (D-027 assumption 1); hourly samples of depth and price; an exact shortcut that skips the arbitrage
+ * search when the pools' mid prices cannot pay for a round trip (results unchanged).
  */
-export const SIMULATION_METHODOLOGY = 'simulation/1';
+export const SIMULATION_METHODOLOGY = 'simulation/2';
 
 export interface SimConfig {
   /** The strategy acts first after this block; history up to it is taken as it happened. */
@@ -29,6 +36,11 @@ export interface SimConfig {
   gasPerTransaction: bigint;
   /** The second pool, if the strategy uses one. */
   secondPool?: { feePips: bigint; tickSpacing: number };
+  /**
+   * D-027 assumption 1: the share of each real trade (millionths) that a best-price router may split between the
+   * pools. 0 or absent: real traders use only the launch pool, as in simulation/1.
+   */
+  routingSharePips?: bigint;
 }
 
 export interface Ledger {
@@ -61,6 +73,8 @@ export interface StrategyContext {
   /** Adds liquidity to the second pool from the ledger; returns the position id. */
   addLiquidity(tickLower: number, tickUpper: number, maxEth: bigint, maxToken: bigint): number;
   removeLiquidity(id: number): void;
+  /** ETH value of `tokens` at the launch pool's mid price. */
+  tokenValueEth(tokens: bigint): bigint;
 }
 
 export interface Strategy {
@@ -76,6 +90,8 @@ interface HistSwap {
   timestamp: number;
   zeroForOne: boolean;
   amountIn: bigint;
+  /** Buys: the ETH the trader paid, tax included (the trades table). */
+  gross: bigint;
   after: { sqrtPriceX96: bigint; tick: number; liquidity: bigint };
   /** The historical tax on this trade (the trades table). */
   tax: bigint;
@@ -84,18 +100,18 @@ interface HistSwap {
 function loadSwaps(db: Db, from: number, to: number): HistSwap[] {
   const rows = db
     .prepare(
-      `SELECT l.block_number AS b, l.log_index AS i, l.args AS a, k.timestamp AS ts, t.quote_tax AS tax
+      `SELECT l.block_number AS b, l.log_index AS i, l.args AS a, k.timestamp AS ts, t.quote_tax AS tax, t.quote_gross AS gross
        FROM logs l JOIN blocks k ON k.block_number = l.block_number JOIN trades t ON t.block_number = l.block_number AND t.log_index = l.log_index
        WHERE l.stream = 'pm:Swap' AND l.block_number > ? AND l.block_number <= ? ORDER BY l.block_number, l.log_index`,
     )
-    .all(from, to) as { b: number; i: number; a: string; ts: number; tax: string }[];
+    .all(from, to) as { b: number; i: number; a: string; ts: number; tax: string; gross: string }[];
   return rows.map((r) => {
     const s = JSON.parse(r.a) as { amount0: string; amount1: string; sqrtPriceX96: string; tick: number; liquidity: string; fee: number };
     if (Number(s.fee) !== 0) throw new MavrenError('USAGE', `swap at block ${r.b} has an LP fee; simulation/1 assumes the launch pool's fee is 0`);
     const a0 = BigInt(s.amount0);
     const a1 = BigInt(s.amount1);
     const zeroForOne = a0 < 0n;
-    return { block: r.b, logIndex: r.i, timestamp: r.ts, zeroForOne, amountIn: zeroForOne ? -a0 : -a1, after: { sqrtPriceX96: BigInt(s.sqrtPriceX96), tick: Number(s.tick), liquidity: BigInt(s.liquidity) }, tax: BigInt(r.tax) };
+    return { block: r.b, logIndex: r.i, timestamp: r.ts, zeroForOne, amountIn: zeroForOne ? -a0 : -a1, after: { sqrtPriceX96: BigInt(s.sqrtPriceX96), tick: Number(s.tick), liquidity: BigInt(s.liquidity) }, tax: BigInt(r.tax), gross: BigInt(r.gross) };
   });
 }
 
@@ -160,11 +176,21 @@ function venue(plan: IndexPlan) {
  * the size, so a doubling search followed by a ternary search on integers finds the maximum. Executed only if
  * the profit exceeds the gas of one transaction.
  */
-export function arbitrage(plan: IndexPlan, launch: SimPool, second: SimPool, gas: bigint): { direction: 'buy-second' | 'buy-launch'; ethIn: bigint; profit: bigint; tax: bigint } | null {
-  if (second.state.liquidity === 0n) return null;
+export function arbitrage(plan: IndexPlan, launch: SimPool, second: SimPool, gas: bigint, useShortcut = true): { direction: 'buy-second' | 'buy-launch'; ethIn: bigint; profit: bigint; tax: bigint } | null {
+  // A pool with liquidity only beside the price (none active at it) is still usable: a swap crosses the gap.
+  if (!second.hasLiquidity()) return null;
+  // `useShortcut` is false only in tests, to show the shortcut never changes a result.
+  if (useShortcut && !roundTripCanPay(plan, launch, second)) return null;
   const v = venue(plan);
-  const viaSecond = (x: bigint) => v.launchSell(launch, v.secondBuy(second, x, false), false).eth - x;
-  const viaLaunch = (x: bigint) => v.secondSell(second, v.launchBuy(launch, x, false).tokens, false) - x;
+  // Never send the second pool more than its liquidity can take (M8): beyond it, a round trip is ruled out.
+  const NO = -(1n << 255n);
+  const capEth = second.capacityIn(v.buyZ);
+  const capTok = second.capacityIn(!v.buyZ);
+  const viaSecond = (x: bigint) => (x > capEth ? NO : v.launchSell(launch, v.secondBuy(second, x, false), false).eth - x);
+  const viaLaunch = (x: bigint) => {
+    const t = v.launchBuy(launch, x, false).tokens;
+    return t > capTok ? NO : v.secondSell(second, t, false) - x;
+  };
   const probe = 10n ** 9n;
   let profit: (x: bigint) => bigint;
   let direction: 'buy-second' | 'buy-launch';
@@ -198,6 +224,64 @@ export function arbitrage(plan: IndexPlan, launch: SimPool, second: SimPool, gas
     tax = b.tax;
   }
   return { direction, ethIn: best, profit: p, tax };
+}
+
+/**
+ * Exact shortcut: a round trip can only pay if its marginal rate at zero size, at the pools' mid prices and after
+ * the tax and the second pool's fee, exceeds 1. The swap maths rounds in the pools' favour and output is concave in
+ * size, so when this is false no size makes a profit and the search would return null anyway.
+ */
+export function roundTripCanPay(plan: IndexPlan, launch: SimPool, second: SimPool): boolean {
+  const M = 1_000_000n;
+  const f2 = M - second.feePips;
+  const s1 = launch.state.sqrtPriceX96 * launch.state.sqrtPriceX96;
+  const s2 = second.state.sqrtPriceX96 * second.state.sqrtPriceX96;
+  // tokens per ETH ∝ s² when the token is currency1, ∝ 1/s² when it is currency0
+  const [t1, t2] = plan.tokenIsCurrency0 ? [s2, s1] : [s1, s2];
+  const keepSell = plan.taxScale - plan.sellTaxRate;
+  const keepBuy = plan.taxScale - plan.buyTaxRate;
+  // buy on second, sell on launch: t2·f2·keepSell / (t1·M·scale) > 1
+  if (t2 * f2 * keepSell > t1 * M * plan.taxScale) return true;
+  // buy on launch, sell on second: t1·keepBuy·f2 / (t2·M·scale) > 1
+  return t1 * keepBuy * f2 > t2 * M * plan.taxScale;
+}
+
+/**
+ * Best-price split of one real trade (D-027 assumption 1): of `amount` in (ETH gross for a buy, tokens for a sell),
+ * up to `cap` may go to the second pool and the rest to the launch pool. Total output is concave in the second
+ * pool's part, so a ternary search on whole units finds the best part. Returns 0 when splitting does not help.
+ */
+/** Total output of one trade with `y` of it sent to the second pool and the rest to the launch pool (quotes only). */
+export function splitOutput(plan: IndexPlan, launch: SimPool, second: SimPool, isBuy: boolean, amount: bigint, y: bigint): bigint {
+  const v = venue(plan);
+  return isBuy ? v.launchBuy(launch, amount - y, false).tokens + v.secondBuy(second, y, false) : v.launchSell(launch, amount - y, false).eth + v.secondSell(second, y, false);
+}
+
+export function bestSplit(plan: IndexPlan, launch: SimPool, second: SimPool, isBuy: boolean, amount: bigint, cap: bigint): bigint {
+  if (cap <= 0n || !second.hasLiquidity()) return 0n;
+  const v = venue(plan);
+  const room = second.capacityIn(isBuy ? v.buyZ : !v.buyZ);
+  if (room < cap) cap = room;
+  if (cap <= 0n) return 0n;
+  const out = (y: bigint) => splitOutput(plan, launch, second, isBuy, amount, y);
+  const base = out(0n);
+  let lo = 0n;
+  let hi = cap;
+  const stop = cap / 10_000n > 2n ? cap / 10_000n : 2n;
+  while (hi - lo > stop) {
+    const m1 = lo + (hi - lo) / 3n;
+    const m2 = hi - (hi - lo) / 3n;
+    if (out(m1) < out(m2)) lo = m1;
+    else hi = m2;
+  }
+  let best = lo;
+  let bestOut = out(lo);
+  const o = out(hi);
+  if (o > bestOut) {
+    best = hi;
+    bestOut = o;
+  }
+  return bestOut > base ? best : 0n;
 }
 
 export interface Snapshot {
@@ -242,6 +326,16 @@ export interface SimResult {
     creatorChangeEth: string;
   };
   depth5: { launchDownEth: string; launchUpEth: string; secondDownEth: string; secondUpEth: string };
+  /** M8 measures, sampled at the end of every hour of the window. */
+  market: {
+    hours: number;
+    /** Standard deviation of hourly log returns of the launch pool's price, in percent (float64). */
+    hourlySwingPercent: string;
+    /** Average over the hours of the ETH needed to move each pool's own price 5% (pool only, no tax), both pools added. */
+    avgDepth5DownEth: string;
+    avgDepth5UpEth: string;
+  };
+  routing: { sharePercent: string; tradesSplit: number; toSecondPoolEth: string };
   snapshots: Snapshot[];
 }
 
@@ -334,12 +428,16 @@ export function simulate(db: Db, plan: IndexPlan, config: SimConfig, strategy: S
       holdInventory ??= { eth: ledger.eth, token: ledger.token };
       gas();
       if (maxEth > ledger.eth || maxToken > ledger.token) throw new MavrenError('USAGE', 'strategy adds more than it holds');
+      if (second.positions.every((p) => p.liquidity === 0n)) second.setPriceIfEmpty(launch.state.sqrtPriceX96);
       const r = second.addLiquidity(strategy.id, tickLower, tickUpper, ethIs0 ? maxEth : maxToken, ethIs0 ? maxToken : maxEth);
       const used = { eth: ethIs0 ? r.used0 : r.used1, token: ethIs0 ? r.used1 : r.used0 };
       ledger.eth -= used.eth;
       ledger.token -= used.token;
       deposits.set(r.position.id, used);
       return r.position.id;
+    },
+    tokenValueEth(tokens) {
+      return tokenValue(launch, plan, tokens);
     },
     removeLiquidity(id) {
       if (!second) throw new MavrenError('USAGE', 'no second pool');
@@ -385,6 +483,23 @@ export function simulate(db: Db, plan: IndexPlan, config: SimConfig, strategy: S
   };
   const holdValue = () => startInventory.eth + tokenValue(launch, plan, startInventory.token);
 
+  const share = config.routingSharePips ?? 0n;
+  let tradesSplit = 0;
+  let routedEth = 0n;
+  // hourly samples
+  const up = (plan.tokenIsCurrency0 ? [105n, 100n] : [100n, 105n]) as [bigint, bigint];
+  const down = (plan.tokenIsCurrency0 ? [95n, 100n] : [100n, 95n]) as [bigint, bigint];
+  const logs: number[] = [];
+  let depthDown = 0n;
+  let depthUp = 0n;
+  const sample = () => {
+    logs.push(logTokenPrice(launch.state.sqrtPriceX96, plan.tokenIsCurrency0));
+    depthUp += launch.amountToMovePrice(...up) + (second ? second.amountToMovePrice(...up) : 0n);
+    depthDown += tokenValue(launch, plan, launch.amountToMovePrice(...down)) + (second ? tokenValue(launch, plan, second.amountToMovePrice(...down)) : 0n);
+  };
+  const HOUR = 3600;
+  let nextHour = swaps.length > 0 ? (Math.floor(swaps[0]!.timestamp / HOUR) + 1) * HOUR : 0;
+
   let equal = 0;
   let realTax = 0n;
   let historicalTax = 0n;
@@ -395,17 +510,39 @@ export function simulate(db: Db, plan: IndexPlan, config: SimConfig, strategy: S
     const d = new Date(s.timestamp * 1000).toISOString().slice(0, 10);
     if (day !== null && d !== day) snapshots.push({ date: day, block: s.block, priceEth: eth(tokenValue(launch, plan, 10n ** BigInt(plan.tokenDecimals)), 18), strategyValueEth: eth(value()), holdValueEth: eth(holdValue()) });
     day = d;
-    const r = launch.swap(s.zeroForOne, -s.amountIn);
-    if (r.state.sqrtPriceX96 === s.after.sqrtPriceX96 && r.state.tick === s.after.tick && r.state.liquidity === s.after.liquidity) equal++;
+    while (nextHour > 0 && s.timestamp >= nextHour) {
+      sample();
+      nextHour += HOUR;
+    }
     historicalTax += s.tax;
     const isBuy = s.zeroForOne === v.buyZ;
-    // A buyer pays the same ETH, so the same tax; a seller's tax is on the (counterfactual) ETH out.
-    realTax += isBuy ? s.tax : taxOn(s.zeroForOne ? r.amount1 : r.amount0, plan.sellTaxRate, plan.taxScale);
+    const flow = isBuy ? s.gross : s.amountIn;
+    const y = second && share > 0n ? bestSplit(plan, launch, second, isBuy, flow, (flow * share) / 1_000_000n) : 0n;
+    if (y === 0n) {
+      const r = launch.swap(s.zeroForOne, -s.amountIn);
+      if (r.state.sqrtPriceX96 === s.after.sqrtPriceX96 && r.state.tick === s.after.tick && r.state.liquidity === s.after.liquidity) equal++;
+      // A buyer pays the same ETH, so the same tax; a seller's tax is on the (counterfactual) ETH out.
+      realTax += isBuy ? s.tax : taxOn(s.zeroForOne ? r.amount1 : r.amount0, plan.sellTaxRate, plan.taxScale);
+    } else {
+      tradesSplit++;
+      if (isBuy) {
+        realTax += v.launchBuy(launch, flow - y, true).tax;
+        v.secondBuy(second!, y, true);
+        routedEth += y;
+      } else {
+        realTax += v.launchSell(launch, flow - y, true).tax;
+        routedEth += v.secondSell(second!, y, true);
+      }
+    }
     runArbitrage();
     strategy.afterTrade?.(ctx);
     runArbitrage();
   }
   if (day !== null) snapshots.push({ date: day, block: cur.block, priceEth: eth(tokenValue(launch, plan, 10n ** BigInt(plan.tokenDecimals)), 18), strategyValueEth: eth(value()), holdValueEth: eth(holdValue()) });
+  sample(); // the end of the window
+  const rets = logs.slice(1).map((l, i) => l - logs[i]!);
+  const mean = rets.reduce((a, b) => a + b, 0) / Math.max(rets.length, 1);
+  const swing = rets.length > 1 ? Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / (rets.length - 1)) * 100 : 0;
 
   // creator's observed share of tax credited so far
   const sum = (stream: string) =>
@@ -491,6 +628,13 @@ export function simulate(db: Db, plan: IndexPlan, config: SimConfig, strategy: S
       creatorChangeEth: creator + protocol > 0n ? eth((taxChange * creator) / (creator + protocol)) : eth(0n),
     },
     depth5: { launchDownEth: eth(launchDown), launchUpEth: eth(launchUp), secondDownEth: eth(secondDown), secondUpEth: eth(secondUp) },
+    market: {
+      hours: logs.length,
+      hourlySwingPercent: swing.toFixed(4),
+      avgDepth5DownEth: eth(depthDown / BigInt(logs.length)),
+      avgDepth5UpEth: eth(depthUp / BigInt(logs.length)),
+    },
+    routing: { sharePercent: ratioToFixed(share, 10_000n, 2), tradesSplit, toSecondPoolEth: eth(routedEth) },
     snapshots,
   };
 }

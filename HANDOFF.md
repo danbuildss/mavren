@@ -131,11 +131,26 @@ The founder approved D-021, and the fixes are on the branch:
 
 **2026-12-29 (week review):** 160 of 160 hourly runs succeeded, the brief went out at 08:00 UTC every day, and about 85 messages were sent in the week. KELD's market-cap swings are explained to the founder: the pool is thin (about $280 moves the price 5%), and trading is mostly in-and-out. The founder approved the M6 close-out (D-026):
 - daily-report archive (`notify --archive`, kept 90 days)
-- an alert replay, with the proposal to raise the holder level from 1% to 2% of supply (61 → 32 alerts). This is **not applied**: it waits for founder approval.
+- an alert replay. The founder then approved raising **hourly alerts** for holder changes to 2% of supply (61 → 32 in the replay). The brief keeps 1% (`config/notify.json`, `notify/2`).
 
 **Next:**
-1. The founder answers the 2% proposal.
-2. Merge, then check the first archived report at 08:00 UTC.
-3. Then plan M8, which the founder has asked for after the close-out.
+1. Merge, then check the first archived report at 08:00 UTC.
+2. Then plan M8, which the founder has asked for after the close-out.
 
 **Note:** the replay script took 10 minutes for 160 hours (about 3.7 s per report).
+
+**2026-12-29 (M8):** the founder merged PR #15 and approved M8 (D-027). Built on the branch:
+- routing research: 40 second pools of 19 Clanker tokens took 0.44% of trading but held no real liquidity, so there is no usable evidence (`docs/research/2026-12-29-second-pool-routing.md`, scripts beside it)
+- simulation/2: best-price routing, an exact arbitrage shortcut, trades capped at a pool's capacity, empty pools take the market price, hourly depth and swing
+- 21 range strategies; `mavren benchmark --jobs 4` (about 7 minutes for the full grid on 4 cores); `simulate --strategy list`
+- results at block 76708904 in `docs/evidence/2026-12-29-m8-benchmark.md`; 207 tests pass
+
+**Next:**
+1. The founder reviews and merges the M8 PR.
+2. The scheduled check at 08:12 UTC on 2026-12-30 looks at the first archived daily report and the holder-alert count.
+3. D-008 can now be discussed with the M8 evidence. Do not start M9 or M10 without approval.
+
+**Practical notes:**
+- `vs hold` in the benchmark compares with a separate hold run, each valued at its own end price; at 5 ETH the strategy's own liquidity holds the end price up, so check `endPriceVsHoldPercent` before trusting a win.
+- `simulate`'s own `vs hold` uses the strategy's starting inventory instead, so the two differ slightly.
+- Run the benchmark with the CPUs free; tests with a 5 s limit can time out while it runs.
