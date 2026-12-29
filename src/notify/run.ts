@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { DailyReport, Notable } from '../report/daily.js';
 import { renderAlert, renderBrief, renderRecovered, renderStatusNotice } from './messages.js';
 import { MavrenError } from '../util/errors.js';
+import { weekEndAt } from '../report/weekly.js';
 import type { TelegramClient } from './telegram.js';
 
 /**
@@ -15,13 +16,17 @@ import type { TelegramClient } from './telegram.js';
  */
 
 const configSchema = z.object({
-  version: z.literal('notify/2'),
+  version: z.literal('notify/3'),
   description: z.string().optional(),
   dailyReportHourUtc: z.number().int().min(0).max(23),
   alertRepeatHours: z.number().positive(),
   statusRepeatHours: z.number().positive(),
   /** D-026: a holder change is sent as an hourly alert only from this share of supply (%); the report and the daily brief keep the report threshold. */
   alertHolderChangePercentOfSupply: z.number().nonnegative(),
+  /** D-028: the weekly review goes on the day the week ends (config/weekly.json), from this hour (UTC). */
+  weeklyReviewHourUtc: z.number().int().min(0).max(23),
+  /** A missed weekly review is still sent this many hours after its time; after that it waits for the next week. */
+  weeklyCatchUpHours: z.number().int().min(1).max(144),
   timeZone: z.object({ offsetMinutes: z.number().int().min(-720).max(840), label: z.string().min(1) }),
 });
 export type NotifyConfig = z.infer<typeof configSchema>;
@@ -30,6 +35,8 @@ const stateSchema = z.object({
   version: z.literal('notify-state/1'),
   lastDailyDate: z.string().nullable(),
   lastStatus: z.enum(['VERIFIED', 'DEGRADED', 'FAILED']).nullable(),
+  /** D-028: the last day of the last week whose review was sent (YYYY-MM-DD). Optional: older state files have none. */
+  lastWeekly: z.string().nullable().optional(),
   /** Message key → ISO time it was last sent. */
   sent: z.record(z.string(), z.string()),
 });
@@ -37,7 +44,7 @@ export type NotifyState = z.infer<typeof stateSchema>;
 export const EMPTY_STATE: NotifyState = { version: 'notify-state/1', lastDailyDate: null, lastStatus: null, sent: {} };
 
 export interface Outgoing {
-  kind: 'daily' | 'alert' | 'status' | 'recovered';
+  kind: 'daily' | 'weekly' | 'alert' | 'status' | 'recovered';
   /** What this message covers, remembered once it is sent. */
   keys: string[];
   text: string;
@@ -48,7 +55,7 @@ export async function loadNotifyConfig(path: string): Promise<NotifyConfig> {
   try {
     return configSchema.parse(JSON.parse(await readFile(path, 'utf8')));
   } catch (cause) {
-    throw new MavrenError('CONFIG_INVALID', `${path} is missing or not a valid notify/2 file`, { cause });
+    throw new MavrenError('CONFIG_INVALID', `${path} is missing or not a valid notify/3 file`, { cause });
   }
 }
 
@@ -94,6 +101,19 @@ export function alertWorthy(n: Notable, config: NotifyConfig): boolean {
   return Math.abs(Number(c)) >= config.alertHolderChangePercentOfSupply;
 }
 
+/**
+ * D-028: which week's review is due now, as its last day (YYYY-MM-DD), or null. Due from `weeklyReviewHourUtc` on the
+ * day the week ends, for `weeklyCatchUpHours`, once per week.
+ */
+export function weeklyDue(state: NotifyState, config: NotifyConfig, at: Date, weekEndsOnUtcWeekday: number): string | null {
+  const t = Math.floor(at.getTime() / 1000);
+  const end = weekEndAt(t, weekEndsOnUtcWeekday);
+  const from = end + config.weeklyReviewHourUtc * 3600;
+  if (t < from || t >= from + config.weeklyCatchUpHours * 3600) return null;
+  const lastDay = new Date((end - 86_400) * 1000).toISOString().slice(0, 10);
+  return state.lastWeekly === lastDay ? null : lastDay;
+}
+
 export function planMessages(report: DailyReport, state: NotifyState, config: NotifyConfig, at: Date): Outgoing[] {
   const out: Outgoing[] = [];
   const tz = config.timeZone;
@@ -135,6 +155,7 @@ export async function deliver(messages: Outgoing[], report: DailyReport, client:
     sent++;
     for (const k of m.keys) next.sent[k] = now;
     if (m.kind === 'status' || m.kind === 'recovered') next.lastStatus = report.status;
+    if (m.kind === 'weekly') next.lastWeekly = m.keys[0]!.slice('weekly:'.length);
     if (m.kind === 'daily') {
       next.lastDailyDate = report.date;
       for (const n of report.notable) next.sent[notableKey(n)] = now; // already shown in the daily report

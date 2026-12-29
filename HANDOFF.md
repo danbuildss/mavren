@@ -158,3 +158,23 @@ The founder approved D-021, and the fixes are on the branch:
 **2026-12-29, later:** PR #16 (M8) merged; CI passed on b8e6b02. The founder chose **D-008 option C** ("Approve C"): Mavren stays intelligence-only for KELD, with three conditions for revisiting a second pool (calmer price for weeks; onchain proof that routers use a funded Clanker second pool; aim is market quality with affordable capital, plus its own execution scope). D-011 approved with it. Recorded in `DECISIONS.md` and `PLAN.md`; delivered as a docs-only PR.
 
 **Next:** the founder merges the decision PR; the 08:12 UTC check on 2026-12-30 still stands. The next milestone needs a new plan and approval.
+
+**2026-12-29, M9:** the founder merged PR #17, asked to plan the next step and approved the weekly review ("Approve weekly review"), recorded as **D-028**. Bankr and LLM add-ons are deferred, and Version 3 is on hold for KELD. Built on the branch:
+- `mavren census`: a read-only scan of Clanker tokens' second pools from block 67,800,000. It matches the D-008 research and Mavren's own KELD history.
+- `mavren weekly` (`weekly-review/1`): the last full week, Monday to Sunday UTC, byte-identical for any time in the following week.
+- `notify/3`: sends the review on Mondays from 08:00 UTC, once, with a 24-hour catch-up, and archives it beside the daily report.
+- Workflow: a census step after sync, which can fail without stopping the daily work.
+- Last week rebuilt from real data: `docs/evidence/2026-12-29-m9-weekly-review.md`. 224 tests pass.
+
+**Design choices to tell the founder:**
+- Wallets are counted by token flow, not transaction sender, as in the daily report, because many traders use smart-account relayers. On the 29 Dec window that gives 349 of 450 wallets that bought and sold, where the hand review said 192 of 390 by sender.
+- Watch thresholds: calm = hourly swing below 5% for 4 weeks in a row; routing = a cheap second pool with ≥ 10% of its token's trading and ≥ 1 ETH of liquidity at every swap. Both can be changed in `config/weekly.json`.
+- The census starts at block 67,800,000, not at the hook's deployment, because the free history provider refuses older logs.
+
+**Found:** publicnode keeps only about 310 days of logs. KELD's launch block leaves that window around April 2027. Hourly runs are unaffected; a sync from an empty database would then fail. Added to TASKS (Later).
+
+**Next:**
+1. The founder reviews and merges the M9 PR.
+2. Check the census on the first hourly run after the merge.
+3. The first weekly review arrives on Monday 4 January 2027 at 08:00 UTC.
+4. The 08:12 UTC check on 2026-12-30 (the first archived daily report) still stands.

@@ -136,12 +136,24 @@
 ## Done — D-008 decided (2026-12-29)
 
 - [x] **Founder:** chose option C (intelligence only for KELD) with three conditions to revisit a second pool; D-011 approved
-- [ ] **Founder:** review and merge the decision pull request
-- [ ] Next milestone: to be planned and approved (nothing started)
+- [x] **Founder:** review and merge the decision pull request (PR #17)
+
+## Now — M9 Weekly market review (APPROVED 2026-12-29, D-028)
+
+- [x] **Founder:** approve the weekly review; defer Bankr and LLM add-ons; Version 3 on hold
+- [x] Second-pool census of Clanker tokens (`mavren census`), kept up to date by the hourly run
+- [x] `mavren weekly`: the review, deterministic, from the database
+- [x] Telegram: Monday 08:00 UTC, archived with the daily report
+- [x] Tests; methodology; evidence (last week rebuilt and compared with the 2026-12-29 hand review)
+- [ ] **Founder:** review and merge the M9 pull request
+- [ ] After merge: check the census on the first hourly run, and the first weekly review on Monday 4 January 2027 at 08:00 UTC
 
 ## Later
 
 See `PLAN.md` (M2–M18, Versions 1–4).
+
+- **Before about April 2027:** the free history provider keeps only about 310 days of logs, and KELD's launch block will leave that window. Normal hourly runs are unaffected (the database is kept in the GitHub cache), but a sync from an empty database would fail after that. Plan a fallback (for example, a saved database snapshot or another history source) before then. Found 2026-12-29 (`docs/evidence/2026-12-29-m9-weekly-review.md` §6).
+- Renew the cron-job.org GitHub key before 2027-12-21.
 
 ## Open questions for the founder
 

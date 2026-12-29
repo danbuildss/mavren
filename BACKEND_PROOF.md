@@ -146,3 +146,10 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Evidence (live database to block 76708904):** 843 runs; "do nothing" equals history at every start; 156 of 756 grid cases beat holding, 55 of them with an end price within 1% of the hold run's. Fixed 1% ranges did best; narrow re-centring lost in 213 of 216 cases. See `docs/evidence/2026-12-29-m8-benchmark.md`.
 - **simulation/1 unchanged:** the M7 checks give identical figures on the final code.
 - **Result:** PASS.
+
+### Weekly market review and second-pool census (M9, D-028) — 2026-12-29
+- **Claim:** `mavren weekly` reviews the last full week from the database, byte-identical for any time in the following week; `mavren census` keeps a read-only scan of Clanker tokens' second pools; `notify` sends the review on Mondays and archives it.
+- **Census, live:** blocks 67,800,000–76,708,904 in 2 min 27 s. It finds the same 40 second pools for 19 tokens as the D-008 research, and second-pool ETH of 3.83 vs the research's 3.85, which ran to a later block. For KELD's launch pool it gives 1,085 swaps and 67.152376 ETH, exactly the same as Mavren's own history.
+- **Review, live:** the week of 21–27 Dec was VERIFIED. Volume, buys and sells equal a direct SQL sum. The 29 Dec hand review reproduces exactly on its own window and wallet definition; the review counts wallets by token flow, as the daily report does, because of smart-account relayers. Repeat runs are identical. See `docs/evidence/2026-12-29-m9-weekly-review.md`.
+- **Tests:** 224/224.
+- **Result:** PASS.

@@ -9,6 +9,7 @@ Mavren runs on GitHub Actions: `.github/workflows/mavren.yml`. It is free for pu
 | Every hour | **One alert message**, only when something notable is new: a big price move, a large holder selling, wallets buying 1% of supply or more (grouped into one line), a thinner pool, a fee claim. Each item is sent once, and again only after 24 hours if it is still notable. |
 | Every hour | **System notice (not market news):** if the report is DEGRADED or FAILED, why, in plain words. Repeated every 6 hours while the problem lasts, plus one "all good again" when it ends. |
 | Once a day, from 08:00 UTC (09:00 UTC+1) | **The daily brief:** a one-line summary, price, trading, liquidity, holders, creator fees, and "what it means". It replaces that run's alerts. |
+| Mondays, from 08:00 UTC (09:00 UTC+1) | **The weekly review** (D-028): the week at a glance, the biggest one-hour moves and who pushed them, who traded, depth, holders, creator tax, and the second-pool watch. Sent after the daily brief. If that run is missed, it is still sent within 24 hours. The full review is in the run's `daily-report` download as `weekly-<last day>.md` and `.json`. |
 | Whenever a run fails | **System notice** that the run did not finish, with a link to its log (no preview). GitHub also emails the repository owner. |
 
 Messages are written from fixed rules in `src/notify/messages.ts`: every number comes from the report, and no AI writes any text (D-010, D-021). Times are shown in the time zone set in `config/notify.json` (`timeZone`, now UTC+1).

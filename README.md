@@ -94,7 +94,7 @@ It is saved in `data/reports/<market>/` as `<date>.md` and `<date>.json`. Add `-
 
 ### Running by itself, with Telegram
 
-On GitHub, `.github/workflows/mavren.yml` runs Mavren every hour. It sends Telegram alerts for notable events, the daily report at 08:00 UTC, and a message if a run fails. The bot only sends; it never reads or acts on messages. Setup takes two GitHub secrets: see `docs/operations/automatic-running.md`. To see what would be sent right now without sending anything:
+On GitHub, `.github/workflows/mavren.yml` runs Mavren every hour. It sends Telegram alerts for notable events, the daily report at 08:00 UTC, a weekly review on Mondays at 08:00 UTC, and a message if a run fails. The bot only sends; it never reads or acts on messages. Setup takes two GitHub secrets: see `docs/operations/automatic-running.md`. To see what would be sent right now without sending anything:
 
 ```bash
 node dist/cli/index.js notify --dry-run
@@ -105,6 +105,22 @@ Run the tests (offline):
 ```bash
 npm test
 ```
+
+### Weekly review
+
+The review of the last full week (Monday to Sunday, UTC): price and market cap, the biggest one-hour moves and who pushed them, who traded, depth, holders, creator tax, and a watch on the conditions under which a second pool would be worth another look (decision D-008). It runs offline from the database:
+
+```bash
+node dist/cli/index.js weekly
+```
+
+The second-pool watch needs a scan of other Clanker tokens' pools, which the hourly run keeps up to date. To run it by hand:
+
+```bash
+node dist/cli/index.js census
+```
+
+Settings: `config/weekly.json`. Method: `docs/methodology/weekly-review.md`.
 
 ### Simulating a strategy
 

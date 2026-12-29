@@ -10,10 +10,13 @@ import { buildPassport } from '../discovery/passport.js';
 import { renderPassport } from '../discovery/render.js';
 import { resolveUsdFeed } from '../indexer/onlineChecks.js';
 import { planFromPassport } from '../indexer/plan.js';
-import { computeStats, renderStats } from '../indexer/stats.js';
+import { computeStats, loadPlan, renderStats } from '../indexer/stats.js';
 import { computeFees, renderFees } from '../fees/accounting.js';
 import { buildDailyReport, loadThresholds, renderDailyReport } from '../report/daily.js';
-import { deliver, loadNotifyConfig, loadNotifyState, planMessages, saveNotifyState } from '../notify/run.js';
+import { deliver, loadNotifyConfig, loadNotifyState, planMessages, saveNotifyState, weeklyDue } from '../notify/run.js';
+import { renderWeeklyBrief } from '../notify/messages.js';
+import { buildWeeklyReview, DEFAULT_WEEKLY, loadWeeklyConfig, saveWeekly, type WeeklyReview } from '../report/weekly.js';
+import { updateCensus } from '../census/census.js';
 import { createTelegram } from '../notify/telegram.js';
 import { computeMetrics, DEFAULT_SIZES, renderMetrics } from '../metrics/market.js';
 import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
@@ -42,6 +45,8 @@ const USAGE = `Usage: mavren verify [options]
        mavren telegram-connect
        mavren simulate [options]
        mavren benchmark [options]
+       mavren census [options]
+       mavren weekly [options]
 
 Commands:
   verify   Read the chain and prove a token's pool configuration (market passport)
@@ -54,6 +59,8 @@ Commands:
   telegram-connect  One-time setup: find the chat that messaged your bot and send it the next step
   simulate Replay the market's real trades with a strategy, against "do nothing" and "hold" (offline; nothing is sent)
   benchmark  Every second-pool strategy × start × capital × routing share, against "hold" (offline; nothing is sent)
+  census   Scan Base for other Clanker tokens' second pools and their trading, for the weekly review's watch (read-only)
+  weekly   The weekly market review for the last full week, saved as JSON and text (offline)
 
 Common options:
   --market <file>   Market config (default: ${DEFAULT_MARKET})
@@ -82,6 +89,15 @@ notify options (also --db, --at, --thresholds):
   --notify-config <f>  When to send (default: ${DEFAULT_NOTIFY})
   --dry-run            Print the messages instead of sending them
   --archive <dir>      When the daily brief is sent, also save its full report there as <date>.json and .md
+
+weekly options (also --db, --at):
+  --out <dir>             Where to save weekly-<last day>.json and .md (default: data/weekly/<market id>)
+  --weekly-config <file>  Week end day, list sizes and the second-pool watch thresholds (default: ${DEFAULT_WEEKLY})
+  The week is the last full week ending at 00:00 UTC on the configured day at or before --at.
+  notify also sends it on that day (see config/notify.json) and, with --archive, saves it there.
+
+census options (also --db, --chunk, --weekly-config):
+  The first run scans from census.fromBlock in the weekly config to the market's synced block; later runs continue from there.
 
 simulate options (also --db, --to):
   --strategy <id>      do-nothing, hold, or a second-pool strategy such as range-0.3%-full or
@@ -133,6 +149,7 @@ export async function main(argv: string[]): Promise<number> {
       'sim-config': { type: 'string', default: DEFAULT_SIMULATION },
       'bench-config': { type: 'string', default: DEFAULT_BENCHMARK },
       jobs: { type: 'string' },
+      'weekly-config': { type: 'string', default: DEFAULT_WEEKLY },
       json: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
@@ -150,6 +167,8 @@ export async function main(argv: string[]): Promise<number> {
     fees: ['db', 'to'],
     report: ['db', 'to', 'at', 'out', 'thresholds'],
     notify: ['db', 'at', 'thresholds', 'state', 'notify-config', 'dry-run', 'archive'],
+    weekly: ['db', 'at', 'out'],
+    census: ['db', 'chunk'],
     'telegram-connect': [],
     simulate: ['db', 'to', 'strategy', 'from'],
     benchmark: ['db', 'to', 'out', 'jobs'],
@@ -164,6 +183,7 @@ export async function main(argv: string[]): Promise<number> {
 
   if (values.thresholds !== DEFAULT_THRESHOLDS && command !== 'report' && command !== 'notify') throw new MavrenError('USAGE', `--thresholds does not apply to ${command}`);
   if (values['sim-config'] !== DEFAULT_SIMULATION && command !== 'simulate') throw new MavrenError('USAGE', '--sim-config applies only to simulate');
+  if (values['weekly-config'] !== DEFAULT_WEEKLY && !['weekly', 'notify', 'census'].includes(command)) throw new MavrenError('USAGE', '--weekly-config applies only to weekly, notify and census');
   if (values['bench-config'] !== DEFAULT_BENCHMARK && command !== 'benchmark') throw new MavrenError('USAGE', '--bench-config applies only to benchmark');
   if (command === 'simulate' && values.strategy === 'list') {
     console.log(strategyIds().join('\n'));
@@ -279,6 +299,22 @@ export async function main(argv: string[]): Promise<number> {
     }
   }
 
+  if (command === 'weekly') {
+    const at = values.at === undefined ? new Date() : new Date(values.at);
+    if (Number.isNaN(at.getTime())) throw new MavrenError('USAGE', `--at must be an ISO 8601 time, got "${values.at}"`);
+    const config = await loadWeeklyConfig(values['weekly-config']);
+    const db = openDb(dbPath);
+    try {
+      const review = buildWeeklyReview(db, { at, config });
+      const { json, text, base } = await saveWeekly(review, values.out ?? join('data', 'weekly', market.id));
+      process.stdout.write(values.json ? json : text);
+      console.error(`Saved ${base}.json and .md`);
+      return 0;
+    } finally {
+      db.close();
+    }
+  }
+
   if (command === 'notify') {
     const at = values.at === undefined ? new Date() : new Date(values.at);
     if (Number.isNaN(at.getTime())) throw new MavrenError('USAGE', `--at must be an ISO 8601 time, got "${values.at}"`);
@@ -293,6 +329,24 @@ export async function main(argv: string[]): Promise<number> {
       db.close();
     }
     const messages = planMessages(report, state, config, at);
+    // D-028: the weekly review, on its day. A review that cannot be built is reported and skipped; the daily work goes on.
+    let weekly: WeeklyReview | undefined;
+    const weeklyConfig = await loadWeeklyConfig(values['weekly-config']).catch((error: unknown) => {
+      console.error(`The weekly review is skipped: ${(error as Error).message}`);
+      return undefined;
+    });
+    const weekDue = weeklyConfig ? weeklyDue(state, config, at, weeklyConfig.weekEndsOnUtcWeekday) : null;
+    if (weekDue !== null && weeklyConfig) {
+      const wdb = openDb(dbPath);
+      try {
+        weekly = buildWeeklyReview(wdb, { at, config: weeklyConfig });
+        messages.push({ kind: 'weekly', keys: [`weekly:${weekDue}`], text: renderWeeklyBrief(weekly, config.timeZone), html: true });
+      } catch (error) {
+        console.error(`The weekly review for the week to ${weekDue} could not be built: ${(error as Error).message}`);
+      } finally {
+        wdb.close();
+      }
+    }
     if (values['dry-run']) {
       console.log(messages.length === 0 ? 'Nothing to send.' : messages.map((m) => `--- ${m.kind} (${m.keys.join(", ")})\n${m.text}`).join('\n'));
       return report.status === 'FAILED' ? 2 : 0;
@@ -305,6 +359,10 @@ export async function main(argv: string[]): Promise<number> {
     if (values.archive !== undefined && result.state.lastDailyDate === report.date && state.lastDailyDate !== report.date) {
       await saveReport(report, values.archive);
       console.log(`Archived the daily report for ${report.date} in ${values.archive}.`);
+    }
+    if (values.archive !== undefined && weekly && weekDue !== null && result.state.lastWeekly === weekDue) {
+      const { base } = await saveWeekly(weekly, values.archive);
+      console.log(`Archived the weekly review in ${base}.json and .md.`);
     }
     console.log(`Report status ${report.status}. Sent ${result.sent} of ${messages.length} message(s): ${messages.map((m) => m.kind).join(', ') || 'none due'}.`);
     if (result.error) throw result.error;
@@ -361,6 +419,20 @@ export async function main(argv: string[]): Promise<number> {
   const historyChainId = await history.getChainId();
   if (historyChainId !== market.chainId) {
     throw new MavrenError('CHAIN_MISMATCH', `history RPC is on chain ${historyChainId}, market ${market.id} is on ${market.chainId}`);
+  }
+
+  if (command === 'census') {
+    const db = openDb(dbPath);
+    try {
+      const plan = loadPlan(db);
+      console.error(`Second-pool census via ${describeRpcUrl(historyUrl)} …`);
+      const weeklyConfig = await loadWeeklyConfig(values['weekly-config']);
+      const r = await updateCensus(db, history, plan, { fromBlock: BigInt(weeklyConfig.census.fromBlock), ...(chunk === undefined ? {} : { chunkSize: chunk }), log: (m) => console.error(`  ${m}`) });
+      console.log(values.json ? toReportJson(r) : `Census to block ${r.toBlock}: ${r.newLaunchPools} new launch pool(s), ${r.newSecondPools} new second pool(s), ${r.newSwaps} new swap(s); ${r.tracked} pools tracked.`);
+      return 0;
+    } finally {
+      db.close();
+    }
   }
 
   // Only finalized blocks are indexed, so stored history is never reorganised away. The official RPC decides what is finalized.

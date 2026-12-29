@@ -76,6 +76,28 @@ CREATE TABLE IF NOT EXISTS accounts (
 );
 
 -- Derived from logs on every sync (deterministic). One row per swap in the pool, tax-aware.
+-- Second-pool census (M9, D-028): Uniswap V4 pools on the same PoolManager for tokens launched with the same
+-- Clanker hook as this market. Public chain data; rebuilt by \`mavren census\`.
+CREATE TABLE IF NOT EXISTS census_pools (
+  pool_id      TEXT PRIMARY KEY,
+  token        TEXT NOT NULL,
+  fee          INTEGER NOT NULL,
+  tick_spacing INTEGER NOT NULL,
+  hooks        TEXT NOT NULL,
+  block_number INTEGER NOT NULL,
+  kind         TEXT NOT NULL CHECK (kind IN ('launch', 'second'))
+);
+-- Swaps in tracked census pools: second pools with a fee of at most 1%, and their tokens' launch pools.
+CREATE TABLE IF NOT EXISTS census_swaps (
+  pool_id        TEXT NOT NULL,
+  block_number   INTEGER NOT NULL,
+  log_index      INTEGER NOT NULL,
+  eth_abs        TEXT NOT NULL,
+  liquidity      TEXT NOT NULL,
+  sqrt_price_x96 TEXT NOT NULL,
+  PRIMARY KEY (block_number, log_index)
+);
+
 CREATE TABLE IF NOT EXISTS trades (
   block_number   INTEGER NOT NULL,
   log_index      INTEGER NOT NULL,

@@ -92,7 +92,11 @@ Full report: [link]
 - **Not tested:** strategies that make money by trading against the taxed pool to create volume (they conflict with the no-manipulation rule).
 - **Done when:** each strategy has results with clear assumptions and a "what would have to be true for this to work" section.
 
-### M9 — Optional connections
+### M9 — Weekly market review *(replaces "Optional connections", D-028)*
+- **Builds:** `mavren weekly`: the week at a glance, the biggest hourly moves and who caused them, who traded, depth and swings, holders and creator tax, and a second-pool watch for the D-008 conditions; sent on Telegram on Mondays and archived. `mavren census` keeps a scan of Clanker tokens' second pools on Base.
+- **Done when:** last week's review, rebuilt from real data, agrees with the hand review of 2026-12-29; same data gives the same review.
+
+### Deferred — Optional connections (former M9, D-028)
 - **Builds:** Bankr read-only wallet view (D-009); optional plain-English explanations of reports via an LLM, where the LLM can only explain numbers it is given and is checked for invented numbers (D-010).
 - **Dan decides:** whether to create a read-only Bankr key; whether to spend on LLM credits (small, approval needed).
 
@@ -117,7 +121,9 @@ Assumptions & caveats: …
 
 ---
 
-## Version 3 — "Mavren proves" (v0.3)
+## Version 3 — "Mavren proves" (v0.3) — ON HOLD (D-028)
+
+> On hold for KELD since D-008 chose intelligence only. It returns only if D-008 is revisited.
 
 **Goal:** show that Mavren can make decisions live, inside hard limits, with perfect accounting, while still sending **no transactions**.
 

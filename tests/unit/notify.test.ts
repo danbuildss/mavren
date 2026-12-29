@@ -227,7 +227,7 @@ describe('alert level for holder changes (D-026)', () => {
   const holder = (pct: string) => ({ id: 'holder-change' as const, text: 'x', facts: { address: '0x1111111111111111111111111111111111111111', from: '0', to: '1', changePercentOfSupply: pct } });
 
   it('the shipped settings send holder changes as alerts only from 2% of supply', () => {
-    expect(CONFIG.version).toBe('notify/2');
+    expect(CONFIG.version).toBe('notify/3');
     expect(CONFIG.alertHolderChangePercentOfSupply).toBe(2);
   });
 
@@ -247,10 +247,20 @@ describe('alert level for holder changes (D-026)', () => {
     }
   });
 
-  it('refuses the old notify/1 settings file', async () => {
+  it('refuses the older notify/1 and notify/2 settings files (D-028 added the weekly review)', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'mavren-'));
     const p = join(dir, 'n.json');
     writeFileSync(p, JSON.stringify({ ...CONFIG, version: 'notify/1' }));
-    await expect(loadNotifyConfig(p)).rejects.toThrow(/notify\/2/);
+    await expect(loadNotifyConfig(p)).rejects.toThrow(/notify\/3/);
+    const { weeklyReviewHourUtc: _a, weeklyCatchUpHours: _b, ...old } = CONFIG;
+    writeFileSync(p, JSON.stringify({ ...old, version: 'notify/2' }));
+    await expect(loadNotifyConfig(p)).rejects.toThrow(/notify\/3/);
+  });
+
+  it('reads a state file written before the weekly review', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mavren-'));
+    const p = join(dir, 's.json');
+    writeFileSync(p, JSON.stringify({ version: 'notify-state/1', lastDailyDate: '2026-12-29', lastStatus: 'VERIFIED', sent: {} }));
+    expect((await loadNotifyState(p)).lastWeekly).toBeUndefined();
   });
 });

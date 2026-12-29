@@ -179,3 +179,10 @@ What each capability needs, and whether that need is confirmed today.
 - `src/sim/strategies.ts` — `rangeStrategy` (fixed, re-centred by swapping, re-centred beside the price), `rangeSpecs` (21), `strategyById`.
 - `src/sim/benchmark.ts` — the grid (`config/benchmark.json`, `benchmark-config/1`), split into independent units (start × capital) merged in a fixed order; `runBenchmarkParallel` runs units on worker threads (`benchmark-worker.ts`), each with its own read-only use of the database. Output `benchmark/1`.
 - CLI: `mavren benchmark [--jobs n] [--out dir] [--bench-config f]`; `simulate --strategy list`.
+
+## M9 as built: weekly market review and second-pool census (weekly-review/1, census/1, D-028)
+- `src/census/census.ts` — read-only, incremental scan of the PoolManager's `Initialize` (ETH as currency0) and `Swap` logs: Clanker launch pools (this market's hook), later pools for those tokens, and swaps of second pools with a fee of at most 1% and of their launch pools. Logs are decoded by Mavren itself and checked; each chunk is committed with its cursor. Tables `census_pools`, `census_swaps` (added with `CREATE TABLE IF NOT EXISTS`; schema version unchanged).
+- `src/report/weekly.ts` — the weekly review from the database only (`buildWeeklyReview`, `renderWeekly`, `saveWeekly`); depends on the review time only through its week. Settings `config/weekly.json` (`weekly-config/1`).
+- `src/notify/messages.ts` (`renderWeeklyBrief`) and `src/notify/run.ts` (`weeklyDue`; `notify/3`, state field `lastWeekly`) — the Monday message, sent once per week with a 24-hour catch-up, archived with `--archive`.
+- Workflow: a `census` step after `sync` (`continue-on-error`, 10 minutes). The review says when the census is behind.
+- CLI: `mavren weekly [--at] [--out] [--weekly-config]`; `mavren census [--chunk] [--weekly-config]`.
