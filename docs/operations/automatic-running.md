@@ -53,11 +53,18 @@ From then on it runs every hour by itself.
 
 ## Safety
 
-- **Read-only:** the workflow can only read the repository (`permissions: contents: read`). It has no wallet and no keys other than the bot's.
+- **Read-only:** the workflow can only read the repository (`permissions: contents: read`) and its own run downloads (`actions: read`, D-029, to fetch the history backup). It has no wallet and no keys other than the bot's.
 - **Bot key:** it is part of every Telegram request address, so Mavren never prints it: errors carry only Telegram's status and description, with the key removed. GitHub also masks secrets in logs.
 - **Send-only:** the bot only sends. It ignores messages, except that the one-time connect step reads who messaged it.
 - **Who can run it:** the workflow runs only from `main`. Pull requests from other people's copies of the repository never receive the secrets.
 - **Locked versions:** the actions it uses (checkout, setup-node, cache) are pinned to exact commits.
+
+## History backup (D-029)
+
+- **Once a week** the run saves a checked copy of the database and of what was already sent, as the download **mavren-backup** (kept 90 days, about 7 MB). It holds public chain data only; no secret is in it.
+- **When it is used:** only when a run starts without its saved database. The restore checks every file's fingerprint, that the copy is KELD's and at the recorded block, and the history checks. If anything is wrong, it is not used.
+- **Restore drill (optional, safe):** **Actions** → **Mavren** → **Run workflow** → under "What to do" choose **restore-drill** → **Run workflow**. It restores the latest backup into a spare copy, fills that copy in from Base, and checks that it ends up the same as the saved database. It never touches the saved database and sends nothing to Telegram. A green tick means the backup works.
+- **Spare copy for yourself:** any run that made a backup has **mavren-backup** under **Artifacts**; download it to keep one.
 
 ## Known limits, and what to do
 
@@ -65,5 +72,5 @@ From then on it runs every hour by itself.
 - **A brief network problem with Telegram:** Mavren tries again twice, 3 seconds apart, before giving up on that run (D-024). Anything not sent is sent by the next run. Rarely, a message may then arrive twice.
 - **cron-job.org shows 401:** the key has expired or was revoked. Create a new one (mavren only, Actions: Read and write) and paste it into the job's `Authorization` header.
 - **Schedule switched off:** GitHub switches off schedules in public repositories after 60 days without any repository activity. It emails a warning first. To turn it back on: **Actions** → **Mavren** → **Enable workflow**.
-- **Saved database lost:** if GitHub drops it (a cache unused for 7 days is removed), the next run downloads the full history again. That takes about 8 minutes and needs no action.
+- **Saved database lost:** if GitHub drops it (a cache unused for 7 days is removed), the next run restores the latest weekly backup (D-029), checks it, and downloads only the blocks after it. If there is no usable backup, it downloads the full history again, which works only while the free history provider still has KELD's first blocks (until about April 2027). No action needed.
 - **No daily report by 10:00 UTC:** open **Actions** → **Mavren** and look at the latest run.

@@ -3,6 +3,7 @@
 # Read-only: no wallet, no keys except the Telegram bot's, repository permissions read-only.
 # Actions are pinned to exact commits (tags checked 2026-12-22): checkout v4.4.0, setup-node v4.4.0, cache v4.3.0;
 # upload-artifact v4.6.2 (checked 2026-12-29).
+# D-029: a weekly history backup (90-day download) is restored automatically when the cached database is missing.
 name: Mavren
 
 on:
@@ -18,9 +19,12 @@ on:
           - run
           - connect-telegram
           - test-failure
+          - restore-drill
 
 permissions:
   contents: read
+  # D-029: read-only access to this repository's own run downloads, to fetch the latest history backup.
+  actions: read
 
 concurrency:
   group: mavren-run
@@ -58,12 +62,48 @@ jobs:
           exit 1
 
       - name: Restore the database from the last run
-        if: env.TASK == 'run'
+        if: env.TASK == 'run' || env.TASK == 'restore-drill'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: data
           key: mavren-data-${{ github.run_id }}
           restore-keys: mavren-data-
+
+      # D-029 drill: restore the latest backup into a spare database, fill it in up to the stored database's block,
+      # and require the same history digest. It never touches the stored database, sends nothing and saves nothing.
+      - name: Restore drill (spare copy only)
+        if: env.TASK == 'restore-drill'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=mavren-backup&per_page=100" --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .id // empty')
+          if [ -z "$id" ]; then echo "No backup to drill with yet."; exit 1; fi
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}/zip" > backup.zip
+          mkdir -p drill && unzip -q backup.zip -d drill/backup
+          node dist/cli/index.js restore --backup drill/backup --db drill/db.sqlite --state drill/notify-state.json
+          block=$(node dist/cli/index.js stats --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).range.syncedBlock))")
+          MAVREN_CROSSCHECK=off node dist/cli/index.js sync --db drill/db.sqlite --to "$block" > /dev/null
+          a=$(node dist/cli/index.js stats --json --to "$block" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).digest))")
+          b=$(node dist/cli/index.js stats --json --db drill/db.sqlite --to "$block" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).digest))")
+          echo "stored database digest at block $block: $a"
+          echo "restored and filled-in digest:        $b"
+          if [ "$a" != "$b" ]; then echo "Restore drill FAILED: the histories differ."; exit 1; fi
+          echo "Restore drill passed."
+
+      # D-029: only when GitHub's cache had no database (it deletes caches unused for 7 days). The restore checks
+      # every fingerprint and the history checks; if there is no usable backup, sync rebuilds from the start.
+      - name: Restore the latest backup (only when the stored database is missing)
+        if: env.TASK == 'run' && hashFiles('data/keld-base.sqlite') == ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=mavren-backup&per_page=100" --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .id // empty')
+          if [ -z "$id" ]; then echo "No backup found; sync will rebuild the history from the start."; exit 0; fi
+          echo "Restoring backup artifact $id"
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}/zip" > backup.zip
+          mkdir -p backup-restore && unzip -q backup.zip -d backup-restore
+          node dist/cli/index.js restore --backup backup-restore
 
       - name: Sync (update the history from Base)
         if: env.TASK == 'run'
@@ -87,6 +127,19 @@ jobs:
         with:
           name: daily-report
           path: daily-report/
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Back up the history (D-029; once a week)
+        if: env.TASK == 'run'
+        run: node dist/cli/index.js backup --out mavren-backup
+
+      - name: Keep the backup for 90 days
+        if: env.TASK == 'run'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mavren-backup
+          path: mavren-backup/
           if-no-files-found: ignore
           retention-days: 90
 

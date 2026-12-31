@@ -106,6 +106,15 @@ Run the tests (offline):
 npm test
 ```
 
+### History backup
+
+Once a week the hourly run saves a checked backup of the history (D-029). If its saved database is ever missing, it restores the latest backup and downloads only what came after. By hand:
+
+```bash
+node dist/cli/index.js backup --force
+node dist/cli/index.js restore --backup data/backup --db data/restored.sqlite
+```
+
 ### Weekly review
 
 The review of the last full week (Monday to Sunday, UTC): price and market cap, the biggest one-hour moves and who pushed them, who traded, depth, holders, creator tax, and a watch on the conditions under which a second pool would be worth another look (decision D-008). It runs offline from the database:

@@ -148,11 +148,20 @@
 - [ ] **Founder:** review and merge the M9 pull request
 - [ ] After merge: check the census on the first hourly run, and the first weekly review on Monday 4 January 2027 at 08:00 UTC
 
+## Now — D-029 History backup (APPROVED 2026-12-31)
+
+- [x] **Founder:** approve the weekly backup ("Approve backup")
+- [x] `mavren backup` / `mavren restore`, checked by fingerprints, block, digest and the history checks
+- [x] Workflow: weekly backup download (90 days), automatic restore when the cache is empty, `restore-drill` task, reasons in the run log
+- [x] Tests (229/229) and a live round trip on the real database
+- [ ] **Founder:** review and merge the pull request
+- [ ] After merge: the first backup appears on the first run; then run **restore-drill** once (Actions → Mavren → Run workflow → restore-drill)
+
 ## Later
 
 See `PLAN.md` (M2–M18, Versions 1–4).
 
-- **Before about April 2027:** the free history provider keeps only about 310 days of logs, and KELD's launch block will leave that window. Normal hourly runs are unaffected (the database is kept in the GitHub cache), but a sync from an empty database would fail after that. Plan a fallback (for example, a saved database snapshot or another history source) before then. Found 2026-12-29 (`docs/evidence/2026-12-29-m9-weekly-review.md` §6).
+- ~~**Before about April 2027:** plan a fallback for the free provider's 310-day log window.~~ Addressed by D-029 (weekly backup), once its drill passes on GitHub. A sync from an empty database with no backup would still fail after about April 2027.
 - Renew the cron-job.org GitHub key before 2027-12-21.
 
 ## Open questions for the founder

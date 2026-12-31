@@ -290,13 +290,19 @@ describe('weekly from the command line', () => {
     });
     vi.stubEnv('TELEGRAM_BOT_TOKEN', '123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef');
     vi.stubEnv('TELEGRAM_CHAT_ID', '1');
-    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     const archive = join(dir, 'daily-report');
     const args = ['notify', '--db', dbPath, '--state', join(dir, 'state.json'), '--archive', archive];
     expect(await main([...args, '--at', '2026-12-14T08:05:00Z'])).toBe(0);
     expect(err.mock.calls).toEqual([]);
     expect(sent).toHaveLength(2);
+    // D-029: a report that is not VERIFIED has its reasons in the run log
+    const lines = log.mock.calls.map((c) => String(c[0]));
+    const status = lines.find((l) => l.startsWith('Report status '))!;
+    expect(status).toBeDefined();
+    expect(status).toMatch(/^Report status (DEGRADED|FAILED)/); // the history ended hours before, so the data is stale
+    expect(lines.some((l) => l.startsWith('  reason: '))).toBe(true);
     expect(sent[1]).toContain('<b>KELD · Weekly review</b> · Mon 7 Dec – Sun 13 Dec');
     expect(readdirSync(archive).sort()).toEqual(['2026-12-14.json', '2026-12-14.md', 'weekly-2026-12-13.json', 'weekly-2026-12-13.md']);
     expect(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')).lastWeekly).toBe('2026-12-13');

@@ -38,6 +38,7 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
 | D-026 | M6 close-out: daily-report archive and an alert-tuning proposal | APPROVED |
 | D-027 | M8 strategy library and benchmarks, with three assumptions | APPROVED |
 | D-028 | M9 is a weekly market review with a second-pool watch; Bankr and LLM add-ons deferred; Version 3 on hold | APPROVED |
+| D-029 | Weekly history backup, restored automatically when the stored copy is missing | APPROVED |
 
 ---
 
@@ -284,3 +285,11 @@ IDs are `D-NNN` and are never reused. Template: `templates/DECISION.md`.
   3. **Version 3 is on hold** for KELD; it returns only if D-008 is revisited.
 - **Cost:** $0; uses the existing data plus a weekly scan of public Base logs.
 - **Approved:** by the founder in chat on 2026-12-29 ("Approve weekly review").
+
+### D-029 — Weekly history backup, restored automatically when the stored copy is missing
+- **Date:** 2026-12-31 · **Status:** APPROVED
+- **Context:** the hourly run keeps KELD's history in GitHub's cache, which GitHub deletes after 7 days without use. The free history provider keeps only about 310 days of logs (found 2026-12-29), so from about April 2027 a rebuild from an empty database would fail and Mavren would stop until fixed.
+- **Decision:** once a week the hourly run saves a verified backup of the database (and of what was already sent to Telegram) as a run download kept for 90 days. If a run starts without the stored copy, it restores the latest backup, checks it against its own fingerprint and the history checks, and then fills in only the recent blocks. Each run also writes the reasons for a caution or failure to its log.
+- **Permissions:** the workflow gains `actions: read` (read-only: list and download the repository's own run downloads). It still cannot change code, settings or anything onchain.
+- **Cost:** $0.
+- **Approved:** by the founder in chat on 2026-12-31 ("Approve backup"), answering the plan that proposed it.
