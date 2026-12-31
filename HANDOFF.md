@@ -178,3 +178,17 @@ The founder approved D-021, and the fixes are on the branch:
 2. Check the census on the first hourly run after the merge.
 3. The first weekly review arrives on Monday 4 January 2027 at 08:00 UTC.
 4. The 08:12 UTC check on 2026-12-30 (the first archived daily report) still stands.
+
+**2026-12-30/31:** PR #18 (M9) merged. The 21:00 UTC run on 29 Dec ran the first census on GitHub (3 min). The 08:00 UTC run on 30 Dec sent the daily brief and archived it. No hourly holder alerts since D-026; two caution notices (17:00 and 22:00 UTC) cleared within an hour, and their reason was not in the log. The founder approved the history backup ("Approve backup"), recorded as **D-029**. Built:
+- `mavren backup` / `restore` (`src/store/backup.ts`, `backup/1` manifest)
+- workflow: weekly `mavren-backup` download, automatic restore on an empty cache, a `restore-drill` task, and permission `actions: read`
+- notify logs the reasons for a caution
+- 229 tests pass; live round trip identical (`docs/evidence/2026-12-31-d029-backup.md`)
+
+**Tell the founder:** one read-only permission was added. I had said "no extra permissions"; reading the repository's own downloads needs it.
+
+**Next:**
+1. The founder merges.
+2. Check that the first `mavren-backup` appears.
+3. Ask the founder to run **restore-drill** once. This session cannot download artifacts (GitHub's storage host is not allowed here).
+4. Then M15 (a second Clanker token), only on request.

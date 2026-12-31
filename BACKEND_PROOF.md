@@ -153,3 +153,10 @@ Result:       PASS / FAIL / PARTIAL, with notes
 - **Review, live:** the week of 21–27 Dec was VERIFIED. Volume, buys and sells equal a direct SQL sum. The 29 Dec hand review reproduces exactly on its own window and wallet definition; the review counts wallets by token flow, as the daily report does, because of smart-account relayers. Repeat runs are identical. See `docs/evidence/2026-12-29-m9-weekly-review.md`.
 - **Tests:** 224/224.
 - **Result:** PASS.
+
+### History backup (D-029) — 2026-12-31
+- **Claim:** a weekly backup lets Mavren carry on if GitHub's cache is lost, even after the free history provider no longer has KELD's first blocks.
+- **Evidence, live:** the real database (block 76,708,904) was backed up in 0.6 s (7.3 MB zipped), restored into an empty place with every check passing, and filled in from Base to block 77,180,000 in 88 s. Its history digest (`512ba8a7…e4d4`, 3,365 trades) is identical to the original database synced to the same block. See `docs/evidence/2026-12-31-d029-backup.md`.
+- **Tests:** 229/229, including refused damaged, mislabelled and out-of-date backups.
+- **Not yet shown:** the download of a backup inside GitHub Actions (this session cannot reach GitHub's download storage); the `restore-drill` task checks it on GitHub after the merge.
+- **Result:** PASS for what was run; the GitHub drill is pending.

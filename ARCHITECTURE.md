@@ -186,3 +186,8 @@ What each capability needs, and whether that need is confirmed today.
 - `src/notify/messages.ts` (`renderWeeklyBrief`) and `src/notify/run.ts` (`weeklyDue`; `notify/3`, state field `lastWeekly`) — the Monday message, sent once per week with a 24-hour catch-up, archived with `--archive`.
 - Workflow: a `census` step after `sync` (`continue-on-error`, 10 minutes). The review says when the census is behind.
 - CLI: `mavren weekly [--at] [--out] [--weekly-config]`; `mavren census [--chunk] [--weekly-config]`.
+
+## D-029 as built: history backup
+- `src/store/backup.ts` — `makeBackup` (weekly, `VACUUM INTO` a consistent copy, plus the notify state and a `backup/1` manifest of SHA-256 fingerprints, the synced block and the history digest; refuses a history whose checks fail) and `restoreBackup` (never overwrites; checks fingerprints, market, block, digest and the offline checks on a working copy before putting it in place).
+- CLI: `mavren backup [--out] [--force]`, `mavren restore --backup <dir>`; `notify` writes a report's reasons to the run log.
+- Workflow: restore the latest `mavren-backup` download only when the cache had no database (`continue-on-error`); weekly backup after the daily work, uploaded for 90 days; a `restore-drill` task that restores into a spare copy and compares digests. Permission `actions: read` added.

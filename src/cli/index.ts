@@ -17,6 +17,7 @@ import { deliver, loadNotifyConfig, loadNotifyState, planMessages, saveNotifySta
 import { renderWeeklyBrief } from '../notify/messages.js';
 import { buildWeeklyReview, DEFAULT_WEEKLY, loadWeeklyConfig, saveWeekly, type WeeklyReview } from '../report/weekly.js';
 import { updateCensus } from '../census/census.js';
+import { makeBackup, restoreBackup } from '../store/backup.js';
 import { createTelegram } from '../notify/telegram.js';
 import { computeMetrics, DEFAULT_SIZES, renderMetrics } from '../metrics/market.js';
 import { DEFAULT_CHUNK, sync } from '../indexer/sync.js';
@@ -47,6 +48,8 @@ const USAGE = `Usage: mavren verify [options]
        mavren benchmark [options]
        mavren census [options]
        mavren weekly [options]
+       mavren backup [options]
+       mavren restore --backup <dir> [options]
 
 Commands:
   verify   Read the chain and prove a token's pool configuration (market passport)
@@ -61,6 +64,8 @@ Commands:
   benchmark  Every second-pool strategy × start × capital × routing share, against "hold" (offline; nothing is sent)
   census   Scan Base for other Clanker tokens' second pools and their trading, for the weekly review's watch (read-only)
   weekly   The weekly market review for the last full week, saved as JSON and text (offline)
+  backup   Save a checked copy of the database and the notify state when one is due, weekly (offline)
+  restore  Put a backup in place of a missing database, after checking it (offline; never overwrites)
 
 Common options:
   --market <file>   Market config (default: ${DEFAULT_MARKET})
@@ -95,6 +100,11 @@ weekly options (also --db, --at):
   --weekly-config <file>  Week end day, list sizes and the second-pool watch thresholds (default: ${DEFAULT_WEEKLY})
   The week is the last full week ending at 00:00 UTC on the configured day at or before --at.
   notify also sends it on that day (see config/notify.json) and, with --archive, saves it there.
+
+backup and restore options (also --db, --state):
+  --out <dir>       backup: where to write the backup (default: data/backup)
+  --force           backup: write one even if the last is less than 7 days old
+  --backup <dir>    restore: the backup to restore (its manifest, database and notify state)
 
 census options (also --db, --chunk, --weekly-config):
   The first run scans from census.fromBlock in the weekly config to the market's synced block; later runs continue from there.
@@ -150,6 +160,8 @@ export async function main(argv: string[]): Promise<number> {
       'bench-config': { type: 'string', default: DEFAULT_BENCHMARK },
       jobs: { type: 'string' },
       'weekly-config': { type: 'string', default: DEFAULT_WEEKLY },
+      backup: { type: 'string' },
+      force: { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
@@ -169,6 +181,8 @@ export async function main(argv: string[]): Promise<number> {
     notify: ['db', 'at', 'thresholds', 'state', 'notify-config', 'dry-run', 'archive'],
     weekly: ['db', 'at', 'out'],
     census: ['db', 'chunk'],
+    backup: ['db', 'state', 'out', 'force'],
+    restore: ['db', 'state', 'backup'],
     'telegram-connect': [],
     simulate: ['db', 'to', 'strategy', 'from'],
     benchmark: ['db', 'to', 'out', 'jobs'],
@@ -177,12 +191,13 @@ export async function main(argv: string[]): Promise<number> {
     console.error(`Unknown command "${command}".\n\n${USAGE}`);
     return 1;
   }
-  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state', 'strategy', 'from', 'archive', 'jobs'] as const) {
+  for (const key of ['block', 'record', 'db', 'to', 'chunk', 'sizes', 'out', 'at', 'state', 'strategy', 'from', 'archive', 'jobs', 'backup'] as const) {
     if (values[key] !== undefined && !allowed[command]!.includes(key)) throw new MavrenError('USAGE', `--${key} does not apply to ${command}`);
   }
 
   if (values.thresholds !== DEFAULT_THRESHOLDS && command !== 'report' && command !== 'notify') throw new MavrenError('USAGE', `--thresholds does not apply to ${command}`);
   if (values['sim-config'] !== DEFAULT_SIMULATION && command !== 'simulate') throw new MavrenError('USAGE', '--sim-config applies only to simulate');
+  if (values.force && command !== 'backup') throw new MavrenError('USAGE', '--force applies only to backup');
   if (values['weekly-config'] !== DEFAULT_WEEKLY && !['weekly', 'notify', 'census'].includes(command)) throw new MavrenError('USAGE', '--weekly-config applies only to weekly, notify and census');
   if (values['bench-config'] !== DEFAULT_BENCHMARK && command !== 'benchmark') throw new MavrenError('USAGE', '--bench-config applies only to benchmark');
   if (command === 'simulate' && values.strategy === 'list') {
@@ -299,6 +314,22 @@ export async function main(argv: string[]): Promise<number> {
     }
   }
 
+  if (command === 'backup') {
+    const statePath = values.state ?? join('data', `notify-state-${market.id}.json`);
+    const out = values.out ?? join('data', 'backup');
+    const m = makeBackup(dbPath, out, { statePath, now: new Date(), force: values.force });
+    console.log(m === null ? 'No backup due (the last one is less than 7 days old).' : `Backup saved in ${out}: block ${m.syncedBlock}, history digest ${m.historyDigest.slice(0, 16)}…, ${Object.keys(m.files).length} file(s).`);
+    return 0;
+  }
+
+  if (command === 'restore') {
+    if (values.backup === undefined) throw new MavrenError('USAGE', 'restore needs --backup <dir>');
+    const statePath = values.state ?? join('data', `notify-state-${market.id}.json`);
+    const m = restoreBackup(values.backup, dbPath, { statePath, market: market.id });
+    console.log(`Restored the backup of ${m.createdAt} (block ${m.syncedBlock}) into ${dbPath}; every check passed. The next sync fills in the blocks after it.`);
+    return 0;
+  }
+
   if (command === 'weekly') {
     const at = values.at === undefined ? new Date() : new Date(values.at);
     if (Number.isNaN(at.getTime())) throw new MavrenError('USAGE', `--at must be an ISO 8601 time, got "${values.at}"`);
@@ -365,6 +396,8 @@ export async function main(argv: string[]): Promise<number> {
       console.log(`Archived the weekly review in ${base}.json and .md.`);
     }
     console.log(`Report status ${report.status}. Sent ${result.sent} of ${messages.length} message(s): ${messages.map((m) => m.kind).join(', ') || 'none due'}.`);
+    // D-029: the reasons for a caution or failure, in the run log as well as in the message.
+    for (const reason of report.reasons) console.log(`  reason: ${reason}`);
     if (result.error) throw result.error;
     // A FAILED report has already been explained in a system notice; the run itself succeeded.
     return 0;
